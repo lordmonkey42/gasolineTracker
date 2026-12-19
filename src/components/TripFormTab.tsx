@@ -15,6 +15,7 @@ import { calculateTripAllowance, getRateForVehicle, roundKm } from '../domain/mi
 import { formatPlaceText, parsePlaceText } from '../domain/placesParser';
 import { validateTripInput } from '../domain/tripValidator';
 import { compressImageDataUrl, readFileAsDataUrl } from '../domain/imageUtils';
+import { CalendarDatePicker } from './CalendarDatePicker';
 import { ClockTimePicker } from './ClockTimePicker';
 
 interface TripFormTabProps {
@@ -243,19 +244,13 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
 
           <div className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label htmlFor="trip-date" className="block text-xs font-medium text-slate-600 mb-1">
-                  日期 *
-                </label>
-                <input
-                  id="trip-date"
-                  type="date"
-                  value={form.date}
-                  onChange={(e) => setForm({ ...form, date: e.target.value })}
-                  className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                {errors.date && <p className="text-xs text-red-600 mt-1">{errors.date}</p>}
-              </div>
+              <CalendarDatePicker
+                id="trip-date"
+                label="日期 *"
+                value={form.date}
+                onChange={(next) => setForm((prev) => ({ ...prev, date: next }))}
+                error={errors.date}
+              />
               <ClockTimePicker
                 id="trip-start"
                 label="出發時間 *"

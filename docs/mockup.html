@@ -168,11 +168,18 @@
           </div>
 
           <div class="space-y-3">
-            <!-- Date + Material Clock Time Pickers -->
+            <!-- Material Date Picker + Material Clock Time Pickers -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
                 <label class="block text-xs text-[var(--muted-foreground,var(--fallback-muted))] mb-1">日期 *</label>
-                <input id="inputDate" type="date" value="2026-12-19" class="w-full text-xs bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-2" />
+                <input id="inputDate" type="hidden" value="2026-12-19" />
+                <button id="datePickerTrigger" type="button" class="w-full text-xs bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-2 flex items-center justify-between gap-1 hover:border-indigo-500 transition">
+                  <span class="flex items-center gap-1 min-w-0">
+                    <span id="datePickerDisplay" class="font-semibold tabular-nums truncate">2026-12-19</span>
+                    <span id="datePickerWeekday" class="text-[10px] text-[var(--muted-foreground,var(--fallback-muted))] shrink-0">(六)</span>
+                  </span>
+                  <svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
+                </button>
               </div>
               <div>
                 <label class="block text-xs text-[var(--muted-foreground,var(--fallback-muted))] mb-1">出發時間 *</label>
@@ -680,6 +687,60 @@
 
   </div>
 
+  <!-- ==================== MATERIAL DESIGN CALENDAR DATE PICKER MODAL ==================== -->
+  <div id="datePickerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(15,23,42,0.52);">
+    <div class="w-full max-w-[328px] bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] rounded-3xl shadow-2xl border border-[var(--border,var(--fallback-border))] p-5 space-y-4 select-none">
+      <div class="space-y-1.5 border-b border-[var(--border,var(--fallback-border))] pb-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold tracking-wider text-[var(--muted-foreground,var(--fallback-muted))] uppercase">選擇日期</span>
+          <button id="dateToggleKbBtn" type="button" title="切換鍵盤／月曆" class="p-1.5 rounded-lg text-[var(--muted-foreground,var(--fallback-muted))] hover:bg-[var(--secondary,var(--fallback-secondary))] transition">⌨️</button>
+        </div>
+        <div id="dateHeadline" class="text-xl font-bold tracking-tight tabular-nums">
+          2026 年 12 月 19 日 <span class="text-sm font-medium text-indigo-500 ml-1">週六</span>
+        </div>
+      </div>
+
+      <!-- Calendar View -->
+      <div id="dateCalendarBody" class="space-y-3">
+        <div class="flex items-center justify-between">
+          <button id="dateYearToggleBtn" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg hover:bg-[var(--secondary,var(--fallback-secondary))] inline-flex items-center gap-1 transition">
+            <span id="dateMonthYearLabel" class="tabular-nums">2026 年 12 月</span>
+            <span id="dateYearChevron" class="text-[10px]">▾</span>
+          </button>
+          <div id="dateMonthNavBtns" class="flex items-center gap-1">
+            <button id="datePrevMonthBtn" type="button" aria-label="上個月" class="w-7 h-7 rounded-full hover:bg-[var(--secondary,var(--fallback-secondary))] flex items-center justify-center transition">‹</button>
+            <button id="dateNextMonthBtn" type="button" aria-label="下個月" class="w-7 h-7 rounded-full hover:bg-[var(--secondary,var(--fallback-secondary))] flex items-center justify-center transition">›</button>
+          </div>
+        </div>
+
+        <div id="dateYearGrid" class="hidden grid grid-cols-3 gap-2 py-2"></div>
+
+        <div id="dateDayGridWrap" class="space-y-1.5">
+          <div class="grid grid-cols-7 text-center text-[11px] font-medium text-[var(--muted-foreground,var(--fallback-muted))]">
+            <div class="py-1">日</div><div class="py-1">一</div><div class="py-1">二</div><div class="py-1">三</div><div class="py-1">四</div><div class="py-1">五</div><div class="py-1">六</div>
+          </div>
+          <div id="dateDayGrid" class="grid grid-cols-7 gap-y-1 text-center"></div>
+        </div>
+      </div>
+
+      <!-- Keyboard View -->
+      <div id="dateKeyboardBody" class="hidden space-y-2 py-3">
+        <label class="block text-xs font-medium text-[var(--muted-foreground,var(--fallback-muted))]">輸入日期（YYYY-MM-DD）</label>
+        <input id="dateKbInput" type="text" value="2026-12-19" placeholder="2026-12-19" class="w-full rounded-xl bg-indigo-50 border-2 border-indigo-400 px-3.5 py-2.5 text-base font-semibold text-indigo-900 tabular-nums focus:outline-none" />
+        <p id="dateKbHint" class="text-[11px] text-[var(--muted-foreground,var(--fallback-muted))]">例如：2026-12-19</p>
+      </div>
+
+      <!-- Footer -->
+      <div class="flex items-center justify-between pt-1 border-t border-[var(--border,var(--fallback-border))]">
+        <button id="dateTodayBtn" type="button" class="text-xs px-2.5 py-1.5 rounded-lg text-[var(--muted-foreground,var(--fallback-muted))] hover:bg-[var(--secondary,var(--fallback-secondary))] transition">今天</button>
+        <div class="flex items-center gap-1">
+          <button id="dateCancelBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition">取消</button>
+          <button id="dateOkBtn" type="button" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition">確定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MATERIAL DESIGN CLOCK TIME PICKER MODAL ==================== -->
   <div id="clockPickerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(15,23,42,0.52);">
     <div id="clockPickerCard" class="w-full max-w-[328px] bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] rounded-3xl shadow-2xl border border-[var(--border,var(--fallback-border))] p-5 space-y-5 select-none">
@@ -874,6 +935,120 @@
     function getTripVehicleLabel(trip) {
       const rate = getTripRate(trip);
       return trip.vehicleType === 'scooter' ? `機車 (NT$ ${rate}/km)` : `汽車 (NT$ ${rate}/km)`;
+    }
+
+    // ==================== MATERIAL CALENDAR DATE PICKER ====================
+    const WEEKDAYS_ZH = ['日', '一', '二', '三', '四', '五', '六'];
+    function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+    function formatDateYmd(y, m, d) {
+      const safeD = Math.min(daysInMonth(y, m), Math.max(1, d));
+      return `${String(y).padStart(4,'0')}-${String(m).padStart(2,'0')}-${String(safeD).padStart(2,'0')}`;
+    }
+    function parseDateYmd(val) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((val || '').trim());
+      if (m) {
+        const y = +m[1], mo = +m[2], d = +m[3];
+        if (mo >= 1 && mo <= 12 && d >= 1 && d <= daysInMonth(y, mo)) return { year: y, month: mo, day: d };
+      }
+      const now = new Date();
+      return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+    }
+    function syncDateTriggerDisplay() {
+      const val = document.getElementById('inputDate').value || '2026-12-19';
+      const p = parseDateYmd(val);
+      const wd = WEEKDAYS_ZH[new Date(p.year, p.month - 1, p.day).getDay()];
+      document.getElementById('datePickerDisplay').textContent = formatDateYmd(p.year, p.month, p.day);
+      document.getElementById('datePickerWeekday').textContent = `(${wd})`;
+    }
+
+    const dateState = {
+      inputMode: 'calendar',
+      showYearGrid: false,
+      viewYear: 2026,
+      viewMonth: 12,
+      draftYear: 2026,
+      draftMonth: 12,
+      draftDay: 19
+    };
+
+    function renderDatePicker() {
+      const wd = WEEKDAYS_ZH[new Date(dateState.draftYear, dateState.draftMonth - 1, dateState.draftDay).getDay()];
+      document.getElementById('dateHeadline').innerHTML = `${dateState.draftYear} 年 ${dateState.draftMonth} 月 ${dateState.draftDay} 日 <span class="text-sm font-medium text-indigo-500 ml-1">週${wd}</span>`;
+      const isCal = dateState.inputMode === 'calendar';
+      document.getElementById('dateCalendarBody').classList.toggle('hidden', !isCal);
+      document.getElementById('dateKeyboardBody').classList.toggle('hidden', isCal);
+      document.getElementById('dateToggleKbBtn').textContent = isCal ? '⌨️' : '📅';
+
+      if (!isCal) {
+        document.getElementById('dateKbInput').value = formatDateYmd(dateState.draftYear, dateState.draftMonth, dateState.draftDay);
+        return;
+      }
+
+      document.getElementById('dateMonthYearLabel').textContent = `${dateState.viewYear} 年 ${dateState.viewMonth} 月`;
+      document.getElementById('dateYearChevron').textContent = dateState.showYearGrid ? '▴' : '▾';
+      document.getElementById('dateMonthNavBtns').classList.toggle('hidden', dateState.showYearGrid);
+      document.getElementById('dateYearGrid').classList.toggle('hidden', !dateState.showYearGrid);
+      document.getElementById('dateDayGridWrap').classList.toggle('hidden', dateState.showYearGrid);
+
+      if (dateState.showYearGrid) {
+        const yg = document.getElementById('dateYearGrid');
+        yg.innerHTML = '';
+        for (let y = dateState.viewYear - 5; y <= dateState.viewYear + 6; y++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = `${y} 年`;
+          btn.className = `py-2 rounded-full text-xs font-semibold tabular-nums transition ${y === dateState.draftYear ? 'bg-indigo-600 text-white' : 'hover:bg-indigo-100/70'}`;
+          btn.addEventListener('click', () => {
+            dateState.viewYear = y;
+            dateState.draftYear = y;
+            dateState.draftDay = Math.min(dateState.draftDay, daysInMonth(y, dateState.draftMonth));
+            dateState.showYearGrid = false;
+            renderDatePicker();
+          });
+          yg.appendChild(btn);
+        }
+        return;
+      }
+
+      const grid = document.getElementById('dateDayGrid');
+      grid.innerHTML = '';
+      const firstWd = new Date(dateState.viewYear, dateState.viewMonth - 1, 1).getDay();
+      const totalDays = daysInMonth(dateState.viewYear, dateState.viewMonth);
+      const now = new Date();
+      const todayYmd = formatDateYmd(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      const draftYmd = formatDateYmd(dateState.draftYear, dateState.draftMonth, dateState.draftDay);
+
+      for (let i = 0; i < firstWd; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+      for (let d = 1; d <= totalDays; d++) {
+        const ymd = formatDateYmd(dateState.viewYear, dateState.viewMonth, d);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = String(d);
+        const isSel = ymd === draftYmd;
+        const isToday = ymd === todayYmd;
+        btn.className = `w-9 h-9 mx-auto rounded-full text-xs tabular-nums flex items-center justify-center transition ${
+          isSel ? 'bg-indigo-600 text-white font-semibold' : (isToday ? 'ring-1 ring-indigo-500 text-indigo-600 font-semibold hover:bg-indigo-100/70' : 'hover:bg-indigo-100/70')
+        }`;
+        btn.addEventListener('click', () => {
+          dateState.draftYear = dateState.viewYear;
+          dateState.draftMonth = dateState.viewMonth;
+          dateState.draftDay = d;
+          renderDatePicker();
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    function openDatePicker() {
+      const p = parseDateYmd(document.getElementById('inputDate').value);
+      dateState.viewYear = p.year; dateState.viewMonth = p.month;
+      dateState.draftYear = p.year; dateState.draftMonth = p.month; dateState.draftDay = p.day;
+      dateState.inputMode = 'calendar';
+      dateState.showYearGrid = false;
+      renderDatePicker();
+      document.getElementById('datePickerModal').classList.remove('hidden');
     }
 
     // ==================== TIME UTILS & MATERIAL CLOCK PICKER ====================
@@ -1462,6 +1637,7 @@
       document.getElementById('cancelEditBtn').classList.remove('hidden');
 
       document.getElementById('inputDate').value = trip.date;
+      syncDateTriggerDisplay();
       document.getElementById('inputStartTime').value = trip.startTime;
       document.getElementById('inputEndTime').value = trip.endTime;
       syncTimeTriggerDisplay('start');
@@ -1564,6 +1740,58 @@
     document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchToTab(btn.dataset.tab)));
     document.getElementById('openProfileBtn').addEventListener('click', () => switchToTab('profile'));
     document.getElementById('cancelEditBtn').addEventListener('click', exitEditMode);
+
+    // Date picker events
+    document.getElementById('datePickerTrigger').addEventListener('click', openDatePicker);
+    document.getElementById('dateToggleKbBtn').addEventListener('click', () => {
+      dateState.inputMode = dateState.inputMode === 'calendar' ? 'keyboard' : 'calendar';
+      renderDatePicker();
+    });
+    document.getElementById('dateYearToggleBtn').addEventListener('click', () => {
+      dateState.showYearGrid = !dateState.showYearGrid;
+      renderDatePicker();
+    });
+    document.getElementById('datePrevMonthBtn').addEventListener('click', () => {
+      const total = dateState.viewYear * 12 + (dateState.viewMonth - 1) - 1;
+      dateState.viewYear = Math.floor(total / 12);
+      dateState.viewMonth = (total % 12 + 12) % 12 + 1;
+      renderDatePicker();
+    });
+    document.getElementById('dateNextMonthBtn').addEventListener('click', () => {
+      const total = dateState.viewYear * 12 + (dateState.viewMonth - 1) + 1;
+      dateState.viewYear = Math.floor(total / 12);
+      dateState.viewMonth = (total % 12 + 12) % 12 + 1;
+      renderDatePicker();
+    });
+    document.getElementById('dateTodayBtn').addEventListener('click', () => {
+      const now = new Date();
+      dateState.viewYear = now.getFullYear(); dateState.viewMonth = now.getMonth() + 1;
+      dateState.draftYear = now.getFullYear(); dateState.draftMonth = now.getMonth() + 1; dateState.draftDay = now.getDate();
+      dateState.showYearGrid = false;
+      renderDatePicker();
+    });
+    document.getElementById('dateKbInput').addEventListener('input', (e) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.target.value.trim());
+      const hint = document.getElementById('dateKbHint');
+      if (m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= daysInMonth(+m[1], +m[2])) {
+        dateState.viewYear = +m[1]; dateState.viewMonth = +m[2];
+        dateState.draftYear = +m[1]; dateState.draftMonth = +m[2]; dateState.draftDay = +m[3];
+        hint.textContent = '格式正確';
+        const wd = WEEKDAYS_ZH[new Date(dateState.draftYear, dateState.draftMonth - 1, dateState.draftDay).getDay()];
+        document.getElementById('dateHeadline').innerHTML = `${dateState.draftYear} 年 ${dateState.draftMonth} 月 ${dateState.draftDay} 日 <span class="text-sm font-medium text-indigo-500 ml-1">週${wd}</span>`;
+      } else {
+        hint.textContent = '請輸入有效日期格式 YYYY-MM-DD';
+      }
+    });
+    document.getElementById('dateCancelBtn').addEventListener('click', () => document.getElementById('datePickerModal').classList.add('hidden'));
+    document.getElementById('datePickerModal').addEventListener('click', (e) => {
+      if (e.target.id === 'datePickerModal') document.getElementById('datePickerModal').classList.add('hidden');
+    });
+    document.getElementById('dateOkBtn').addEventListener('click', () => {
+      document.getElementById('inputDate').value = formatDateYmd(dateState.draftYear, dateState.draftMonth, dateState.draftDay);
+      syncDateTriggerDisplay();
+      document.getElementById('datePickerModal').classList.add('hidden');
+    });
 
     // Clock picker events
     document.getElementById('startTimeTrigger').addEventListener('click', () => openClockPicker('start'));
@@ -1948,6 +2176,7 @@
       localApp.trips.forEach(t => { t.image = generateTripSnapshot(t); });
     }
 
+    syncDateTriggerDisplay();
     syncTimeTriggerDisplay('start');
     syncTimeTriggerDisplay('end');
     regenerateAllThumbnails();
