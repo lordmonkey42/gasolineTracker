@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>業務外出交通里程紀錄工具 — 測試計畫書 (Test Plan)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .filter-active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .filter-inactive {
+      background-color: var(--content);
+      color: var(--muted-foreground);
+      border-color: var(--border);
+    }
+    .filter-inactive:hover {
+      color: var(--foreground);
+      background-color: var(--secondary);
+    }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div class="space-y-2 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">測試計畫書 v1.0</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)]">Unit Test ＋ Integration Test</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]">MVP 方案 B</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]">2026-12-19</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">GasolineTracker MVP — 測試計畫書（Test Plan）</h1>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            本測試計畫定義「業務外出交通里程紀錄工具（跨平台靜態本機版 MVP）」的自動化測試策略、測試框架選型、單元測試（Unit Tests）、整合測試（Integration Tests，含真實 IndexedDB 讀寫與真實 `.xlsx` / `.docx` 內嵌圖片驗證）以及跨平台 ZIP 交付驗收門檻，確保發給業務同事使用的每一版都穩定可靠。
+          </p>
+        </div>
+        <div class="no-print shrink-0">
+          <button type="button" onclick="window.print()" class="text-xs font-medium px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition">
+            列印 / 另存 PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-[var(--border)]">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">Unit Tests</div>
+          <div class="text-base font-bold mt-0.5 tabular-nums">UT-01 ～ UT-14</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">Integration Tests</div>
+          <div class="text-base font-bold mt-0.5 tabular-nums">IT-01 ～ IT-09</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">核心覆蓋率目標</div>
+          <div class="text-base font-bold mt-0.5 text-[var(--success)] tabular-nums">≥ 85%</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">測試執行引擎</div>
+          <div class="text-base font-bold mt-0.5">Vitest + RTL</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Nav -->
+    <nav class="no-print sticky top-2 z-30 bg-[var(--card)] border border-[var(--border)] rounded-xl p-1.5 flex items-center gap-1 overflow-x-auto whitespace-nowrap shadow-sm">
+      <a href="#strategy" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">1. 測試策略與工具</a>
+      <a href="#unit-tests" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">2. Unit Tests (14)</a>
+      <a href="#integration-tests" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">3. Integration Tests (9)</a>
+      <a href="#cross-platform" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">4. 跨平台與產物驗收</a>
+      <a href="#exit-criteria" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">5. 品質門檻與指令</a>
+    </nav>
+
+    <!-- ==================== 1. STRATEGY & TOOLS ==================== -->
+    <section id="strategy" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--primary)]">SECTION 01</div>
+        <h2 class="text-lg font-bold">測試策略（Testing Pyramid）與測試技術選型</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">Layer 1</span>
+            <span class="text-xs text-[var(--muted-foreground)]">毫秒級執行</span>
+          </div>
+          <h3 class="text-sm font-semibold">Unit Tests（單元測試）</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            驗證所有純函式與領域規則：里程與油資試算、Google 地圖免費導航網址組裝、檔名清理、表單驗證、常用地點解析、圖片格式處理與 JSON Schema 校驗。
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--primary)] p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">Layer 2</span>
+            <span class="text-xs text-[var(--muted-foreground)]">核心品質防線</span>
+          </div>
+          <h3 class="text-sm font-semibold">Integration Tests（整合測試）</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            模擬真實使用者在 React 介面操作，並串接<strong>真實 IndexedDB（fake-indexeddb + Dexie）</strong>與<strong>真實 Excel / Word 編譯器</strong>，直接解開產出的 `.xlsx` 與 `.docx` 驗證文字與嵌入式圖片完整性。
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)]">Layer 3</span>
+            <span class="text-xs text-[var(--muted-foreground)]">發版前檢核</span>
+          </div>
+          <h3 class="text-sm font-semibold">Build &amp; 跨平台 Smoke 驗收</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            自動檢查單檔 `index.html` 無外部 CDN 依賴與 ZIP 結構正確；搭配人工檢核 Windows / macOS / 手機 RWD、雙擊 `file://` 開啟與 Microsoft Word / Excel 實際開啟排版。
+          </p>
+        </div>
+      </div>
+
+      <!-- Testing Tools Table -->
+      <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
+        <table class="w-full text-xs text-left border-collapse min-w-[600px]">
+          <thead class="bg-[var(--content)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+            <tr>
+              <th class="py-2.5 px-3 font-semibold">測試工具</th>
+              <th class="py-2.5 px-3 font-semibold">用途</th>
+              <th class="py-2.5 px-3 font-semibold">選用理由</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="py-2.5 px-3 font-semibold">Vitest + <code class="px-1 rounded bg-[var(--content)]">@vitest/coverage-v8</code></td>
+              <td class="py-2.5 px-3">Unit / Integration 測試執行器與覆蓋率統計</td>
+              <td class="py-2.5 px-3">與 Vite + TypeScript 原生整合、零額外設定衝突、執行速度極快</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold">React Testing Library + <code class="px-1 rounded bg-[var(--content)]">user-event</code> + <code class="px-1 rounded bg-[var(--content)]">jsdom</code></td>
+              <td class="py-2.5 px-3">UI 互動整合測試</td>
+              <td class="py-2.5 px-3">以真實使用者點擊、輸入、貼上行為驗證畫面與狀態連動，不綁死實作細節</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold"><code class="px-1 rounded bg-[var(--content)]">fake-indexeddb</code></td>
+              <td class="py-2.5 px-3">模擬真實瀏覽器 IndexedDB</td>
+              <td class="py-2.5 px-3">讓 Dexie.js 執行真正的交易、查詢與持久化測試，確保本機累積儲存無 Bug</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold"><code class="px-1 rounded bg-[var(--content)]">exceljs</code> + <code class="px-1 rounded bg-[var(--content)]">jszip</code></td>
+              <td class="py-2.5 px-3">報表產物二進位逆向驗證</td>
+              <td class="py-2.5 px-3">直接讀取產出的 `.xlsx` 與解壓 `.docx`，實證欄位文字、加總與內嵌截圖確實寫入</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 2. UNIT TESTS ==================== -->
+    <section id="unit-tests" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div class="space-y-1">
+          <div class="text-xs font-semibold text-[var(--primary)]">SECTION 02</div>
+          <h2 class="text-lg font-bold">Unit Test Cases（單元測試清單）</h2>
+        </div>
+        <div class="no-print flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+          <button type="button" data-ut="all" class="ut-filter filter-active text-xs font-medium px-2.5 py-1 rounded-lg border transition">全部 (14)</button>
+          <button type="button" data-ut="calc" class="ut-filter filter-inactive text-xs font-medium px-2.5 py-1 rounded-lg border transition">計算與網址</button>
+          <button type="button" data-ut="validation" class="ut-filter filter-inactive text-xs font-medium px-2.5 py-1 rounded-lg border transition">驗證與解析</button>
+          <button type="button" data-ut="export" class="ut-filter filter-inactive text-xs font-medium px-2.5 py-1 rounded-lg border transition">檔案與備份</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
+        <table class="w-full text-xs text-left border-collapse min-w-[660px]">
+          <thead class="bg-[var(--content)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+            <tr>
+              <th class="py-2.5 px-3 font-semibold">編號</th>
+              <th class="py-2.5 px-3 font-semibold">受測模組</th>
+              <th class="py-2.5 px-3 font-semibold">測試案例說明</th>
+              <th class="py-2.5 px-3 font-semibold">預期結果</th>
+            </tr>
+          </thead>
+          <tbody id="utTableBody" class="divide-y divide-[var(--border)]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 3. INTEGRATION TESTS ==================== -->
+    <section id="integration-tests" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--primary)]">SECTION 03</div>
+        <h2 class="text-lg font-bold">Integration Test Cases（整合測試清單）</h2>
+      </div>
+      <div id="itCardsContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== 4. CROSS-PLATFORM & RELEASE CHECKLIST ==================== -->
+    <section id="cross-platform" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--primary)]">SECTION 04</div>
+        <h2 class="text-lg font-bold">跨平台相容與發版前人工驗收清單（Smoke Checklist）</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-2">
+          <div class="font-semibold text-sm">💻 桌面端核心驗收（Windows / macOS）</div>
+          <ul class="space-y-1.5 list-disc pl-4 text-[var(--muted-foreground)] leading-relaxed">
+            <li>解壓 `GasolineTracker_MVP.zip` 後直接雙擊 `index.html`（`file://` 協議），主控台無 CORS 或載入錯誤。</li>
+            <li>點擊「開啟原版 Google 地圖規劃路線」正確帶入中文地址起終點與汽／機車模式。</li>
+            <li>實際以系統截圖後在網頁按 `Ctrl+V` / `Cmd+V`，圖片立即顯示並經壓縮保存。</li>
+            <li>關閉瀏覽器重新開啟 `index.html`，先前保存的使用者資料、常用地點與行程截圖皆完整保留。</li>
+            <li>匯出的 `.xlsx` 與 `.docx` 實際以 Microsoft Excel / Word（或 LibreOffice）開啟，中文不亂碼、地圖截圖清晰且未變形。</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-2">
+          <div class="font-semibold text-sm">📱 行動裝置 RWD 與跨機轉移驗收</div>
+          <ul class="space-y-1.5 list-disc pl-4 text-[var(--muted-foreground)] leading-relaxed">
+            <li>於 375px 窄螢幕視窗檢視，表單自動單欄排布、無橫向溢出破版、按鈕好點擊。</li>
+            <li>行動端點擊「從手機相簿選取圖片」可順利載入截圖並保存。</li>
+            <li>在電腦匯出 `.json` 備份檔，移至另一瀏覽器匯入還原，所有行程、個人抬頭與截圖 100% 一致。</li>
+            <li>Chrome / Edge 測試 File System Access API 綁定本機檔案覆寫；Safari / Firefox 確認自動降級為標準下載且無報錯。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. EXIT CRITERIA & COMMANDS ==================== -->
+    <section id="exit-criteria" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--success)]">SECTION 05 · DEFINITION OF DONE</div>
+        <h2 class="text-lg font-bold">發版品質門檻（Exit Criteria）與測試指令</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1.5">
+          <div class="font-semibold text-sm">標準測試與打包指令</div>
+          <pre class="font-mono p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] overflow-x-auto leading-relaxed text-[var(--code-foreground)]">npm run test            # 執行全部 Unit + Integration Tests
+npm run test:unit       # 僅執行 Unit Tests
+npm run test:int        # 僅執行 Integration Tests
+npm run test:coverage   # 產出覆蓋率報告（目標核心邏輯 ≥ 85%）
+npm run typecheck       # TypeScript 靜態型別檢查（零錯誤）
+npm run build:zip       # 建置單檔靜態頁並打包 MVP ZIP</pre>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-2">
+          <div class="font-semibold text-sm">MVP 交付前必達門檻（Exit Criteria）</div>
+          <ul class="list-disc pl-4 space-y-1.5 leading-relaxed">
+            <li><strong>100% 測試通過：</strong>所有 UT-01～UT-14 與 IT-01～IT-09 全數綠燈，無 skipped 或 flaky test。</li>
+            <li><strong>核心模組覆蓋率 ≥ 85%：</strong>計算邏輯、IndexedDB 存取層、Excel / Word 匯出模組與備份還原邏輯皆達標。</li>
+            <li><strong>零型別與建置錯誤：</strong>`tsc --noEmit` 與 `npm run build:zip` 皆 Exit Code 0。</li>
+            <li><strong>實檔驗證通過：</strong>匯出的 `.xlsx`、`.docx`、`.json` 與 `GasolineTracker_MVP.zip` 皆通過產物結構完整性驗證。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const UNIT_TESTS = [
+      { id: 'UT-01', cat: 'calc', mod: 'mileageCalc.ts', desc: '汽車與機車不同費率下的單趟油資補助計算（含小數公里四捨五入）', expected: '12.5 km × 6 = 75；8.4 km × 3 = 25（精準四捨五入為整數）' },
+      { id: 'UT-02', cat: 'calc', mod: 'mileageCalc.ts', desc: '多筆行程月度彙總（總趟數、總公里數、總補助費）與空陣列邊界條件', expected: '空陣列回傳 0 趟 / 0.0 km / NT$ 0；多筆小數加總無浮點誤差（如 0.1+0.2）' },
+      { id: 'UT-03', cat: 'calc', mod: 'mapsUrl.ts', desc: '組裝免 API Key Google 地圖官方導航 URL（含中文地址編碼與括號簡稱清理）', expected: '去除「（台北總公司）」括號並正確 encodeURIComponent，汽車帶 travelmode=driving' },
+      { id: 'UT-04', cat: 'calc', mod: 'mapsUrl.ts', desc: '機車模式組裝 Google Maps 導航 URL', expected: '正確帶入 travelmode=two_wheeler' },
+      { id: 'UT-05', cat: 'validation', mod: 'tripValidator.ts', desc: '行程表單必填與數值驗證（缺起點/終點、里程 <= 0 或 NaN）', expected: '回傳對應繁體中文錯誤訊息並阻止送出' },
+      { id: 'UT-06', cat: 'validation', mod: 'tripValidator.ts', desc: '出發時間與結束時間先後順序驗證（結束早於出發）', expected: '偵測時間倒置並回傳驗證錯誤；相同或晚於出發則通過' },
+      { id: 'UT-07', cat: 'validation', mod: 'placesParser.ts', desc: '從自由輸入文字解析「地址（簡稱）」並檢查是否與現有常用地點重複', expected: '正確拆出 address 與 label；重複地址阻擋重複新增' },
+      { id: 'UT-08', cat: 'validation', mod: 'tripFilter.ts', desc: '依月份（YYYY-MM）與關鍵字（客戶、起終點、事由、路線）不分大小寫篩選', expected: '僅回傳符合月份與關鍵字之紀錄並依日期＋出發時間降冪排序' },
+      { id: 'UT-09', cat: 'export', mod: 'filename.ts', desc: '產生個人化報表檔名（含月份、姓名、選填員編）並過濾作業系統非法檔名字元', expected: '過濾 / \\ : * ? " < > |，產出安全檔名如 2026-12_陳小明_EMP-2048_交通里程紀錄.xlsx' },
+      { id: 'UT-10', cat: 'export', mod: 'imageUtils.ts', desc: '解析截圖 DataURL（PNG / JPEG / WebP）提取副檔名與二進位 Uint8Array', expected: '正確回傳圖片型別與有效位元組陣列供 exceljs 與 docx 嵌入' },
+      { id: 'UT-11', cat: 'export', mod: 'imageUtils.ts', desc: '計算大尺寸高解析截圖之等比例縮放尺寸（限制最大寬度 1200px）', expected: '2400×1200 縮為 1200×600；800×400 保持原尺寸不放大' },
+      { id: 'UT-12', cat: 'export', mod: 'backupSchema.ts', desc: '驗證合法本機 JSON 備份檔結構（含 profile、savedPlaces、trips）', expected: '通過驗證並補齊缺漏的預設欄位以支援向下相容' },
+      { id: 'UT-13', cat: 'export', mod: 'backupSchema.ts', desc: '拒絕格式錯誤、非 JSON 或缺乏 trips 陣列的損毀檔案', expected: '回傳結構化錯誤，絕不拋出未捕捉例外' },
+      { id: 'UT-14', cat: 'export', mod: 'backupSchema.ts', desc: '合併匯入備份時的 tripId 去重與 updatedAt 衝突處理', expected: '保留最新更新版本且不重複產生相同 tripId 的行程' }
+    ];
+
+    const INTEGRATION_TESTS = [
+      {
+        id: 'IT-01',
+        title: '使用者資料頁儲存 → IndexedDB 持久化 → 全站抬頭與檔名連動',
+        scope: 'ProfilePage + Dexie DB + Header + ExportPanel',
+        steps: '在「使用者資料」頁修改姓名、員編、部門、車牌與汽車費率為 NT$ 8/km 並點擊儲存 → 驗證 IndexedDB 已寫入 → 切換至匯出頁確認檔名、Word 抬頭與 KPI 補助金額同步更新。'
+      },
+      {
+        id: 'IT-02',
+        title: '常用地點新增／刪除與「＋ 存為常用地點」雙向整合',
+        scope: 'ProfilePage + TripForm + Dexie DB',
+        steps: '在個人設定新增「台中分公司」→ 返回新增行程頁確認快捷標籤出現並可一鍵填入終點 → 手動輸入新地址點擊「＋ 存為常用地點」→ 返回個人設定確認清單已持久化新增，刪除後標籤同步消失。'
+      },
+      {
+        id: 'IT-03',
+        title: '完整新增行程流程（含起終點互換、貼上截圖與重載持久化）',
+        scope: 'TripForm + Clipboard Paste + Dexie DB',
+        steps: '輸入日期時間與起終點、點擊「⇅ 互換起終點」、填入公里數 15.2 km、模擬觸發 paste 貼上 PNG 截圖並點擊儲存 → 重新掛載 App 元件（模擬重開網頁）→ 確認行程與截圖完整從 IndexedDB 還原。'
+      },
+      {
+        id: 'IT-04',
+        title: '歷史紀錄搜尋、編輯與刪除連動 KPI 統計',
+        scope: 'HistoryPage + TripModal + KPI Strip + Dexie DB',
+        steps: '寫入 3 筆跨月份行程 → 切換月份與輸入客戶關鍵字驗證篩選 → 開啟詳情修改里程或刪除其中 1 筆 → 驗證 IndexedDB 已更新且頁首總里程、總趟數與總補助即時重算正確。'
+      },
+      {
+        id: 'IT-05',
+        title: '真實 Excel（.xlsx）匯出與逆向解析驗證（含內嵌地圖截圖）',
+        scope: 'excelExporter.ts + exceljs（真實二進位讀寫）',
+        steps: '以 2 筆含 PNG 截圖之行程呼叫匯出函式產出 .xlsx Buffer → 重新用 new ExcelJS.Workbook().xlsx.load(buffer) 讀取 → 驗證工作表存在、抬頭含填報人與車牌、明細筆數與總里程正確、且 worksheet.getImages().length === 2。'
+      },
+      {
+        id: 'IT-06',
+        title: '真實 Word（.docx）匯出與 ZIP 內容結構驗證（含內嵌地圖截圖）',
+        scope: 'wordExporter.ts + docx + jszip',
+        steps: '呼叫 Word 匯出函式產出 .docx Blob/Buffer → 使用 JSZip 解壓 → 讀取 word/document.xml 驗證包含填報人姓名、車牌、客戶名稱、起終點與總計公里數，並驗證 word/media/ 資料夾中確實寫入對應數量的圖片檔。'
+      },
+      {
+        id: 'IT-07',
+        title: '本機報表持續累積更新完整性驗證',
+        scope: 'Dexie DB + Excel/Word Exporters',
+        steps: '先建立 2 筆行程並匯出報表（驗證為 2 筆）→ 新增第 3 筆並刪除第 1 筆 → 再次匯出 Excel 與 Word → 驗證最新檔案精準包含剩餘 2 筆最新資料與對應截圖，無殘留已刪除舊資料。'
+      },
+      {
+        id: 'IT-08',
+        title: 'JSON 本機備份匯出 → 清空儲存 → 匯入還原完整閉環',
+        scope: 'BackupService + Dexie DB + ExportPanel',
+        steps: '建立使用者資料、常用地點與 2 筆含截圖行程 → 執行匯出 JSON → 清空整個 IndexedDB → 匯入該 JSON 檔案 → 驗證所有個人資料、常用地點、行程文字與截圖資料 100% 一致還原；另測匯入損毀 JSON 確認現有資料不受破壞。'
+      },
+      {
+        id: 'IT-09',
+        title: '靜態單檔建置與 ZIP 交付包產物驗證',
+        scope: 'Vite Build + vite-plugin-singlefile + ZIP Pack Script',
+        steps: '執行建置腳本後以自動腳本檢查 dist/index.html 不含外部 http(s) script/css CDN 連結、不含未內聯的外部 module script，並驗證 GasolineTracker_MVP.zip 可正常解壓且包含 index.html 與 使用說明.txt。'
+      }
+    ];
+
+    let activeUtCat = 'all';
+
+    function renderUT() {
+      const rows = UNIT_TESTS.filter(t => activeUtCat === 'all' || t.cat === activeUtCat);
+      document.getElementById('utTableBody').innerHTML = rows.map(t => `
+        <tr class="hover:bg-[var(--content)]">
+          <td class="py-2.5 px-3 font-mono font-semibold text-[var(--primary)] whitespace-nowrap">${t.id}</td>
+          <td class="py-2.5 px-3 font-mono text-[var(--muted-foreground)] whitespace-nowrap">${t.mod}</td>
+          <td class="py-2.5 px-3 leading-relaxed">${t.desc}</td>
+          <td class="py-2.5 px-3 text-[var(--muted-foreground)] leading-relaxed">${t.expected}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderIT() {
+      document.getElementById('itCardsContainer').innerHTML = INTEGRATION_TESTS.map(it => `
+        <article class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-mono">${it.id}</span>
+              <h3 class="text-sm font-semibold">${it.title}</h3>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] font-mono">${it.scope}</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${it.steps}</p>
+        </article>
+      `).join('');
+    }
+
+    document.querySelectorAll('.ut-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeUtCat = btn.dataset.ut;
+        document.querySelectorAll('.ut-filter').forEach(b => {
+          b.classList.remove('filter-active');
+          b.classList.add('filter-inactive');
+        });
+        btn.classList.add('filter-active');
+        btn.classList.remove('filter-inactive');
+        renderUT();
+      });
+    });
+
+    renderUT();
+    renderIT();
+  </script>
+</body>
+</html>

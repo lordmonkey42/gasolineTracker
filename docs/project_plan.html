@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>業務外出交通里程紀錄工具 — MVP / PoC 專案規劃書 (方案 B 免 API Key 靜態版)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .epic-active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .epic-inactive {
+      background-color: var(--content);
+      color: var(--muted-foreground);
+      border-color: var(--border);
+    }
+    .epic-inactive:hover {
+      color: var(--foreground);
+      background-color: var(--secondary);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      .uc-body { display: block !important; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6 min-w-0">
+
+    <!-- Document Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div class="space-y-2 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">MVP / PoC 專案規劃書 v2.2</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)]">方案 B · 完全免 API Key</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]">跨平台靜態 ZIP · 本機儲存</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]">電腦為主 · 行動裝置支援</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">業務外出交通里程紀錄工具（GasolineTracker MVP）</h1>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            採用<strong>純靜態網頁打包成 ZIP（方案 B：零 API Key 門檻）</strong>的極簡跨平台交付模式：同事將 ZIP 下載至個人電腦解壓縮後，雙擊開啟 <code class="text-xs px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">index.html</code> 即可使用。免申請 Google Cloud 金鑰、免架伺服器、免安裝外部資料庫；透過<strong>原版 Google 地圖免費導航連結</strong>查詢官方路線與公里數，並以 <code class="text-xs px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Ctrl+V</code> 貼上或上傳原版地圖截圖，持續累積於本機空間並一鍵匯出標準化 <strong>Excel（.xlsx）</strong>與 <strong>Word（.docx）</strong>報帳文件。
+          </p>
+        </div>
+        <div class="no-print flex items-center gap-2 shrink-0">
+          <button id="printDocBtn" type="button" class="text-xs font-medium px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition">
+            列印 / 另存 PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Document Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-[var(--border)]">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">導入與外部成本</div>
+          <div class="text-base font-bold mt-0.5 text-[var(--success)]">NT$ 0 · 免 API Key</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">跨平台支援</div>
+          <div class="text-base font-bold mt-0.5">電腦為主 · 行動相容</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">User Stories</div>
+          <div class="text-base font-bold mt-0.5 tabular-nums">5 Epics · 14 則</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">Use Cases</div>
+          <div class="text-base font-bold mt-0.5 tabular-nums">UC-01 ～ UC-08</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Section Navigation -->
+    <nav class="no-print sticky top-2 z-30 bg-[var(--card)] border border-[var(--border)] rounded-xl p-1.5 flex items-center gap-1 overflow-x-auto whitespace-nowrap shadow-sm">
+      <a href="#overview" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">1. 核心流程</a>
+      <a href="#scenarios" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">2. 使用場景與跨平台</a>
+      <a href="#personas" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">3. 角色定義</a>
+      <a href="#user-stories" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">4. User Stories</a>
+      <a href="#use-cases" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">5. Use Cases</a>
+      <a href="#architecture" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">6. 技術選型與架構</a>
+      <a href="#data-model" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">7. 資料模型</a>
+      <a href="#roadmap" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">8. MVP 實作步驟</a>
+    </nav>
+
+    <!-- ==================== 1. OVERVIEW & FLOW ==================== -->
+    <section id="overview" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--primary)]">SECTION 01</div>
+        <h2 class="text-lg font-bold">MVP / PoC 目標與方案 B 核心運作流程</h2>
+      </div>
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        本 MVP 鎖定<strong>「零設定門檻、下載馬上能用」</strong>：完全不需要申請 Google Maps API Key 或架設雲端伺服器。業務在工具輸入起終點後，一鍵跳轉至<strong>免費原版 Google 地圖導航頁</strong>查看 Google 官方規劃路線與里程數，順手截圖後回到工具填入里程並按 <code class="text-xs px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Ctrl+V</code> 貼上截圖，系統即自動累積保存於個人本機空間並一鍵產出帶截圖的 Word / Excel 報表。（進階的 Google Maps API 自動算里程「方案 A」與 Google Drive 雲端同步，另獨立收錄於 <strong>Future Enhancements 未來擴充規劃書</strong>。）
+      </p>
+
+      <!-- Responsive Step Flow Diagram -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 pt-1">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3 flex flex-col justify-between">
+          <div class="text-xs font-semibold text-[var(--primary)]">STEP 1</div>
+          <div class="text-xs font-semibold mt-1">下載 ZIP 解壓</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">雙擊開啟本機 index.html，跨平台免安裝</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3 flex flex-col justify-between">
+          <div class="text-xs font-semibold text-[var(--primary)]">STEP 2</div>
+          <div class="text-xs font-semibold mt-1">編輯使用者資料</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">填姓名、員編、車牌、費率與常用地點</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3 flex flex-col justify-between">
+          <div class="text-xs font-semibold text-[var(--primary)]">STEP 3</div>
+          <div class="text-xs font-semibold mt-1">填寫起迄行程</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">輸入日期時間、自由填寫或快選常用起終點</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3 flex flex-col justify-between">
+          <div class="text-xs font-semibold text-[var(--primary)]">STEP 4</div>
+          <div class="text-xs font-semibold mt-1">開 Google 地圖導航</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">免 Key 一鍵帶入起終點開啟原版 Google 導航</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3 flex flex-col justify-between">
+          <div class="text-xs font-semibold text-[var(--primary)]">STEP 5</div>
+          <div class="text-xs font-semibold mt-1">填里程＋貼截圖</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">填入 Google 里程數並 Ctrl+V 貼上或上傳截圖</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3 flex flex-col justify-between">
+          <div class="text-xs font-semibold text-[var(--success)]">STEP 6</div>
+          <div class="text-xs font-semibold mt-1">本機累積匯出</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">一鍵產出／覆寫完整 .xlsx 與 .docx 至本機</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3 flex flex-col justify-between">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">STEP 7</div>
+          <div class="text-xs font-semibold mt-1">JSON 備份還原</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">隨時匯出本機備份檔，換電腦無縫延續</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. USAGE SCENARIOS & CROSS-PLATFORM ==================== -->
+    <section id="scenarios" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div class="space-y-1">
+          <div class="text-xs font-semibold text-[var(--primary)]">SECTION 02</div>
+          <h2 class="text-lg font-bold">使用場景與跨平台裝置支援（Usage Scenarios）</h2>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)]">純標準網頁技術 · 免裝軟體 / 免外部資料庫 · 全平台通用</span>
+      </div>
+
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        本工具定位為<strong>跨平台靜態網頁工具（Cross-Platform Web Tool）</strong>，完全建構於標準 HTML5 / CSS3 / JavaScript 與瀏覽器內建儲存空間之上，不依賴特定作業系統或外部資料庫軟體。整體介面採 <strong>Desktop-First, Mobile-Ready</strong> 響應式設計：<strong>以辦公室電腦／筆電操作為核心主力，同時完整支援手機與平板行動瀏覽器</strong>。
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--primary)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">主要場景</span>
+            <span class="text-xs text-[var(--muted-foreground)]">Windows / macOS / Linux</span>
+          </div>
+          <h3 class="text-sm font-semibold">辦公室電腦／筆電日常整理與月底報帳</h3>
+          <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li>業務下載 ZIP 解壓至個人筆電，以 Chrome / Edge / Safari 雙擊開啟即用，完全免設定金鑰。</li>
+            <li>大螢幕採<strong>左右雙欄配置</strong>：左側填寫時間與起終點（支援一鍵互換去回程），右側一鍵開啟原版 Google 地圖導航、輸入公里數並直接 <code class="px-1 rounded bg-[var(--card)]">Ctrl+V</code> 貼上截圖。</li>
+            <li>月底一鍵匯出累積完整的本機 Word / Excel 報表與 JSON 備份檔。</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)]">輔助場景</span>
+            <span class="text-xs text-[var(--muted-foreground)]">iOS Safari / Android Chrome</span>
+          </div>
+          <h3 class="text-sm font-semibold">行動裝置（手機／平板）外出隨時登記與查閱</h3>
+          <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li>介面具備完整 <strong>RWD 響應式自適應排版</strong>（窄螢幕自動轉為單欄直式卡片、大觸控按鈕、分頁與報表表格可順暢橫向滑動）。</li>
+            <li>手機上點擊「開啟 Google 地圖導航」可直接喚起手機 Google Maps App 查看路線里程，並直接從手機相簿選取截圖上傳附於紀錄中。</li>
+            <li>透過 JSON 備份檔即可在手機與筆電間攜帶移轉紀錄。</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)]">團隊分發場景</span>
+            <span class="text-xs text-[var(--muted-foreground)]">多人共用 · 零互擾</span>
+          </div>
+          <h3 class="text-sm font-semibold">全體業務同事各自獨立使用與格式統一</h3>
+          <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li>同一包靜態 ZIP 可直接發送給所有使用 Windows 或 Mac 的同事，免付費、免設 API Key、立即開用。</li>
+            <li>每位同事於「使用者資料」頁填入個人姓名、員編、車牌與常用地點，資料 100% 獨立保存於個人裝置，彼此完全不受影響。</li>
+            <li>月底各自匯出含個人姓名的標準 Word / Excel 交給財務核銷，統一公司報帳格式。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Platform Compatibility Matrix -->
+      <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
+        <table class="w-full text-xs text-left border-collapse min-w-[580px]">
+          <thead class="bg-[var(--content)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+            <tr>
+              <th class="py-2.5 px-3 font-semibold">裝置與平台</th>
+              <th class="py-2.5 px-3 font-semibold">支援等級</th>
+              <th class="py-2.5 px-3 font-semibold">建議瀏覽器</th>
+              <th class="py-2.5 px-3 font-semibold">操作與功能體驗重點</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="py-2.5 px-3 font-semibold">Windows / macOS / Linux 筆電與桌機</td>
+              <td class="py-2.5 px-3 text-[var(--success)] font-medium">主力完整支援</td>
+              <td class="py-2.5 px-3">Chrome、Edge、Safari、Firefox</td>
+              <td class="py-2.5 px-3">雙欄輸入＋一鍵開 Google 地圖導航、Ctrl+V 瞬間貼圖／拖曳上傳、累積匯出 Word/Excel（Chrome/Edge 支援本機檔原地覆寫）</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold">iOS（iPhone / iPad）與 Android 手機／平板</td>
+              <td class="py-2.5 px-3 text-[var(--primary)] font-medium">RWD 響應式支援</td>
+              <td class="py-2.5 px-3">iOS Safari、Android Chrome</td>
+              <td class="py-2.5 px-3">單欄直式觸控介面、喚起 Google Maps 查看導航、相簿選圖上傳截圖、檢視紀錄統計與匯出報表</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 3. PERSONAS / ACTORS ==================== -->
+    <section id="personas" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--primary)]">SECTION 03</div>
+        <h2 class="text-lg font-bold">使用者與系統角色定義（Actors / Personas）</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold">業務人員（Sales Rep）</h3>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--primary)] border border-[var(--border)]">主要使用者</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">各自下載 ZIP 到個人電腦使用，記錄每日外出里程與產出報帳文件。</p>
+          <p class="text-xs"><span class="font-semibold">核心需求：</span>解壓雙擊即用、免設定 API Key、快速打開原版 Google 地圖查路線並貼上截圖、一鍵將累積紀錄存成本機 Word / Excel。</p>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold">主管 / 財務審核人員（Reviewer）</h3>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]">報表審核者</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">接收各業務同事繳交的本機匯出 Excel / Word 報表進行核銷。</p>
+          <p class="text-xs"><span class="font-semibold">核心需求：</span>全體同事報表格式一致、抬頭含姓名／員編／車牌、每筆附帶清晰原版 Google 地圖路線截圖與里程加總。</p>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold">Google Maps 官方導航連結（免費免 Key）</h3>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)]">零費用外部服務</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">透過 Google 官方 URL Scheme（<code class="px-1 rounded bg-[var(--card)]">google.com/maps/dir/?api=1</code>）直接開啟原版 Google 地圖導航。</p>
+          <p class="text-xs"><span class="font-semibold">核心職責：</span>提供最準確的原版 Google 導航路線、替代路徑選擇、實際公里數與可直接截圖的路線畫面。</p>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold">瀏覽器本機儲存空間 ＋ 本機硬碟</h3>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)]">免安裝持久化層</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">使用瀏覽器內建本機儲存（IndexedDB，免安裝任何資料庫軟體），完全跨平台且私密隔離。</p>
+          <p class="text-xs"><span class="font-semibold">核心職責：</span>安全累積保存數百筆行程與路線截圖 PNG；本機硬碟存放匯出的 `.xlsx`、`.docx` 與 `.json` 備份檔。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. USER STORIES ==================== -->
+    <section id="user-stories" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div class="space-y-1">
+          <div class="text-xs font-semibold text-[var(--primary)]">SECTION 04</div>
+          <h2 class="text-lg font-bold">User Stories（MVP 方案 B 使用者故事）</h2>
+        </div>
+        <div class="no-print">
+          <input id="storySearch" type="text" placeholder="關鍵字篩選 User Story..." class="w-full sm:w-56 text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-1.5" />
+        </div>
+      </div>
+
+      <!-- Epic Filter Bar -->
+      <div id="epicFilters" class="no-print flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1">
+        <button type="button" data-epic="all" class="epic-btn epic-active text-xs font-medium px-3 py-1.5 rounded-lg border transition">全部 (14)</button>
+        <button type="button" data-epic="E1" class="epic-btn epic-inactive text-xs font-medium px-3 py-1.5 rounded-lg border transition">Epic 1：ZIP 啟動與使用者資料</button>
+        <button type="button" data-epic="E2" class="epic-btn epic-inactive text-xs font-medium px-3 py-1.5 rounded-lg border transition">Epic 2：行程登記與管理</button>
+        <button type="button" data-epic="E3" class="epic-btn epic-inactive text-xs font-medium px-3 py-1.5 rounded-lg border transition">Epic 3：Google 導航與截圖</button>
+        <button type="button" data-epic="E4" class="epic-btn epic-inactive text-xs font-medium px-3 py-1.5 rounded-lg border transition">Epic 4：本機累積匯出</button>
+        <button type="button" data-epic="E5" class="epic-btn epic-inactive text-xs font-medium px-3 py-1.5 rounded-lg border transition">Epic 5：本機備份與還原</button>
+      </div>
+
+      <div id="storiesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ==================== 5. USE CASES ==================== -->
+    <section id="use-cases" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="space-y-1">
+          <div class="text-xs font-semibold text-[var(--primary)]">SECTION 05</div>
+          <h2 class="text-lg font-bold">Use Cases（MVP 方案 B 詳細使用案例）</h2>
+        </div>
+        <div class="no-print flex items-center gap-2">
+          <button id="expandAllUcBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition">全部展開</button>
+          <button id="collapseAllUcBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition">全部收合</button>
+        </div>
+      </div>
+
+      <div id="useCasesContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== 6. STATIC LOCAL ARCHITECTURE ==================== -->
+    <section id="architecture" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--primary)]">SECTION 06</div>
+        <h2 class="text-lg font-bold">Tech Stack 選型、ZIP 交付結構與技術設計（方案 B）</h2>
+      </div>
+
+      <!-- Tech Stack Selection Table -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h3 class="text-sm font-semibold">前端 Tech Stack 選型決策</h3>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--primary)] border border-[var(--border)]">支援 file:// 雙擊離線開啟 · 未來可零重寫升級雲端</span>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
+          <table class="w-full text-xs text-left border-collapse min-w-[660px]">
+            <thead class="bg-[var(--content)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+              <tr>
+                <th class="py-2.5 px-3 font-semibold">層級</th>
+                <th class="py-2.5 px-3 font-semibold">選用技術</th>
+                <th class="py-2.5 px-3 font-semibold">選擇理由與關鍵避坑點</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">前端框架與建置</td>
+                <td class="py-2.5 px-3 font-medium">React 19 + TypeScript + Vite + <code class="px-1 rounded bg-[var(--content)]">vite-plugin-singlefile</code></td>
+                <td class="py-2.5 px-3">完整型別安全與模組化，未來 Phase 2/3 上線可直接沿用。關鍵避坑：透過 <code class="px-1 rounded bg-[var(--content)]">vite-plugin-singlefile</code> 內聯打包為單一 <code class="px-1 rounded bg-[var(--content)]">index.html</code>，徹底解決 <code class="px-1 rounded bg-[var(--content)]">file://</code> 雙擊開啟時 ES Module 被瀏覽器 CORS 封鎖的問題。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">UI 樣式與圖示</td>
+                <td class="py-2.5 px-3 font-medium">Tailwind CSS + Lucide React</td>
+                <td class="py-2.5 px-3">編譯內嵌於本機檔案、零外部 CDN 依賴（離線亦完整渲染），高效支援桌面雙欄＋手機 RWD 響應式。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">本機資料儲存</td>
+                <td class="py-2.5 px-3 font-medium">瀏覽器 IndexedDB（搭配 <code class="px-1 rounded bg-[var(--content)]">Dexie.js</code>）</td>
+                <td class="py-2.5 px-3">免安裝外部資料庫、跨平台瀏覽器內建，可存數百 MB 截圖（克服 localStorage 5MB 上限）；<code class="px-1 rounded bg-[var(--content)]">Dexie.js</code> 提供簡潔查詢與穩定 JSON 匯出／還原。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">Excel (`.xlsx`) 匯出</td>
+                <td class="py-2.5 px-3 font-medium"><code class="px-1 rounded bg-[var(--content)]">exceljs</code>（MIT 開源）</td>
+                <td class="py-2.5 px-3">關鍵避坑：免費版 SheetJS 不支援嵌入圖片；<code class="px-1 rounded bg-[var(--content)]">exceljs</code> 可於純瀏覽器端建立表頭樣式、公式總計並原生內嵌地圖截圖。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">Word (`.docx`) 匯出</td>
+                <td class="py-2.5 px-3 font-medium"><code class="px-1 rounded bg-[var(--content)]">docx</code>（<code class="px-1 rounded bg-[var(--content)]">dolanmiu/docx</code>）</td>
+                <td class="py-2.5 px-3">純前端編譯標準 <code class="px-1 rounded bg-[var(--content)]">.docx</code>，支援中文抬頭、明細卡片表格與 <code class="px-1 rounded bg-[var(--content)]">ImageRun</code> 嵌入高解析地圖截圖，Word / Google Docs / LibreOffice 皆相容。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">圖片自動壓縮</td>
+                <td class="py-2.5 px-3 font-medium">瀏覽器原生 Canvas API</td>
+                <td class="py-2.5 px-3">貼上 4K / Retina 高解析截圖時自動縮放與壓縮（約 150～250KB），維持文字清晰同時避免累積數十筆後報表過大卡頓。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">本機存檔與覆寫</td>
+                <td class="py-2.5 px-3 font-medium">File System Access API ＋ Blob 下載降級</td>
+                <td class="py-2.5 px-3">Chrome / Edge 支援綁定本機檔一鍵原地覆寫；Safari / Firefox / 手機自動優雅降級為標準本機下載。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">自動化測試框架</td>
+                <td class="py-2.5 px-3 font-medium">Vitest + React Testing Library + <code class="px-1 rounded bg-[var(--content)]">fake-indexeddb</code> + <code class="px-1 rounded bg-[var(--content)]">jszip</code></td>
+                <td class="py-2.5 px-3">完整涵蓋 Unit Tests（UT-01～14）與 Integration Tests（IT-01～09），直接驗證真實 IndexedDB 持久化與真實產出的 `.xlsx` / `.docx` 內嵌圖片（詳見 <code class="px-1 rounded bg-[var(--content)]">test_plan.html</code>）。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">ZIP 交付打包</td>
+                <td class="py-2.5 px-3 font-medium">Node 建置腳本（<code class="px-1 rounded bg-[var(--content)]">npm run build:zip</code>）</td>
+                <td class="py-2.5 px-3">自動建置單檔版 <code class="px-1 rounded bg-[var(--content)]">index.html</code> 並連同 <code class="px-1 rounded bg-[var(--content)]">使用說明.txt</code> 壓縮成 <code class="px-1 rounded bg-[var(--content)]">GasolineTracker_MVP.zip</code> 供分發。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ZIP Package Structure -->
+      <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h3 class="text-sm font-semibold">交付檔案包結構（GasolineTracker_MVP.zip）</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">單檔自包含 HTML · 零外部依賴 · 零 API Key · 解壓雙擊即開</span>
+        </div>
+        <pre class="text-xs font-mono leading-relaxed p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] overflow-x-auto text-[var(--code-foreground)]">GasolineTracker_MVP/
+├── index.html            # 完整內聯打包之跨平台靜態網頁（Windows/Mac/Linux 雙擊即開，無 file:// CORS 問題）
+└── 使用說明.txt           # 同事 3 分鐘上手手冊（使用者資料填寫、Google 地圖截圖貼上、本機匯出與備份）</pre>
+      </div>
+
+      <!-- Three Core Technical Solutions -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--primary)] border border-[var(--border)]">設計重點 1</span>
+            <h3 class="text-sm font-semibold">純本機資料隔離與持久化</h3>
+          </div>
+          <ul class="text-xs space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li><span class="font-semibold">免裝資料庫：</span>採用現代瀏覽器內建的本機儲存（IndexedDB），可穩定存數百張截圖，100% 跨平台且零安裝。</li>
+            <li><span class="font-semibold">天然多人隔離：</span>每位同事在各自電腦填寫「使用者資料」並記錄個人行程，彼此完全不影響。</li>
+            <li><span class="font-semibold">JSON 備份還原：</span>支援一鍵匯出個人資料與所有截圖為單一 <code class="px-1 rounded bg-[var(--card)]">.json</code>，換電腦或換瀏覽器輕鬆還原。</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)]">設計重點 2</span>
+            <h3 class="text-sm font-semibold">免 API Key 原版 Google 地圖流程</h3>
+          </div>
+          <ul class="text-xs space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li><span class="font-semibold">官方免費導航連結：</span>依起終點與交通方式自動組成 <code class="px-1 rounded bg-[var(--card)]">google.com/maps/dir/?api=1&amp;...</code> 連結，一鍵開啟原版 Google 地圖查看精準路線與公里數。</li>
+            <li><span class="font-semibold">極速截圖貼入：</span>使用者在 Google 地圖按 <code class="px-1 rounded bg-[var(--card)]">Win+Shift+S</code>／<code class="px-1 rounded bg-[var(--card)]">Cmd+Shift+4</code> 截圖後，切回網頁直接 <code class="px-1 rounded bg-[var(--card)]">Ctrl+V</code> 貼上（或拖曳／手機相簿選圖），自動最佳化尺寸以節省檔案體積。</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--primary)] border border-[var(--border)]">設計重點 3</span>
+            <h3 class="text-sm font-semibold">本機累積匯出 Word / Excel</h3>
+          </div>
+          <ul class="text-xs space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li><span class="font-semibold">全量重編防跑版：</span>每次匯出皆從本機累積紀錄透過 <code class="px-1 rounded bg-[var(--card)]">exceljs</code> 與 <code class="px-1 rounded bg-[var(--card)]">docx</code> 重新產生含嵌入式原版地圖截圖的完整報表。</li>
+            <li><span class="font-semibold">檔名含個人識別：</span>自動命名如 <code class="px-1 rounded bg-[var(--card)]">2026-12_陳小明_EMP-2048_交通里程紀錄.xlsx</code>。</li>
+            <li><span class="font-semibold">原地覆寫／通用下載：</span>Chrome/Edge 支援 File System Access API 綁定本機檔直接覆寫；所有瀏覽器皆支援標準本機下載。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Pointer to Future Enhancements -->
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-3.5 text-xs leading-relaxed">
+        <strong class="text-[var(--foreground)]">🚀 關於進階自動化與雲端擴充（Future Enhancements）：</strong>
+        本文件聚焦於零成本、立即可用的 <strong>MVP（方案 B）</strong>。未來若需導入<strong>方案 A（Google Maps API 自動算公里數與內嵌截圖）</strong>、<strong>Google Drive 雲端同步</strong>、<strong>公司單一託管網站</strong>、<strong>手機即時打卡 PWA</strong> 或<strong>主管財務審核後台</strong>，請參閱獨立文件 <code class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">future_enhancements.html</code>。
+      </div>
+    </section>
+
+    <!-- ==================== 7. DATA MODEL ==================== -->
+    <section id="data-model" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="space-y-1">
+          <div class="text-xs font-semibold text-[var(--primary)]">SECTION 07</div>
+          <h2 class="text-lg font-bold">本機資料模型草案（瀏覽器本機儲存 &amp; JSON Backup Schema）</h2>
+        </div>
+        <button id="copyJsonBtn" type="button" class="no-print text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition">
+          複製 JSON 結構
+        </button>
+      </div>
+      <pre id="jsonSchemaBlock" class="text-xs font-mono leading-relaxed p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] overflow-x-auto text-[var(--code-foreground)]">{
+  "schemaVersion": "1.0",
+  "profile": {
+    "employeeName": "陳小明",
+    "employeeId": "EMP-2048",
+    "department": "北區業務一部",
+    "jobTitle": "資深業務專員",
+    "email": "alex.chen@company.com",
+    "licensePlate": "ABC-1234",
+    "defaultVehicle": "car",
+    "carRatePerKm": 6,
+    "scooterRatePerKm": 3,
+    "defaultOriginAddress": "台北市信義區市府路1號（台北總公司）"
+  },
+  "savedPlaces": [
+    { "id": "p1", "label": "台北總公司", "address": "台北市信義區市府路1號" },
+    { "id": "p2", "label": "宏遠科技", "address": "新北市板橋區縣民大道二段7號" }
+  ],
+  "trips": [
+    {
+      "tripId": "uuid-v4",
+      "date": "2026-12-19",
+      "monthKey": "2026-12",
+      "departureTime": "09:15",
+      "arrivalTime": "09:42",
+      "origin": "台北市信義區市府路1號（台北總公司）",
+      "destination": "新北市板橋區縣民大道二段7號（宏遠科技）",
+      "googleMapsUrl": "https://www.google.com/maps/dir/?api=1&origin=...&destination=...&travelmode=driving",
+      "distanceKm": 12.5,
+      "routeSummary": "市民大道高架道路",
+      "screenshotDataUrl": "data:image/jpeg;base64,...",
+      "clientName": "宏遠科技股份有限公司",
+      "purpose": "產品簡報與報價洽談",
+      "vehicleType": "car",
+      "ratePerKm": 6,
+      "createdAt": "2026-12-19T09:15:00+08:00",
+      "updatedAt": "2026-12-19T09:45:10+08:00"
+    }
+  ]
+}</pre>
+    </section>
+
+    <!-- ==================== 8. ROADMAP ==================== -->
+    <section id="roadmap" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--primary)]">SECTION 08</div>
+        <h2 class="text-lg font-bold">MVP（方案 B）實作步驟規劃</h2>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0 self-start">Step 1</span>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold">跨平台靜態網頁架構與本機儲存層</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">建置可打包成純靜態檔（支援雙擊 <code class="px-1 rounded bg-[var(--card)]">index.html</code>、電腦雙欄＋手機 RWD）的前端架構與瀏覽器本機儲存（IndexedDB）。</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0 self-start">Step 2</span>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold">使用者資料頁、常用地點管理與行程登記</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">完成個人抬頭設定（姓名、員編、車牌、補助費率）、常用地點自由新增／刪除、起終點自由輸入與一鍵互換去回程、行程編輯／刪除與搜尋篩選。</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0 self-start">Step 3</span>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold">免費原版 Google 地圖導航串接與極速截圖貼入</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">實作一鍵開啟原版 Google Maps 導航（自動帶入起終點與交通模式）、里程輸入與補助試算，以及 <code class="px-1 rounded bg-[var(--card)]">Ctrl+V</code> 貼圖／拖曳／相簿上傳與圖片自動壓縮。</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0 self-start">Step 4</span>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold">本機累積匯出 Word（.docx）與 Excel（.xlsx）＋ JSON 備份</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">整合 <code class="px-1 rounded bg-[var(--card)]">exceljs</code> 與 <code class="px-1 rounded bg-[var(--card)]">docx</code> 產出帶個人表頭與內嵌原版地圖截圖的完整檔案，支援原地覆寫與通用下載，並完成 JSON 匯出／還原與 ZIP 打包腳本。</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0 self-start">Step 5</span>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold">Unit Test、Integration Test 實作與 ZIP 產物驗收</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">依 <code class="px-1 rounded bg-[var(--card)]">test_plan.html</code> 撰寫完整單元測試（UT-01～14）與整合測試（IT-01～09，含真實 `.xlsx` / `.docx` 讀回與內嵌截圖檢查），核心覆蓋率達標並通過單檔建置與 ZIP 打包驗證。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const USER_STORIES = [
+      { id: 'US-01', epic: 'E1', epicName: 'Epic 1：ZIP 啟動與使用者資料', priority: 'MVP', role: '業務人員', want: '將工具 ZIP 下載解壓縮到個人電腦（Windows / Mac / Linux）後，直接雙擊 index.html 就能跨平台使用', soThat: '免安裝軟體、免申請 API Key，且資料與其他同事完全獨立不互擾。' },
+      { id: 'US-02', epic: 'E1', epicName: 'Epic 1：ZIP 啟動與使用者資料', priority: 'MVP', role: '業務人員', want: '在專屬「使用者資料」頁面編輯姓名、員工編號、部門、職稱、車牌號碼與聯絡 Email', soThat: '匯出的 Excel 與 Word 報帳文件自動帶出完整的個人表頭與專屬檔名。' },
+      { id: 'US-03', epic: 'E1', epicName: 'Epic 1：ZIP 啟動與使用者資料', priority: 'MVP', role: '業務人員', want: '在「使用者資料」頁自訂預設出發地點（如公司地址）、汽／機車補助費率，並自由新增或刪除常用地點清單', soThat: '每次新增行程能自動帶入常用起點與正確費率，大幅減少打字時間。' },
+      { id: 'US-04', epic: 'E2', epicName: 'Epic 2：行程登記與管理', priority: 'MVP', role: '業務人員', want: '在表單中輸入日期、起迄時間、自由填寫任意起終點地址或點選常用地點，並可一鍵互換起終點建立回程', soThat: '不論拜訪哪一家客戶都能快速完整建立去程與回程紀錄。' },
+      { id: 'US-05', epic: 'E2', epicName: 'Epic 2：行程登記與管理', priority: 'MVP', role: '業務人員', want: '在登記表單中將新輸入的客戶地址一鍵「存為常用地點」', soThat: '下次再拜訪同一個客戶時能直接快選帶入。' },
+      { id: 'US-06', epic: 'E2', epicName: 'Epic 2：行程登記與管理', priority: 'MVP', role: '業務人員', want: '將所有行程與截圖自動累積保存於瀏覽器本機空間，並能依月份或關鍵字篩選、編輯、刪除與查看本月總里程與補助', soThat: '關掉網頁或隔天開機資料都在，月底核對一目了然。' },
+      { id: 'US-07', epic: 'E3', epicName: 'Epic 3：Google 導航與截圖', priority: 'MVP', role: '業務人員', want: '填完起終點後一鍵點擊「開啟 Google 地圖規劃路線」，直接開啟免費的原版 Google Maps 導航畫面', soThat: '不需設定任何 API Key 就能完全依照 Google 官方導航路線確認實際公里數。' },
+      { id: 'US-08', epic: 'E3', epicName: 'Epic 3：Google 導航與截圖', priority: 'MVP', role: '業務人員', want: '將 Google 地圖上查到的公里數與路線名稱填入表單，即時試算該趟油資補助金額', soThat: '每筆行程的里程數完全忠於 Google Maps 實際選擇的導航路線。' },
+      { id: 'US-09', epic: 'E3', epicName: 'Epic 3：Google 導航與截圖', priority: 'MVP', role: '業務人員', want: '在電腦上直接按 Ctrl+V 貼上（或拖曳／在手機選相簿上傳）原版 Google 地圖路線截圖並預覽保存', soThat: '免除繁瑣存檔與手動貼進 Word / Excel 的麻煩，圖片自動縮放最佳化並綁定該筆行程。' },
+      { id: 'US-10', epic: 'E4', epicName: 'Epic 4：本機累積匯出', priority: 'MVP', role: '業務人員', want: '將本機累積的當月（或全部）行程一鍵匯出為 Excel（.xlsx）存至個人電腦，內含明細、總計與嵌入式原版地圖截圖', soThat: '可直接交給財務人員進行核銷統計。' },
+      { id: 'US-11', epic: 'E4', epicName: 'Epic 4：本機累積匯出', priority: 'MVP', role: '業務人員', want: '將本機累積的當月（或全部）行程一鍵匯出為 Word（.docx）存至個人電腦，整齊排版個人表頭、行程資料與地圖截圖', soThat: '方便列印或送交主管簽核。' },
+      { id: 'US-12', epic: 'E4', epicName: 'Epic 4：本機累積匯出', priority: 'MVP', role: '業務人員', want: '在 Chrome / Edge 可綁定本機既有的 Excel / Word 檔案一鍵原地覆寫累積更新（其餘瀏覽器提供標準下載）', soThat: '本機資料夾永遠維持最新單一檔案，不產生重複副本。' },
+      { id: 'US-13', epic: 'E5', epicName: 'Epic 5：本機備份與還原', priority: 'MVP', role: '業務人員', want: '隨時將個人設定、常用地點、所有累積行程與截圖匯出為本機備份檔（.json），並於換電腦或手機時一鍵匯入還原', soThat: '純本機使用也能安心跨裝置移轉與保全歷史資料。' },
+      { id: 'US-14', epic: 'E5', epicName: 'Epic 5：本機備份與還原', priority: 'MVP', role: '業務人員', want: '在手機或平板瀏覽器開啟本工具時也能流暢閱讀、補登行程與從相簿上傳 Google Maps 截圖', soThat: '以筆電為主力的同時，外出用行動裝置也能順利操作。' }
+    ];
+
+    const USE_CASES = [
+      {
+        id: 'UC-01',
+        title: '下載 ZIP、跨平台本機開啟與初始化',
+        actor: '業務人員',
+        precondition: '使用者已取得 GasolineTracker_MVP.zip，裝置具備現代瀏覽器（Chrome / Edge / Safari / Firefox）。',
+        mainFlow: [
+          '同事下載 GasolineTracker_MVP.zip 並解壓縮至個人電腦（Windows / macOS / Linux）。',
+          '雙擊開啟 index.html，載入離線打包的靜態網頁，免安裝任何後端程式或資料庫。',
+          '系統自動初始化瀏覽器內建的個人本機儲存空間（IndexedDB）。',
+          '若為首次使用，畫面引導至「使用者資料」分頁填寫姓名、員編、車牌與常用地點。'
+        ],
+        altFlow: [
+          { code: 'A1', text: '不同同事各自下載 ZIP 使用 → 資料完全留存於各自裝置，天然 100% 獨立隔離。' },
+          { code: 'A2', text: '於手機或平板開啟 → RWD 自動切換為單欄直式觸控介面。' }
+        ],
+        postcondition: '個人專屬的免 Key 本機環境就緒，立即可開始使用。'
+      },
+      {
+        id: 'UC-02',
+        title: '編輯使用者資料、補助費率與個人常用地點',
+        actor: '業務人員',
+        precondition: '已開啟本機網頁工具。',
+        mainFlow: [
+          '切換至「使用者資料」分頁。',
+          '填寫或更新基本與報帳資料：姓名、員工編號、部門、職稱、聯絡 Email、車牌號碼。',
+          '設定預設出發地點、預設交通工具（汽車／機車）與各自每公里補助費率。',
+          '在「個人常用地點管理」區塊自由新增或刪除公司／常拜訪客戶（簡稱＋完整地址）。',
+          '右側即時預覽更新後的 Excel / Word 檔名與文件表頭，點擊「儲存使用者資料」立即套用至全站。'
+        ],
+        altFlow: [
+          { code: 'A1', text: '日後換車或公司調整油資費率 → 隨時回來修改車牌或費率，報表預覽與試算立即更新。' }
+        ],
+        postcondition: '個人資料與常用地點已保存於本機，所有行程輸入與報表匯出自動套用。'
+      },
+      {
+        id: 'UC-03',
+        title: '登記外出行程（自由編輯起終點與一鍵互換去回程）',
+        actor: '業務人員',
+        precondition: '已開啟本機網頁工具。',
+        mainFlow: [
+          '在「新增行程」分頁設定日期、出發時間與結束時間（起點自動帶入預設公司地址）。',
+          '自由輸入起點與終點地址／公司名稱，或點選下方的個人「常用地點」快捷標籤帶入。',
+          '若輸入了新客戶地址，可點擊「＋ 存為常用地點」直接加入常用清單。',
+          '填寫拜訪客戶名稱、交通工具與拜訪事由，接續執行 UC-04 查 Google 地圖路線並貼入截圖後儲存。',
+          '需要登記回程時，點擊「⇅ 互換起終點」即可瞬間反轉起終點建立回程紀錄。'
+        ],
+        altFlow: [
+          { code: 'E1', text: '結束時間早於出發時間或未填里程數 → 顯示提示並協助確認修正。' }
+        ],
+        postcondition: '行程紀錄（含里程與原版 Google 地圖截圖）已累積存入本機空間。'
+      },
+      {
+        id: 'UC-04',
+        title: '免 API Key 開啟原版 Google 地圖導航並貼上路線截圖',
+        actor: '業務人員',
+        precondition: '表單已輸入出發地點與抵達地點。',
+        mainFlow: [
+          '點擊「🗺️ 開啟 Google 地圖規劃路線」，系統自動組出 Google 官方免費導航網址（帶入起點、終點與交通方式）並開啟原版 Google Maps。',
+          '業務在原版 Google 地圖上選擇實際行駛的導航路線，確認官方顯示的公里數（km）並用系統快捷鍵（Win+Shift+S / Cmd+Shift+4）或手機截下路線畫面。',
+          '切回本工具填入該路線公里數與路線簡述（系統即時試算油資補助）。',
+          '直接按 Ctrl+V 貼上剛截好的 Google 地圖圖片（或拖曳檔案／手機點選相簿上傳），系統自動最佳化圖片大小並顯示清晰預覽。',
+          '點擊「儲存至本機紀錄」，完成該筆附憑證的行程建檔。'
+        ],
+        altFlow: [
+          { code: 'A1', text: '暫時沒有截圖只想先記文字 → 允許先儲存文字與里程，日後於歷史紀錄中補貼截圖。' },
+          { code: 'A2', text: '未來希望省去跳轉與手填步驟 → 可依 Future Enhancements 升級方案 A（Google Maps API 自動整合）。' }
+        ],
+        postcondition: '該筆行程保存了 100% 依循 Google Maps 規劃的里程數與原版 Google 地圖路線截圖。'
+      },
+      {
+        id: 'UC-05',
+        title: '持續累積匯出 Excel（.xlsx）至本機硬碟',
+        actor: '業務人員',
+        precondition: '本機空間中該月份（或全部）至少有一筆行程紀錄。',
+        mainFlow: [
+          '進入「本機匯出 Word / Excel 與備份」分頁，選擇欲匯出的月份（或全部區間）並檢視表格預覽。',
+          '系統讀取該區間所有累積行程與原版地圖截圖，透過內建 exceljs 編譯標準 .xlsx 檔案（含個人抬頭摘要表與附嵌入式截圖的明細表）。',
+          '點擊「匯出／更新本機 Excel」：若已在 Chrome/Edge 綁定目標檔案則原地覆寫更新；否則自動下載存至本機資料夾（檔名：2026-12_{姓名}_{員編}_交通里程紀錄.xlsx）。'
+        ],
+        altFlow: [
+          { code: 'A1', text: '後續新增或修改任何行程 → 再次匯出即自動彙整先前與最新所有紀錄，維持單一完整累積版本。' }
+        ],
+        postcondition: '本機硬碟取得含嵌入式地圖截圖的最新累積 Excel 報表。'
+      },
+      {
+        id: 'UC-06',
+        title: '持續累積匯出 Word（.docx）至本機硬碟',
+        actor: '業務人員',
+        precondition: '本機空間中該月份（或全部）至少有一筆行程紀錄。',
+        mainFlow: [
+          '於匯出分頁切換檢視 Word 報表預覽，確認個人抬頭（姓名、員編、部門、車牌）與各筆行程排版。',
+          '系統透過內建 docx 套件將累積紀錄與原版地圖截圖編譯為排版整齊的 .docx 報帳文件。',
+          '透過原地覆寫或標準下載保存至個人本機（檔名：2026-12_{姓名}_{員編}_交通里程紀錄.docx）。'
+        ],
+        altFlow: [
+          { code: 'A1', text: '同 UC-05，每次新增／編輯／刪除紀錄後重新匯出即可更新為最新完整累積文件。' }
+        ],
+        postcondition: '本機硬碟取得可直接列印或送交主管簽核的最新累積 Word 文件。'
+      },
+      {
+        id: 'UC-07',
+        title: '檢視、篩選、編輯與統計本機歷史紀錄',
+        actor: '業務人員',
+        precondition: '本機空間存有行程紀錄。',
+        mainFlow: [
+          '切換月份或於搜尋框輸入客戶、地點或事由關鍵字篩選行程。',
+          '頂部儀表板即時計算顯示本月總里程（km）、外出趟數與預估交通補助費。',
+          '點擊任一筆紀錄展開詳情視窗檢視完整路線截圖，並可進行編輯、補換截圖或刪除。'
+        ],
+        altFlow: [
+          { code: 'A1', text: '尚無符合條件之紀錄 → 顯示引導提示並提供快速返回新增行程入口。' }
+        ],
+        postcondition: '使用者可隨時維護與核對所有個人外出里程明細。'
+      },
+      {
+        id: 'UC-08',
+        title: '本機 JSON 完整備份與跨裝置還原',
+        actor: '業務人員',
+        precondition: '使用者欲備份歷史紀錄，或將資料在筆電與手機／新電腦之間移轉。',
+        mainFlow: [
+          '點擊「匯出本機備份（.json）」，系統將個人使用者資料、常用地點、所有歷史行程與地圖截圖打包為單一 JSON 檔下載保存。',
+          '於另一台裝置或清除瀏覽器後開啟 index.html，點擊「匯入還原（.json）」並選取該檔案。',
+          '系統驗證格式並選擇「合併匯入」或「覆蓋還原」，完整恢復所有個人設定與累積紀錄。'
+        ],
+        altFlow: [
+          { code: 'E1', text: '選取非本工具格式的無效檔案 → 顯示錯誤提示且不動到現有資料。' }
+        ],
+        postcondition: '純靜態本機運作依然具備可靠的資料備份與跨裝置攜帶能力。'
+      }
+    ];
+
+    let activeEpic = 'all';
+
+    function renderStories() {
+      const q = (document.getElementById('storySearch').value || '').trim().toLowerCase();
+      const container = document.getElementById('storiesContainer');
+      const filtered = USER_STORIES.filter(s => {
+        const epicMatch = activeEpic === 'all' || s.epic === activeEpic;
+        const text = `${s.id} ${s.epicName} ${s.role} ${s.want} ${s.soThat}`.toLowerCase();
+        return epicMatch && text.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="md:col-span-2 text-xs text-[var(--muted-foreground)] text-center py-6 rounded-xl border border-dashed border-[var(--border)]">沒有符合條件的 User Story</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => `
+        <article class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-2 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">${s.id}</span>
+                <span class="text-xs text-[var(--muted-foreground)]">${s.epicName}</span>
+              </div>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--success)] font-medium">${s.priority}</span>
+            </div>
+            <p class="text-xs leading-relaxed">
+              身為 <strong class="text-[var(--foreground)]">${s.role}</strong>，我希望 <strong class="text-[var(--foreground)]">${s.want}</strong>，以便 ${s.soThat}
+            </p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderUseCases() {
+      const container = document.getElementById('useCasesContainer');
+      container.innerHTML = USE_CASES.map(uc => `
+        <div class="uc-card rounded-xl bg-[var(--content)] border border-[var(--border)] overflow-hidden">
+          <button type="button" class="uc-toggle w-full text-left p-3.5 sm:p-4 flex items-center justify-between gap-3 hover:bg-[var(--secondary)] transition" aria-expanded="true">
+            <div class="flex items-center gap-2.5 min-w-0 flex-wrap">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0 tabular-nums">${uc.id}</span>
+              <span class="text-sm font-semibold">${uc.title}</span>
+            </div>
+            <span class="uc-chevron text-xs text-[var(--muted-foreground)] shrink-0">收合 ▲</span>
+          </button>
+          <div class="uc-body px-4 pb-4 pt-1 border-t border-[var(--border)] space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+              <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-2.5">
+                <span class="text-[var(--muted-foreground)]">主要角色：</span><strong>${uc.actor}</strong>
+              </div>
+              <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-2.5">
+                <span class="text-[var(--muted-foreground)]">前置條件：</span>${uc.precondition}
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="font-semibold text-[var(--foreground)]">主要流程（Main Flow）</div>
+              <ol class="list-decimal pl-5 space-y-1 leading-relaxed">
+                ${uc.mainFlow.map(step => `<li>${step}</li>`).join('')}
+              </ol>
+            </div>
+            <div class="space-y-1.5">
+              <div class="font-semibold text-[var(--foreground)]">替代／例外流程（Alternative &amp; Exception Flows）</div>
+              <div class="space-y-1.5">
+                ${uc.altFlow.map(a => `
+                  <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-2.5 flex items-start gap-2">
+                    <span class="font-mono font-semibold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--warning)] shrink-0">${a.code}</span>
+                    <span class="leading-relaxed">${a.text}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-2.5">
+              <span class="text-[var(--success)] font-semibold">後置條件：</span>${uc.postcondition}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.uc-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const body = btn.nextElementSibling;
+          const chev = btn.querySelector('.uc-chevron');
+          const isHidden = body.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', String(!isHidden));
+          chev.textContent = isHidden ? '展開 ▼' : '收合 ▲';
+        });
+      });
+    }
+
+    document.querySelectorAll('.epic-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeEpic = btn.dataset.epic;
+        document.querySelectorAll('.epic-btn').forEach(b => {
+          b.classList.remove('epic-active');
+          b.classList.add('epic-inactive');
+        });
+        btn.classList.add('epic-active');
+        btn.classList.remove('epic-inactive');
+        renderStories();
+      });
+    });
+
+    document.getElementById('storySearch').addEventListener('input', renderStories);
+
+    document.getElementById('expandAllUcBtn').addEventListener('click', () => {
+      document.querySelectorAll('.uc-card').forEach(card => {
+        card.querySelector('.uc-body').classList.remove('hidden');
+        card.querySelector('.uc-toggle').setAttribute('aria-expanded', 'true');
+        card.querySelector('.uc-chevron').textContent = '收合 ▲';
+      });
+    });
+
+    document.getElementById('collapseAllUcBtn').addEventListener('click', () => {
+      document.querySelectorAll('.uc-card').forEach(card => {
+        card.querySelector('.uc-body').classList.add('hidden');
+        card.querySelector('.uc-toggle').setAttribute('aria-expanded', 'false');
+        card.querySelector('.uc-chevron').textContent = '展開 ▼';
+      });
+    });
+
+    document.getElementById('copyJsonBtn').addEventListener('click', async () => {
+      const text = document.getElementById('jsonSchemaBlock').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        const btn = document.getElementById('copyJsonBtn');
+        btn.textContent = '已複製！';
+        setTimeout(() => { btn.textContent = '複製 JSON 結構'; }, 1800);
+      } catch (e) {}
+    });
+
+    document.getElementById('printDocBtn').addEventListener('click', () => window.print());
+
+    renderStories();
+    renderUseCases();
+  </script>
+</body>
+</html>

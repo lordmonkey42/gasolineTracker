@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>業務外出交通里程紀錄工具 — 未來擴充規劃書 (Future Enhancements)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div class="space-y-2 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">未來擴充規劃書 v1.0</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]">Post-MVP Roadmap</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]">2026-12-19</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">GasolineTracker — 未來進階擴充藍圖（Future Enhancements）</h1>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            本文件整理 MVP / PoC（純免 API Key、ZIP 靜態下載、本機儲存與匯出）驗證成功並獲得團隊採用後，可分階段導入的自動化與企業級擴充功能，涵蓋<strong>方案 A（Google Maps API 深度整合）</strong>、<strong>Google Drive 雲端累積更新</strong>、<strong>公司單一託管與多使用者隔離</strong>、<strong>行動端即時打卡</strong>與<strong>主管審核後台</strong>。
+          </p>
+        </div>
+        <div class="no-print shrink-0">
+          <button type="button" onclick="window.print()" class="text-xs font-medium px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition">
+            列印 / 另存 PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-[var(--border)]">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">當前階段（MVP）</div>
+          <div class="text-sm font-bold mt-0.5">方案 B · 免 Key 本機版</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">Phase 2 重點</div>
+          <div class="text-sm font-bold mt-0.5 text-[var(--primary)]">方案 A · Maps API 自動化</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">Phase 3 重點</div>
+          <div class="text-sm font-bold mt-0.5">公司託管 ＋ Google Drive</div>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">Phase 4 重點</div>
+          <div class="text-sm font-bold mt-0.5">行動 PWA ＋ 財務審核</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Navigation -->
+    <nav class="no-print sticky top-2 z-30 bg-[var(--card)] border border-[var(--border)] rounded-xl p-1.5 flex items-center gap-1 overflow-x-auto whitespace-nowrap shadow-sm">
+      <a href="#enh-1" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">E1. 方案 A：Google Maps API</a>
+      <a href="#enh-2" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">E2. Google Drive 雲端累積</a>
+      <a href="#enh-3" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">E3. 公司託管與多使用者隔離</a>
+      <a href="#enh-4" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">E4. 行動端即時打卡與多點路線</a>
+      <a href="#enh-5" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">E5. 主管與財務審核後台</a>
+      <a href="#matrix" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">演進比較與前置條件</a>
+    </nav>
+
+    <!-- ==================== E1: OPTION A - GOOGLE MAPS API ==================== -->
+    <section id="enh-1" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-1">
+          <div class="text-xs font-semibold text-[var(--primary)]">ENHANCEMENT 01 · PHASE 2 首選升級</div>
+          <h2 class="text-lg font-bold">方案 A：Google Maps API 深度整合（免手動填里程與截圖）</h2>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--primary)] border border-[var(--border)]">雙模式並存：沒 Key 走方案 B，有 Key 全自動</span>
+      </div>
+
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        在 MVP（方案 B）中，使用者透過免費官方導航連結查看 Google 地圖後手動輸入公里數並貼上截圖。升級為<strong>方案 A</strong> 後，可直接在網頁內部嵌入原版互動 Google Maps，自動完成地址搜尋、導航路線計算、替代路線切換、公里數帶入與自動產圖，同時保留無 Key 時優雅降級為方案 B 的彈性。
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-2">
+          <h3 class="text-sm font-semibold">升級後的核心能力</h3>
+          <ul class="text-xs space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li><strong>Places Autocomplete 地址自動完成：</strong>輸入公司名稱或路名關鍵字即自動補齊完整地址與經緯度。</li>
+            <li><strong>Directions / Routes API 自動算里程：</strong>網頁直接嵌入原版 Google Maps（<code class="px-1 rounded bg-[var(--card)]">DirectionsRenderer</code>），自動回傳官方導航公里數（km）與預估行車時間。</li>
+            <li><strong>替代路線即時切換：</strong>點擊 Google 提供的多條路線（如國道 vs. 市區平面），地圖藍線與里程數同步更新。</li>
+            <li><strong>自動擷取原版 Google Maps 路線圖：</strong>
+              ① 若有輕量後端代理，直接以 <code class="px-1 rounded bg-[var(--card)]">overview_polyline</code> 呼叫 <strong>Maps Static API</strong> 產出高解析 PNG 自動嵌入 Word/Excel；
+              ② 若維持純靜態無後端，則搭配瀏覽器原生 <code class="px-1 rounded bg-[var(--card)]">getDisplayMedia</code> 一鍵自動裁切網頁中的 Google Maps 容器區域。
+            </li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-2">
+          <h3 class="text-sm font-semibold">API Key 管理與成本控管建議</h3>
+          <ul class="text-xs space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li><strong>降低同事門檻（公司單一 Key 預填）：</strong>由管理者申請 1 組公司用 Google Cloud API Key，限制啟用的 API 範圍與每日配額上限（Quota Cap）避免超額扣款；打包前預填或於伺服器環境變數管理，一般同事免手動設定。</li>
+            <li><strong>個人覆寫彈性（BYOK）：</strong>於「使用者資料」頁保留選填的 API Key 欄位，供進階使用者自行測試或更換。</li>
+            <li><strong>費用評估：</strong>Google Maps Platform 每月提供免費額度，10～50 位業務每日數筆規劃通常落於免費額度內或費用極低（需於 GCP 綁定計費帳戶並設定預算警示）。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-1.5 text-xs">
+        <div class="font-semibold">對應未來新增之 User Stories</div>
+        <ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">
+          <li><strong>US-E01</strong>：身為業務人員，我希望輸入起終點關鍵字時自動帶出 Google 地址建議，並直接在網頁內看到原版 Google Maps 導航路線與公里數，不必切換分頁手填。</li>
+          <li><strong>US-E02</strong>：身為業務人員，我希望在 Google Maps 提供多條替代路線時點選實際走的路徑，並一鍵自動產生高解析 Google Maps 路線截圖直接內嵌至報表。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== E2: GOOGLE DRIVE CLOUD ACCUMULATION ==================== -->
+    <section id="enh-2" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--primary)]">ENHANCEMENT 02 · PHASE 3</div>
+        <h2 class="text-lg font-bold">Google Drive 雲端儲存與同檔持續累積更新</h2>
+      </div>
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        當團隊希望跨電腦、跨手機自動同步歷史紀錄，並直接把累積更新的 Word / Excel 存在雲端硬碟供隨時分享連結給主管時，可導入 Google OAuth 2.0 與 Google Drive REST API v3。
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1.5">
+          <div class="font-semibold text-sm">核心技術設計</div>
+          <ul class="list-disc pl-4 space-y-1.5 leading-relaxed">
+            <li>採用最小權限 <code class="px-1 rounded bg-[var(--card)]">drive.file</code>，僅存取本應用建立的專屬資料夾（如 <code class="px-1 rounded bg-[var(--card)]">GasolineTracker_交通里程紀錄</code>）。</li>
+            <li>以雲端結構化 JSON 索引檔作為單一真相來源（Single Source of Truth），避免直接解析改寫 <code class="px-1 rounded bg-[var(--card)]">.docx</code> 導致跑版或掉圖。</li>
+            <li>每次新增／修改行程後重新編譯完整 <code class="px-1 rounded bg-[var(--card)]">.xlsx</code> / <code class="px-1 rounded bg-[var(--card)]">.docx</code>，呼叫 <code class="px-1 rounded bg-[var(--card)]">PATCH files.update</code> 原地覆寫同一個 File ID，保留分享連結與 Google Drive 歷史版本。</li>
+          </ul>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1.5">
+          <div class="font-semibold text-sm">Google OAuth 審核實務注意</div>
+          <ul class="list-disc pl-4 space-y-1.5 leading-relaxed">
+            <li><strong>公司使用 Google Workspace：</strong>將 OAuth 同意畫面設為「內部應用程式（Internal）」，全體同仁皆可直接登入，完全免送 Google 外部審核。</li>
+            <li><strong>同事使用個人 Gmail：</strong>測試模式上限 100 名加入名單的測試者；若人數超過需提交 Google 應用程式驗證（需提供隱私權政策頁面與網域驗證）。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== E3: COMPANY HOSTED MULTI-USER ==================== -->
+    <section id="enh-3" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--primary)]">ENHANCEMENT 03 · PHASE 3</div>
+        <h2 class="text-lg font-bold">公司統一維護單一網頁服務（多使用者資料隔離架構）</h2>
+      </div>
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        取代發放 ZIP 壓縮檔的方式，由公司部署單一網址（如 <code class="text-xs px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">mileage.company.com</code>），達成「<strong>改版一次、全體同事立即同步最新報表格式</strong>」，同時維持同仁間 100% 資料隔離：
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--primary)] p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-sm">方向 2A（推薦升級）：公司前端 ＋ 個人 Drive 隔離</span>
+            <span class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--primary)]">零資料庫</span>
+          </div>
+          <ul class="list-disc pl-4 space-y-1 leading-relaxed text-[var(--muted-foreground)]">
+            <li>公司僅託管無狀態前端＋極簡 API Proxy（保護 Maps API Key 與解決 Static Map CORS）。</li>
+            <li>資料與報表 100% 存於登入者各自的 Google Drive，天然實體隔離、無資安集中風險、維運成本極低。</li>
+            <li>本機暫存以 Google <code class="px-1 rounded bg-[var(--card)]">sub</code> ID 分區命名（<code class="px-1 rounded bg-[var(--card)]">milelog:{sub}:*</code>），登出即清空，共用電腦亦安全。</li>
+          </ul>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-sm">方向 2B：全端多租戶 ＋ 公司集中資料庫</span>
+            <span class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)]">企業級</span>
+          </div>
+          <ul class="list-disc pl-4 space-y-1 leading-relaxed text-[var(--muted-foreground)]">
+            <li>搭配 PostgreSQL + Prisma + Row-Level Security（RLS），資料庫層強制以 <code class="px-1 rounded bg-[var(--card)]">user_id</code> 隔離。</li>
+            <li>支援離職業務歷史紀錄保留、跨部門交通費分析與線上簽核流程（搭配 E5 主管審核後台）。</li>
+            <li>可限制僅允許公司 Email 網域（如 <code class="px-1 rounded bg-[var(--card)]">@company.com</code>）登入。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== E4: LIVE GPS CHECK-IN & MULTI-STOP ==================== -->
+    <section id="enh-4" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-1">
+          <div class="text-xs font-semibold text-[var(--primary)]">ENHANCEMENT 04 · PHASE 3～4</div>
+          <h2 class="text-lg font-bold">直接打卡定位（GPS 即時出發／抵達）與多點串聯行程</h2>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--primary)] border border-[var(--border)]">手機外出首選 · 可自由切換開關</span>
+      </div>
+
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        在 MVP（辦公室筆電為主）階段刻意移除了即時打卡按鈕以保持表單極簡；未來當工具部署為 HTTPS 線上網頁（或 PWA）供業務在<strong>外勤現場用手機操作</strong>時，可將「<strong>直接打卡定位</strong>」作為可選模式重新導入，讓外勤人員出發與抵達各點一下就完成紀錄。
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--primary)] p-4 space-y-2">
+          <div class="font-semibold text-sm">📍 即時 GPS 打卡定位流程（出發 → 結束）</div>
+          <ol class="list-decimal pl-4 space-y-1.5 leading-relaxed text-[var(--muted-foreground)]">
+            <li><strong class="text-[var(--foreground)]">出發打卡：</strong>點擊「立即出發打卡」，瀏覽器呼叫 <code class="px-1 rounded bg-[var(--card)]">navigator.geolocation</code> 擷取當下時間與 GPS 經緯度，並透過 Google Geocoding API 自動轉換為完整台灣地址。</li>
+            <li><strong class="text-[var(--foreground)]">進行中草稿保護：</strong>自動將進行中的行程與出發資訊保存於本機／雲端，關掉手機瀏覽器或切換 App 都不會遺失。</li>
+            <li><strong class="text-[var(--foreground)]">抵達結束打卡：</strong>抵達客戶處點擊「抵達結束行程」，自動鎖定結束時間與抵達地點 GPS 地址，並直接接續 Google Maps 導航路線計算里程與截圖。</li>
+            <li><strong class="text-[var(--foreground)]">防呆與容錯：</strong>若室內 GPS 訊號漂移或忘記當下按結束，皆允許事後手動微調地址與結束時間；筆電使用者亦可於個人設定關閉打卡條保持簡潔。</li>
+          </ol>
+        </div>
+
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-2">
+          <div class="font-semibold text-sm">🗺️ 單日多點串聯行程（Waypoints）與技術前置</div>
+          <ul class="list-disc pl-4 space-y-1.5 leading-relaxed text-[var(--muted-foreground)]">
+            <li><strong class="text-[var(--foreground)]">多點連續路線：</strong>支援單日連續拜訪（如：公司 → 客戶 A → 客戶 B → 客戶 C → 公司），每到一站打卡即自動串接為中途停靠點，於單張 Google Maps 截圖上標示 A / B / C / D 路徑與分段／總里程。</li>
+            <li><strong class="text-[var(--foreground)]">HTTPS 與 PWA 支援：</strong>瀏覽器安全政策規定 <code class="px-1 rounded bg-[var(--card)]">Geolocation API</code> 必須於 <strong>HTTPS 網址</strong> 運作，搭配 PWA Manifest 可讓業務「加入手機主畫面」像原生 App 一樣開啟。</li>
+            <li><strong class="text-[var(--foreground)]">搭配 API：</strong>需搭配方案 A 之 Google Maps Geocoding API（經緯度反查地址）與 Directions API。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-1.5 text-xs">
+        <div class="font-semibold">對應未來新增之 User Stories</div>
+        <ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">
+          <li><strong>US-E03</strong>：身為外出拜訪客戶的業務人員，我希望能用手機在出發與抵達時直接點擊「打卡定位」，自動帶入當下時間與 GPS 轉換後的真實地址，完全免在手機上打字。</li>
+          <li><strong>US-E04</strong>：身為一日跑多個客戶的業務人員，我希望每次抵達新客戶時可連續打卡加入中途停靠點，最後自動彙整為一整天的完整路線里程與憑證截圖。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== E5: MANAGER & FINANCE PORTAL ==================== -->
+    <section id="enh-5" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--primary)]">ENHANCEMENT 05 · PHASE 4</div>
+        <h2 class="text-lg font-bold">主管／財務審核後台與客製報表範本</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-1">
+          <div class="font-semibold">團隊月報一鍵彙總</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">財務可直接匯入多位業務的 JSON 檔（或從方向 2B 資料庫撈取），自動產生全公司當月交通費總表。</p>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-1">
+          <div class="font-semibold">線上送審與核銷狀態</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">行程支援「草稿 → 已送審 → 主管核准 → 財務已撥款」狀態追蹤，核准後鎖定防誤改。</p>
+        </div>
+        <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-1">
+          <div class="font-semibold">公司專屬 Word / Excel 範本</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">支援套用公司財務既有的請款單表頭、簽核欄位（申請人／部門主管／會計／核准）與公司 Logo。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EVOLUTION MATRIX ==================== -->
+    <section id="matrix" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--primary)]">EVOLUTION SUMMARY</div>
+        <h2 class="text-lg font-bold">從 MVP 到未來完整版的平滑演進總覽</h2>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
+        <table class="w-full text-xs text-left border-collapse min-w-[660px]">
+          <thead class="bg-[var(--content)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+            <tr>
+              <th class="py-2.5 px-3 font-semibold">階段</th>
+              <th class="py-2.5 px-3 font-semibold">方案內容</th>
+              <th class="py-2.5 px-3 font-semibold">需要的前置條件</th>
+              <th class="py-2.5 px-3 font-semibold">預估外部費用</th>
+              <th class="py-2.5 px-3 font-semibold">核心價值</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-[var(--success)]">MVP / PoC（現行）</td>
+              <td class="py-2.5 px-3">方案 B：靜態 ZIP 本機版 ＋ 免 Key 開 Google 導航 ＋ Ctrl+V 貼圖 ＋ 本機匯出 Word/Excel</td>
+              <td class="py-2.5 px-3">無（零申請、下載即用）</td>
+              <td class="py-2.5 px-3">NT$ 0</td>
+              <td class="py-2.5 px-3">零成本快速驗證報表格式與業務實際使用習慣</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-[var(--primary)]">Phase 2（E1）</td>
+              <td class="py-2.5 px-3">方案 A：整合 Google Maps API 自動算公里數、內嵌原版導航與自動產圖</td>
+              <td class="py-2.5 px-3">申請 1 組 Google Cloud Maps API Key（開通計費與配額上限）</td>
+              <td class="py-2.5 px-3">免費額度內（多數小團隊 NT$ 0）</td>
+              <td class="py-2.5 px-3">省去跳轉分頁與手填里程，輸入起終點自動出圖</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold">Phase 3（E2 + E3）</td>
+              <td class="py-2.5 px-3">公司託管單一網址 ＋ Google Drive 雲端同檔累積更新（各自隔離）</td>
+              <td class="py-2.5 px-3">靜態／Serverless 託管空間 ＋ Google OAuth 設定</td>
+              <td class="py-2.5 px-3">極低（Vercel / Cloud Run 免費或低階方案）</td>
+              <td class="py-2.5 px-3">免發 ZIP、改版全員即時更新、跨裝置雲端同步</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold">Phase 4（E4 + E5）</td>
+              <td class="py-2.5 px-3">手機 PWA 即時 GPS 打卡、多點串聯行程、主管／財務審核後台</td>
+              <td class="py-2.5 px-3">後端資料庫（PostgreSQL）與角色權限規劃</td>
+              <td class="py-2.5 px-3">中（主機與資料庫月費）</td>
+              <td class="py-2.5 px-3">完整企業級線上交通費申報與簽核系統</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

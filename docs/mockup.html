@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MileLog — 業務外出交通里程紀錄工具（本機靜態版 MVP Mockup）</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tab-active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .tab-inactive {
+      color: var(--muted-foreground);
+    }
+    .tab-inactive:hover {
+      background-color: var(--secondary);
+      color: var(--foreground);
+    }
+    .pulse-dot {
+      animation: pulseRing 1.8s infinite;
+    }
+    @keyframes pulseRing {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .toast-enter {
+      animation: slideUp 0.22s ease-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 min-w-0">
+
+    <!-- Top Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-semibold tracking-tight truncate">MileLog 業務里程紀錄</h1>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)]">💻 本機靜態版 MVP（免 API Key）</span>
+          </div>
+          <p id="headerUserSubtitle" class="text-xs text-[var(--muted-foreground)] truncate">陳小明 · 北區業務一部 · 資料僅存個人本機（免登入、不互擾）</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <select id="monthSelect" aria-label="選擇月份" class="text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 focus:outline-none">
+          <option value="2026-12" selected>2026 年 12 月</option>
+          <option value="2026-11">2026 年 11 月</option>
+        </select>
+        <button id="openProfileBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 flex items-center gap-1.5 transition">
+          👤 編輯使用者資料
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Summary Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">本月累計里程</div>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="kpiDistance" class="text-xl sm:text-2xl font-bold tabular-nums">64.3</span>
+          <span class="text-xs text-[var(--muted-foreground)]">km</span>
+        </div>
+        <div class="mt-1 text-xs text-[var(--muted-foreground)]">Google Maps 實測路徑</div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">本月外出趟數</div>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="kpiTrips" class="text-xl sm:text-2xl font-bold tabular-nums">4</span>
+          <span class="text-xs text-[var(--muted-foreground)]">趟</span>
+        </div>
+        <div class="mt-1 text-xs text-[var(--muted-foreground)]">皆已附路線截圖憑證</div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">預估交通補助</div>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span class="text-xs text-[var(--muted-foreground)]">NT$</span>
+          <span id="kpiAllowance" class="text-xl sm:text-2xl font-bold tabular-nums">386</span>
+        </div>
+        <div id="kpiRateLabel" class="mt-1 text-xs text-[var(--muted-foreground)]">汽車 NT$ 6 / 機車 NT$ 3</div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">本機儲存狀態</div>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="kpiLocalState" class="text-base sm:text-lg font-bold">已自動保存</span>
+        </div>
+        <div id="kpiExportStatus" class="mt-1 text-xs text-[var(--success)]">本機報表已為最新版本</div>
+      </div>
+    </section>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-1.5 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap" role="tablist">
+      <button type="button" data-tab="record" class="nav-tab tab-active text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-2 shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        新增行程與路線截圖
+      </button>
+      <button type="button" data-tab="history" class="nav-tab tab-inactive text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-2 shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        本機行程紀錄
+        <span id="tabHistoryCount" class="text-xs px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--foreground)] tabular-nums">4</span>
+      </button>
+      <button type="button" data-tab="export" class="nav-tab tab-inactive text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-2 shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        本機匯出 Word / Excel 與備份
+      </button>
+      <button type="button" data-tab="profile" class="nav-tab tab-inactive text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-2 shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        使用者資料
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: RECORD & MAP ==================== -->
+    <main id="panel-record" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Left Column: Trip Entry Form (Desktop / Laptop First) -->
+      <div class="lg:col-span-5 space-y-4 min-w-0">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-[var(--border)]">
+            <div>
+              <h2 class="text-sm font-semibold">登記外出行程</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">可自由輸入任意地址或公司名稱，亦可點選常用地點快速帶入</p>
+            </div>
+            <button id="swapLocationsBtn" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition shrink-0" title="一鍵互換起點與終點（去程變回程）">
+              ⇅ 互換起終點
+            </button>
+          </div>
+
+          <!-- Trip Form Fields -->
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">日期</label>
+                <input id="inputDate" type="date" value="2026-12-19" class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">出發時間</label>
+                <input id="inputStartTime" type="time" value="09:15" class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">結束時間</label>
+                <input id="inputEndTime" type="time" value="09:42" class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2" />
+              </div>
+            </div>
+
+            <!-- Editable Origin Input + Save Favorite + Quick Chips -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs text-[var(--muted-foreground)]">起點（可自由輸入地址或地標）</label>
+                <button id="saveOriginFavBtn" type="button" class="text-xs text-[var(--link)] hover:underline">＋ 存為常用地點</button>
+              </div>
+              <input id="inputOrigin" type="text" list="savedPlacesDatalist" value="台北市信義區市府路1號（台北總公司）" placeholder="輸入出發地址、地標或公司名稱..." class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2" />
+              <div id="originQuickChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Editable Destination Input + Save Favorite + Quick Chips -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs text-[var(--muted-foreground)]">終點（可自由輸入地址或地標）</label>
+                <button id="saveDestFavBtn" type="button" class="text-xs text-[var(--link)] hover:underline">＋ 存為常用地點</button>
+              </div>
+              <input id="inputDest" type="text" list="savedPlacesDatalist" value="新北市板橋區縣民大道二段7號（宏遠科技）" placeholder="輸入抵達地址、客戶公司或地標..." class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2" />
+              <div id="destQuickChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <datalist id="savedPlacesDatalist"></datalist>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">拜訪客戶名稱</label>
+                <input id="inputClient" type="text" value="宏遠科技股份有限公司" placeholder="輸入客戶或單位" class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">交通工具</label>
+                <select id="inputVehicle" class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2">
+                  <option value="car" selected>汽車</option>
+                  <option value="scooter">機車</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">拜訪事由／備註</label>
+              <input id="inputPurpose" type="text" value="Q1 系統續約報價與需求確認" placeholder="例：產品簡報、合約簽署" class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Option B (Zero API Key) Google Maps Link + Mileage Input + Screenshot Paste -->
+      <div class="lg:col-span-7 space-y-4 min-w-0">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+            <div>
+              <h2 class="text-sm font-semibold">Google 地圖導航查詢與路線截圖（免 API Key）</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">一鍵開啟原版 Google 地圖確認導航公里數，截圖後直接 Ctrl+V 貼上即完成憑證</p>
+            </div>
+            <span id="tripFeePreviewBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] tabular-nums">預估補助 NT$ 75</span>
+          </div>
+
+          <!-- Step 1: Open Official Free Google Maps Directions -->
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-semibold">步驟 1 · 開啟原版 Google 地圖確認導航路線與里程</div>
+              <span class="text-xs text-[var(--success)]">免費官方連結 · 零設定</span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <a id="openGoogleMapsLink" href="https://www.google.com/maps/dir/?api=1" target="_blank" rel="noopener noreferrer" class="flex-1 text-center text-xs sm:text-sm font-medium py-2.5 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+                🗺️ 在原版 Google 地圖開啟導航路線 ↗
+              </a>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">點擊後會直接帶入您的起終點與交通方式；確認實際路線後，於電腦按 <code class="px-1 rounded bg-[var(--card)] border border-[var(--border)]">Win+Shift+S</code>（Mac 按 <code class="px-1 rounded bg-[var(--card)] border border-[var(--border)]">Cmd+Shift+4</code>）截圖即可。</p>
+          </div>
+
+          <!-- Step 2: Enter Mileage from Google Maps -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1">步驟 2 · Google 地圖導航里程（km）*</label>
+              <input id="inputKm" type="number" min="0" step="0.1" value="12.5" placeholder="填入 Google 地圖顯示公里數" class="w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2 font-semibold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1">主要行駛路線（選填）</label>
+              <input id="inputRouteName" type="text" value="市民大道高架" placeholder="例：國道一號、市民大道" class="w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+            </div>
+          </div>
+
+          <!-- Step 3: Paste / Drag / Upload Google Maps Screenshot -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold">步驟 3 · 貼上或上傳 Google 地圖路線截圖</span>
+              <button id="loadSampleMapBtn" type="button" class="text-xs text-[var(--link)] hover:underline">✨ 載入範例路線圖（Mockup 測試用）</button>
+            </div>
+
+            <div id="pasteDropzone" class="rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--content)] p-5 text-center space-y-2.5 transition">
+              <div class="text-xs font-medium">在此頁面直接按 <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">Ctrl + V</kbd> 貼上截圖，或拖曳圖片至此</div>
+              <p class="text-xs text-[var(--muted-foreground)]">支援電腦螢幕截圖貼上，以及手機／平板直接從相簿選取 Google Maps 截圖</p>
+              <div class="pt-1">
+                <label class="inline-block text-xs font-medium py-2 px-4 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+                  🖼️ 從本機或手機相簿選取圖片
+                  <input id="uploadScreenshotInput" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Captured Screenshot Preview -->
+            <div id="screenshotBox" class="hidden rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+                  <span class="text-xs font-medium">已附加原版 Google 地圖截圖（匯出 Word / Excel 自動內嵌）</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="screenshotTime" class="text-xs text-[var(--muted-foreground)] tabular-nums"></span>
+                  <button id="clearScreenshotBtn" type="button" class="text-xs text-[var(--error)] hover:underline">移除</button>
+                </div>
+              </div>
+              <img id="screenshotImg" alt="Google Maps 路線截圖預覽" class="w-full max-h-56 object-contain rounded-lg border border-[var(--border)] bg-[var(--card)]" />
+            </div>
+          </div>
+
+          <!-- Save Trip Button -->
+          <button id="saveTripBtn" type="button" class="w-full text-xs sm:text-sm font-medium py-2.5 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+            ✅ 儲存此筆行程至本機紀錄
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 2: TRIP HISTORY ==================== -->
+    <section id="panel-history" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div>
+            <h2 class="text-sm font-semibold">本月本機行程紀錄</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">紀錄自動保存於您目前使用的瀏覽器本機空間（免安裝資料庫），點擊任一筆可檢視完整路線截圖或刪除</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="historySearch" type="text" placeholder="搜尋客戶、地點或事由..." class="w-full sm:w-64 text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+          </div>
+        </div>
+
+        <div id="historyList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: LOCAL EXPORT & BACKUP ==================== -->
+    <section id="panel-export" class="tab-panel hidden space-y-4">
+
+      <!-- Local File Export & Accumulation Center -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--border)]">
+          <div class="space-y-0.5">
+            <h2 class="text-sm font-semibold">本機累積報表匯出中心（無雲端依賴）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">彙整本機累積的所有月份行程與截圖，直接另存或原地覆寫更新至個人硬碟資料夾</p>
+          </div>
+          <button id="exportBothBtn" type="button" class="text-xs sm:text-sm font-medium px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition shrink-0">
+            💾 一次匯出累積 Excel + Word 至本機
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Excel File Card -->
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)]">XLSX</span>
+                  <span id="excelFileName" class="text-sm font-medium truncate">2026-12_陳小明_交通里程紀錄.xlsx</span>
+                </div>
+                <p id="excelMeta" class="text-xs text-[var(--muted-foreground)] mt-1">包含 4 筆累積紀錄與 4 張內嵌截圖 · 支援原地覆寫更新</p>
+              </div>
+              <span id="excelBadge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--success)] shrink-0">已最新</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="saveExcelBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">匯出／更新本機 Excel</button>
+              <button id="bindExcelBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90">指定本機檔案覆寫</button>
+            </div>
+          </div>
+
+          <!-- Word File Card -->
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--link)] border border-[var(--border)]">DOCX</span>
+                  <span id="wordFileName" class="text-sm font-medium truncate">2026-12_陳小明_交通里程紀錄.docx</span>
+                </div>
+                <p id="wordMeta" class="text-xs text-[var(--muted-foreground)] mt-1">包含 4 筆累積紀錄與 4 張內嵌截圖 · 支援原地覆寫更新</p>
+              </div>
+              <span id="wordBadge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--success)] shrink-0">已最新</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="saveWordBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">匯出／更新本機 Word</button>
+              <button id="bindWordBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90">指定本機檔案覆寫</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Local JSON Backup & Restore -->
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="text-xs font-semibold">本機紀錄備份與換機還原（JSON）</div>
+            <p class="text-xs text-[var(--muted-foreground)]">定期匯出備份檔留存於硬碟或隨身碟，更換電腦時可一鍵完整還原所有累積紀錄與截圖</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="exportJsonBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition">
+              📦 匯出本機備份 (.json)
+            </button>
+            <label class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+              📂 匯入還原 (.json)
+              <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Local Export Log -->
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 space-y-1.5">
+          <div class="text-xs font-medium text-[var(--muted-foreground)]">本機匯出與累積更新紀錄</div>
+          <ul id="exportLogList" class="space-y-1 text-xs"></ul>
+        </div>
+      </div>
+
+      <!-- Document Preview Panel -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">本機匯出檔案即時預覽</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">切換檢視產出的 Excel 工作表與 Word 報帳文件排版</p>
+          </div>
+          <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--content)] text-xs">
+            <button id="previewExcelBtn" type="button" class="px-3 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Excel 預覽</button>
+            <button id="previewWordBtn" type="button" class="px-3 py-1 rounded-md text-[var(--muted-foreground)] font-medium">Word 預覽</button>
+          </div>
+        </div>
+
+        <!-- Excel Preview -->
+        <div id="excelPreviewContainer" class="overflow-x-auto rounded-lg border border-[var(--border)]">
+          <table class="w-full text-xs text-left border-collapse min-w-[680px]">
+            <thead class="bg-[var(--content)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+              <tr>
+                <th class="py-2.5 px-3 font-medium">#</th>
+                <th class="py-2.5 px-3 font-medium">日期與時間</th>
+                <th class="py-2.5 px-3 font-medium">出發地點 → 結束地點</th>
+                <th class="py-2.5 px-3 font-medium">客戶／事由</th>
+                <th class="py-2.5 px-3 font-medium text-right">里程 (km)</th>
+                <th class="py-2.5 px-3 font-medium text-right">補助 (NT$)</th>
+                <th class="py-2.5 px-3 font-medium">路線截圖</th>
+              </tr>
+            </thead>
+            <tbody id="excelPreviewBody" class="divide-y divide-[var(--border)]"></tbody>
+            <tfoot id="excelPreviewFoot" class="bg-[var(--content)] font-semibold border-t border-[var(--border)]"></tfoot>
+          </table>
+        </div>
+
+        <!-- Word Preview -->
+        <div id="wordPreviewContainer" class="hidden rounded-xl border border-[var(--border)] bg-[var(--content)] p-4 sm:p-6 space-y-5">
+          <div class="border-b border-[var(--border)] pb-3 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">WORD 報表預覽 (.docx)</div>
+              <h3 class="text-base font-bold mt-0.5">業務外出交通里程申報表（2026 年 12 月）</h3>
+            </div>
+            <div id="wordAuthorMeta" class="text-xs text-[var(--muted-foreground)]">
+              填報人：陳小明 · 單位：北區業務一部
+            </div>
+          </div>
+          <div id="wordPreviewBody" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: USER PROFILE PAGE ==================== -->
+    <section id="panel-profile" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-8 space-y-4 min-w-0">
+        <!-- Basic & Reimbursement Profile -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-[var(--border)]">
+            <div>
+              <h2 class="text-sm font-semibold">使用者基本與報帳資料</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">下載靜態網頁後於本機填寫一次，將自動帶入所有匯出的 Word / Excel 表頭與檔名</p>
+            </div>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]">僅存個人本機</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1">填報人姓名 *</label>
+              <input id="profName" type="text" value="陳小明" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1">員工編號</label>
+              <input id="profEmpId" type="text" value="EMP-2048" placeholder="例：EMP-2048" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1">部門／單位</label>
+              <input id="profDept" type="text" value="北區業務一部" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1">職稱</label>
+              <input id="profTitle" type="text" value="資深業務專員" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1">聯絡 Email（選填）</label>
+              <input id="profEmail" type="email" value="alex.chen@company.com" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1">車牌號碼（報帳核銷用）</label>
+              <input id="profPlate" type="text" value="ABC-1234" placeholder="例：ABC-1234" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Vehicle, Rates & Default Origin -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="pb-2 border-b border-[var(--border)]">
+            <h2 class="text-sm font-semibold">交通工具、補助費率與常用起點</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">新增行程時將自動套用您的預設起點與費率設定</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1">預設出發地點（每次新增行程自動帶入）</label>
+              <input id="profDefaultOrigin" type="text" value="台北市信義區市府路1號（台北總公司）" placeholder="輸入常用公司或住家地址" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1">預設交通工具</label>
+              <select id="profDefaultVehicle" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2">
+                <option value="car" selected>汽車</option>
+                <option value="scooter">機車</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1">汽車油資補助費率（NT$ / km）</label>
+              <input id="profCarRate" type="number" min="0" step="0.5" value="6" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1">機車油資補助費率（NT$ / km）</label>
+              <input id="profScooterRate" type="number" min="0" step="0.5" value="3" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Favorite Places Manager -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5">
+          <div class="pb-2 border-b border-[var(--border)]">
+            <h2 class="text-sm font-semibold">個人常用地點管理（可自由新增／刪除）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">將公司、常拜訪客戶或據點存成常用地點，登記行程時可一鍵快速帶入起點或終點</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
+            <input id="newPlaceLabel" type="text" placeholder="簡稱（例：台中分公司）" class="sm:col-span-4 bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+            <input id="newPlaceAddress" type="text" placeholder="完整地址（例：台中市西屯區台灣大道三段99號）" class="sm:col-span-6 bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+            <button id="addSavedPlaceBtn" type="button" class="sm:col-span-2 px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">＋ 新增</button>
+          </div>
+          <div id="savedPlacesList" class="space-y-2"></div>
+          <div class="flex justify-end pt-2 border-t border-[var(--border)]">
+            <button id="saveProfileBtn" type="button" class="text-xs sm:text-sm font-medium px-5 py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+              💾 儲存使用者資料至本機
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Report Header & Filename Preview -->
+      <div class="lg:col-span-4 space-y-4 min-w-0">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3.5">
+          <h3 class="text-sm font-semibold">報表抬頭與匯出檔名即時預覽</h3>
+          <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-2 text-xs">
+            <div class="text-[var(--muted-foreground)]">匯出 Excel 檔名：</div>
+            <div id="previewExcelName" class="font-mono font-semibold break-all">2026-12_陳小明_EMP-2048_交通里程紀錄.xlsx</div>
+            <div class="text-[var(--muted-foreground)] pt-1">匯出 Word 檔名：</div>
+            <div id="previewWordName" class="font-mono font-semibold break-all">2026-12_陳小明_EMP-2048_交通里程紀錄.docx</div>
+          </div>
+          <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-1.5 text-xs">
+            <div class="font-semibold pb-1 border-b border-[var(--border)]">Word / Excel 文件表頭預覽</div>
+            <div><span class="text-[var(--muted-foreground)]">填報人：</span><span id="prevHeadName">陳小明（EMP-2048）</span></div>
+            <div><span class="text-[var(--muted-foreground)]">單位職稱：</span><span id="prevHeadDept">北區業務一部 · 資深業務專員</span></div>
+            <div><span class="text-[var(--muted-foreground)]">聯絡信箱：</span><span id="prevHeadEmail">alex.chen@company.com</span></div>
+            <div><span class="text-[var(--muted-foreground)]">申報車牌：</span><span id="prevHeadPlate">ABC-1234</span></div>
+            <div><span class="text-[var(--muted-foreground)]">補助費率：</span><span id="prevHeadRate">汽車 NT$ 6/km · 機車 NT$ 3/km</span></div>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            每位同事下載靜態 ZIP 後只需填寫這頁一次，即可安心建立屬於自己的獨立報帳資料，完全不影響他人。
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(0,0,0,0.55);">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-xl w-full p-4 sm:p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+        <h3 id="modalTitle" class="text-sm font-semibold">行程詳情與路線截圖</h3>
+        <button id="closeModalBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--foreground)]">關閉</button>
+      </div>
+      <div id="modalContent" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-xs"></div>
+
+  <script>
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function resolvePlacePoint(text, fallbackX, fallbackY) {
+      const clean = (text || '').trim();
+      const matched = localApp.savedPlaces.find(p => clean.includes(p.label) || clean.includes(p.address));
+      if (matched) return { name: matched.label, address: clean || matched.address, x: matched.x, y: matched.y };
+      const h = hashString(clean || 'default');
+      const shortName = clean.length > 12 ? clean.slice(0, 12) + '…' : (clean || '未命名地點');
+      return {
+        name: shortName,
+        address: clean || '未輸入地址',
+        x: fallbackX !== undefined ? fallbackX : 0.16 + ((h % 68) / 100),
+        y: fallbackY !== undefined ? fallbackY : 0.22 + (((h >> 7) % 58) / 100)
+      };
+    }
+
+    function getRoutesForTexts(originText, destText) {
+      const oClean = (originText || '').trim();
+      const dClean = (destText || '').trim();
+      if (!oClean || !dClean || oClean === dClean) {
+        return [{ id: 0, name: '起終點相同或未輸入', km: 0, mins: 0, curve: -0.15 }];
+      }
+      const o = resolvePlacePoint(oClean);
+      const d = resolvePlacePoint(dClean);
+      const pairKey = `${o.name}->${d.name}`;
+      const known = {
+        '台北總公司->宏遠科技': [
+          { id: 0, name: '市民大道高架', km: 12.5, mins: 26, curve: -0.14 },
+          { id: 1, name: '華江橋／和平西路', km: 11.6, mins: 33, curve: 0.10 },
+          { id: 2, name: '國道三號接台64線', km: 16.4, mins: 24, curve: 0.28 }
+        ],
+        '台北總公司->內湖科技園區': [
+          { id: 0, name: '堤頂大道一段', km: 8.4, mins: 19, curve: -0.12 },
+          { id: 1, name: '麥帥一橋／南京東路', km: 7.9, mins: 24, curve: 0.14 },
+          { id: 2, name: '成功橋路線', km: 9.8, mins: 22, curve: 0.25 }
+        ],
+        '台北總公司->林口物流中心': [
+          { id: 0, name: '國道一號五楊高架', km: 25.8, mins: 34, curve: -0.20 },
+          { id: 1, name: '台1線高架道路', km: 24.3, mins: 42, curve: 0.12 },
+          { id: 2, name: '市民大道接國道一號', km: 26.5, mins: 36, curve: -0.06 }
+        ]
+      };
+      if (known[pairKey]) return known[pairKey];
+      const baseKm = Math.max(3.8, Math.round((Math.hypot(o.x - d.x, o.y - d.y) * 44 + ((hashString(pairKey) % 45) / 10)) * 10) / 10);
+      return [
+        { id: 0, name: 'Google 推薦快速路線', km: baseKm, mins: Math.round(baseKm * 1.9 + 6), curve: -0.15 },
+        { id: 1, name: '市區平面替代路線', km: Math.round((baseKm * 0.93) * 10) / 10, mins: Math.round(baseKm * 2.4 + 8), curve: 0.14 },
+        { id: 2, name: '國道／高架優先路線', km: Math.round((baseKm * 1.15) * 10) / 10, mins: Math.round(baseKm * 1.6 + 5), curve: 0.26 }
+      ];
+    }
+
+    let localApp = {
+      profile: {
+        name: '陳小明',
+        empId: 'EMP-2048',
+        dept: '北區業務一部',
+        title: '資深業務專員',
+        email: 'alex.chen@company.com',
+        plate: 'ABC-1234',
+        defaultOrigin: '台北市信義區市府路1號（台北總公司）',
+        defaultVehicle: 'car',
+        carRate: 6,
+        scooterRate: 3,
+        apiKey: ''
+      },
+      savedPlaces: [
+        { id: 'p1', label: '台北總公司', address: '台北市信義區市府路1號', x: 0.62, y: 0.56 },
+        { id: 'p2', label: '宏遠科技', address: '新北市板橋區縣民大道二段7號', x: 0.34, y: 0.68 },
+        { id: 'p3', label: '內湖科技園區', address: '台北市內湖區瑞光路513巷', x: 0.72, y: 0.30 },
+        { id: 'p4', label: '南港軟體園區', address: '台北市南港區三重路19-10號', x: 0.84, y: 0.44 },
+        { id: 'p5', label: '林口物流中心', address: '新北市林口區文化二路一段', x: 0.16, y: 0.34 }
+      ],
+      selectedRouteIdx: 0,
+      capturedImage: null,
+      unexportedChanges: 0,
+      boundExcel: false,
+      boundWord: false,
+      exportLogs: [
+        { time: '2026-12-18 18:12', text: '本機匯出 2026-12_陳小明_EMP-2048_交通里程紀錄.xlsx 與 .docx（共 4 筆，64.3 km）' },
+        { time: '2026-12-16 17:45', text: '本機匯出 2026-12_陳小明_EMP-2048_交通里程紀錄.xlsx（共 3 筆，51.8 km）' }
+      ],
+      trips: [
+        { id: 't1', date: '2026-12-18', startTime: '14:10', endTime: '14:42', origin: '台北市信義區市府路1號（台北總公司）', dest: '新北市板橋區縣民大道二段7號（宏遠科技）', routeName: '市民大道高架', curve: -0.14, km: 12.5, client: '宏遠科技股份有限公司', purpose: '年度維護合約簽署', vehicleType: 'car', image: null },
+        { id: 't2', date: '2026-12-16', startTime: '10:05', endTime: '10:36', origin: '台北市內湖區瑞光路513巷（內湖科技園區）', dest: '台北市南港區三重路19-10號（南港軟體園區）', routeName: '環東大道', curve: -0.15, km: 15.4, client: '新創雲端資訊', purpose: '產品 Demo 與技術交流', vehicleType: 'car', image: null },
+        { id: 't3', date: '2026-12-11', startTime: '09:00', endTime: '09:38', origin: '台北市信義區市府路1號（台北總公司）', dest: '新北市林口區文化二路一段（林口物流中心）', routeName: '國道一號五楊高架', curve: -0.20, km: 25.8, client: '林口物流中心', purpose: '倉儲系統現場勘查', vehicleType: 'car', image: null },
+        { id: 't4', date: '2026-12-04', startTime: '15:20', endTime: '15:46', origin: '台北市信義區市府路1號（台北總公司）', dest: '台北市內湖區瑞光路513巷（內湖科技園區）', routeName: '堤頂大道一段', curve: -0.12, km: 10.6, client: '智聯系統科技', purpose: '新專案需求訪談', vehicleType: 'car', image: null }
+      ]
+    };
+
+    function getTripRate(trip) {
+      return trip.vehicleType === 'scooter' ? localApp.profile.scooterRate : localApp.profile.carRate;
+    }
+
+    function getTripVehicleLabel(trip) {
+      const rate = getTripRate(trip);
+      return trip.vehicleType === 'scooter' ? `機車 (NT$ ${rate}/km)` : `汽車 (NT$ ${rate}/km)`;
+    }
+
+    // ==================== MAP CANVAS RENDERER ====================
+    function isLightTheme() {
+      if (document.documentElement.classList.contains('light')) return true;
+      const bg = getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
+      if (!bg) return false;
+      const tmp = document.createElement('div');
+      tmp.style.color = bg;
+      document.body.appendChild(tmp);
+      const rgb = getComputedStyle(tmp).color.match(/\d+/g);
+      document.body.removeChild(tmp);
+      if (!rgb || rgb.length < 3) return false;
+      const lum = (0.299 * +rgb[0] + 0.587 * +rgb[1] + 0.114 * +rgb[2]) / 255;
+      return lum > 0.5;
+    }
+
+    function drawMapOnCanvas(canvas, originText, destText, routes, selectedIdx, watermarkText) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const light = isLightTheme();
+
+      const palette = light
+        ? {
+            bg: '#edf2f7', park: '#d6eedd', river: '#c3dcf8', grid: '#dfe7ef',
+            roadMajor: '#ffffff', altRoute: '#94a3b8', mainRoute: '#2563eb',
+            mainRouteGlow: 'rgba(37, 99, 235, 0.22)', pinA: '#16a34a', pinB: '#dc2626',
+            labelBg: 'rgba(255,255,255,0.94)', labelBorder: '#cbd5e1', labelText: '#0f172a', subText: '#475569'
+          }
+        : {
+            bg: '#161d29', park: '#1b2e26', river: '#162b47', grid: '#212b3a',
+            roadMajor: '#2c384a', altRoute: '#64748b', mainRoute: '#3b82f6',
+            mainRouteGlow: 'rgba(59, 130, 246, 0.28)', pinA: '#22c55e', pinB: '#ef4444',
+            labelBg: 'rgba(15, 23, 42, 0.92)', labelBorder: '#334155', labelText: '#f1f5f9', subText: '#94a3b8'
+          };
+
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = palette.park;
+      ctx.beginPath();
+      ctx.roundRect(w * 0.44, h * 0.12, w * 0.16, h * 0.18, 16);
+      ctx.roundRect(w * 0.68, h * 0.66, w * 0.20, h * 0.22, 20);
+      ctx.roundRect(w * 0.08, h * 0.50, w * 0.14, h * 0.16, 14);
+      ctx.fill();
+
+      ctx.strokeStyle = palette.river;
+      ctx.lineWidth = 26;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.02, h * 0.16);
+      ctx.bezierCurveTo(w * 0.28, h * 0.42, w * 0.56, h * 0.36, w * 0.98, h * 0.24);
+      ctx.stroke();
+
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.36, h * 0.98);
+      ctx.bezierCurveTo(w * 0.42, h * 0.72, w * 0.46, h * 0.56, w * 0.42, h * 0.34);
+      ctx.stroke();
+
+      ctx.strokeStyle = palette.grid;
+      ctx.lineWidth = 1.2;
+      for (let x = 40; x < w; x += 52) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 36; y < h; y += 46) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      ctx.strokeStyle = palette.roadMajor;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.55); ctx.lineTo(w, h * 0.46);
+      ctx.moveTo(w * 0.26, 0); ctx.lineTo(w * 0.32, h);
+      ctx.moveTo(w * 0.66, 0); ctx.lineTo(w * 0.60, h);
+      ctx.stroke();
+
+      const o = resolvePlacePoint(originText);
+      const d = resolvePlacePoint(destText);
+      const ox = o.x * w, oy = o.y * h;
+      const dx = d.x * w, dy = d.y * h;
+
+      function getCtrl(curve) {
+        const mx = (ox + dx) / 2, my = (oy + dy) / 2;
+        const vx = dx - ox, vy = dy - oy;
+        return { cx: mx - vy * curve, cy: my + vx * curve };
+      }
+
+      routes.forEach((rt, idx) => {
+        if (idx === selectedIdx) return;
+        const { cx, cy } = getCtrl(rt.curve);
+        ctx.save();
+        ctx.setLineDash([7, 6]);
+        ctx.strokeStyle = palette.altRoute;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.quadraticCurveTo(cx, cy, dx, dy);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      const active = routes[selectedIdx] || routes[0];
+      const { cx, cy } = getCtrl(active.curve);
+
+      ctx.strokeStyle = palette.mainRouteGlow;
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.quadraticCurveTo(cx, cy, dx, dy); ctx.stroke();
+
+      ctx.strokeStyle = palette.mainRoute;
+      ctx.lineWidth = 5.5;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.quadraticCurveTo(cx, cy, dx, dy); ctx.stroke();
+
+      const midX = 0.25 * ox + 0.5 * cx + 0.25 * dx;
+      const midY = 0.25 * oy + 0.5 * cy + 0.25 * dy;
+      const badgeText = `${active.km} km · ${active.mins} 分`;
+      ctx.font = '600 13px sans-serif';
+      const tw = ctx.measureText(badgeText).width;
+      const bx = Math.min(Math.max(midX - tw / 2 - 10, 12), w - tw - 32);
+      const by = Math.min(Math.max(midY - 16, 12), h - 42);
+
+      ctx.fillStyle = palette.labelBg;
+      ctx.strokeStyle = palette.mainRoute;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(bx, by, tw + 20, 28, 8); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = palette.labelText;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, bx + 10, by + 14);
+
+      function drawPin(x, y, letter, color, title) {
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(letter, x, y + 0.5);
+
+        ctx.font = '600 12px sans-serif';
+        const lw = ctx.measureText(title).width;
+        const lx = Math.min(Math.max(x - lw / 2 - 8, 10), w - lw - 26);
+        const ly = y > h - 55 ? y - 40 : y + 18;
+        ctx.fillStyle = palette.labelBg;
+        ctx.strokeStyle = palette.labelBorder;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(lx, ly, lw + 16, 22, 6); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = palette.labelText;
+        ctx.textAlign = 'left';
+        ctx.fillText(title, lx + 8, ly + 11);
+      }
+
+      drawPin(ox, oy, 'A', palette.pinA, o.name);
+      drawPin(dx, dy, 'B', palette.pinB, d.name);
+
+      if (watermarkText) {
+        ctx.font = '500 12px sans-serif';
+        const wmW = ctx.measureText(watermarkText).width;
+        ctx.fillStyle = palette.labelBg;
+        ctx.beginPath(); ctx.roundRect(w - wmW - 22, h - 30, wmW + 14, 22, 6); ctx.fill();
+        ctx.fillStyle = palette.subText;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(watermarkText, w - wmW - 15, h - 19);
+      }
+    }
+
+    function generateTripSnapshot(trip) {
+      const off = document.createElement('canvas');
+      off.width = 640;
+      off.height = 300;
+      const routes = [{ id: 0, name: trip.routeName, km: trip.km, mins: Math.round(trip.km * 2 + 4), curve: trip.curve }];
+      drawMapOnCanvas(off, trip.origin, trip.dest, routes, 0, `${trip.date} · ${trip.km} km`);
+      return off.toDataURL('image/png');
+    }
+
+    // ==================== UI RENDERERS ====================
+    function buildGoogleMapsDirectionsUrl(originText, destText, vehicleType) {
+      const cleanAddr = (t) => (t || '').replace(/（.*?）/g, '').trim();
+      const params = new URLSearchParams({
+        api: '1',
+        origin: cleanAddr(originText),
+        destination: cleanAddr(destText),
+        travelmode: vehicleType === 'scooter' ? 'two_wheeler' : 'driving'
+      });
+      return `https://www.google.com/maps/dir/?${params.toString()}`;
+    }
+
+    function renderSavedPlacesUI() {
+      const datalist = document.getElementById('savedPlacesDatalist');
+      datalist.innerHTML = localApp.savedPlaces.map(p => `<option value="${p.address}（${p.label}）"></option>`).join('');
+
+      const originChips = document.getElementById('originQuickChips');
+      const destChips = document.getElementById('destQuickChips');
+      originChips.innerHTML = '';
+      destChips.innerHTML = '';
+
+      localApp.savedPlaces.forEach(place => {
+        const fullText = `${place.address}（${place.label}）`;
+        const oChip = document.createElement('button');
+        oChip.type = 'button';
+        oChip.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition';
+        oChip.textContent = place.label;
+        oChip.addEventListener('click', () => {
+          document.getElementById('inputOrigin').value = fullText;
+          localApp.selectedRouteIdx = 0;
+          renderCurrentMap();
+        });
+        originChips.appendChild(oChip);
+
+        const dChip = document.createElement('button');
+        dChip.type = 'button';
+        dChip.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition';
+        dChip.textContent = place.label;
+        dChip.addEventListener('click', () => {
+          document.getElementById('inputDest').value = fullText;
+          localApp.selectedRouteIdx = 0;
+          renderCurrentMap();
+        });
+        destChips.appendChild(dChip);
+      });
+
+      const placesList = document.getElementById('savedPlacesList');
+      if (localApp.savedPlaces.length === 0) {
+        placesList.innerHTML = '<div class="text-xs text-[var(--muted-foreground)] py-3 text-center border border-dashed border-[var(--border)] rounded-lg">尚未建立常用地點，請於上方輸入新增</div>';
+      } else {
+        placesList.innerHTML = localApp.savedPlaces.map(p => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+            <div class="min-w-0">
+              <span class="font-semibold">${p.label}</span>
+              <span class="text-[var(--muted-foreground)] ml-1.5 break-all">${p.address}</span>
+            </div>
+            <button type="button" data-del-place="${p.id}" class="text-xs px-2 py-1 rounded border border-[var(--border)] text-[var(--error)] hover:bg-[var(--secondary)] shrink-0">刪除</button>
+          </div>
+        `).join('');
+        placesList.querySelectorAll('[data-del-place]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-place');
+            localApp.savedPlaces = localApp.savedPlaces.filter(p => p.id !== id);
+            renderSavedPlacesUI();
+            showToast('已移除該常用地點');
+          });
+        });
+      }
+    }
+
+    function renderCurrentMap() {
+      const originText = document.getElementById('inputOrigin').value;
+      const destText = document.getElementById('inputDest').value;
+      const vehicle = document.getElementById('inputVehicle').value;
+      const km = Math.max(0, Number(document.getElementById('inputKm').value) || 0);
+      const rate = vehicle === 'scooter' ? localApp.profile.scooterRate : localApp.profile.carRate;
+      const fee = Math.round(km * rate);
+
+      document.getElementById('openGoogleMapsLink').href = buildGoogleMapsDirectionsUrl(originText, destText, vehicle);
+      document.getElementById('tripFeePreviewBadge').textContent = `預估補助 NT$ ${fee.toLocaleString()}（${km.toFixed(1)} km × NT$ ${rate}）`;
+    }
+
+    function getExportBaseName() {
+      const p = localApp.profile;
+      const month = document.getElementById('monthSelect').value;
+      const idPart = p.empId ? `_${p.empId}` : '';
+      return `${month}_${p.name}${idPart}_交通里程紀錄`;
+    }
+
+    function renderKPIs() {
+      const p = localApp.profile;
+      const base = getExportBaseName();
+      const totalKm = localApp.trips.reduce((acc, t) => acc + t.km, 0);
+      const totalAllowance = localApp.trips.reduce((acc, t) => acc + Math.round(t.km * getTripRate(t)), 0);
+
+      document.getElementById('headerUserSubtitle').textContent = `${p.name}${p.empId ? ` (${p.empId})` : ''} · ${p.dept} · 車牌 ${p.plate || '未填'} · 資料僅存個人本機`;
+      document.getElementById('kpiDistance').textContent = totalKm.toFixed(1);
+      document.getElementById('kpiTrips').textContent = localApp.trips.length;
+      document.getElementById('kpiAllowance').textContent = totalAllowance.toLocaleString();
+      document.getElementById('kpiRateLabel').textContent = `汽車 NT$ ${p.carRate} / 機車 NT$ ${p.scooterRate}`;
+      document.getElementById('tabHistoryCount').textContent = localApp.trips.length;
+
+      document.getElementById('excelFileName').textContent = `${base}.xlsx`;
+      document.getElementById('wordFileName').textContent = `${base}.docx`;
+      document.getElementById('wordAuthorMeta').textContent = `填報人：${p.name}${p.empId ? ` (${p.empId})` : ''} · ${p.dept} ${p.title} · 車牌：${p.plate || '—'}`;
+
+      const excelBindNote = localApp.boundExcel ? '已綁定本機檔（一鍵原地覆寫）' : '點擊下載或綁定本機檔覆寫';
+      const wordBindNote = localApp.boundWord ? '已綁定本機檔（一鍵原地覆寫）' : '點擊下載或綁定本機檔覆寫';
+      document.getElementById('excelMeta').textContent = `包含 ${localApp.trips.length} 筆累積紀錄與截圖 · ${excelBindNote}`;
+      document.getElementById('wordMeta').textContent = `包含 ${localApp.trips.length} 筆累積紀錄與截圖 · ${wordBindNote}`;
+
+      const kpiStatus = document.getElementById('kpiExportStatus');
+      const excelBadge = document.getElementById('excelBadge');
+      const wordBadge = document.getElementById('wordBadge');
+
+      if (localApp.unexportedChanges > 0) {
+        kpiStatus.className = 'mt-1 text-xs text-[var(--warning)]';
+        kpiStatus.textContent = `有 ${localApp.unexportedChanges} 筆新變動尚未匯出報表`;
+        excelBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--warning)] shrink-0';
+        excelBadge.textContent = '有新紀錄';
+        wordBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--warning)] shrink-0';
+        wordBadge.textContent = '有新紀錄';
+      } else {
+        kpiStatus.className = 'mt-1 text-xs text-[var(--success)]';
+        kpiStatus.textContent = '本機報表已為最新版本';
+        excelBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--success)] shrink-0';
+        excelBadge.textContent = '已最新';
+        wordBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--success)] shrink-0';
+        wordBadge.textContent = '已最新';
+      }
+    }
+
+    function renderHistory() {
+      const q = (document.getElementById('historySearch').value || '').trim().toLowerCase();
+      const list = document.getElementById('historyList');
+      list.innerHTML = '';
+
+      const filtered = localApp.trips.filter(t => {
+        const hay = `${t.date} ${t.client} ${t.purpose} ${t.origin} ${t.dest} ${t.routeName}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="text-xs text-[var(--muted-foreground)] py-8 text-center border border-dashed border-[var(--border)] rounded-xl">找不到符合條件的本機行程紀錄</div>';
+        return;
+      }
+
+      filtered.forEach(trip => {
+        const fee = Math.round(trip.km * getTripRate(trip));
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 flex flex-col sm:flex-row gap-3.5 items-start sm:items-center justify-between hover:border-[var(--primary)] transition cursor-pointer';
+        card.innerHTML = `
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            <img src="${trip.image}" alt="路線縮圖" class="w-24 h-16 object-cover rounded-lg border border-[var(--border)] shrink-0" />
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-semibold tabular-nums">${trip.date}</span>
+                <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${trip.startTime} – ${trip.endTime}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">${trip.client}</span>
+              </div>
+              <div class="text-xs font-medium truncate">${trip.origin} → ${trip.dest}</div>
+              <div class="text-xs text-[var(--muted-foreground)] truncate">${trip.purpose} · 路線：${trip.routeName}</div>
+            </div>
+          </div>
+          <div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 shrink-0 border-t sm:border-t-0 border-[var(--border)] pt-2 sm:pt-0">
+            <div class="text-sm font-bold tabular-nums">${trip.km.toFixed(1)} km</div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular-nums">補助 NT$ ${fee}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => openTripModal(trip));
+        list.appendChild(card);
+      });
+    }
+
+    function renderPreviews() {
+      const tbody = document.getElementById('excelPreviewBody');
+      const tfoot = document.getElementById('excelPreviewFoot');
+      tbody.innerHTML = '';
+
+      let totalKm = 0;
+      let totalFee = 0;
+
+      localApp.trips.forEach((trip, idx) => {
+        const fee = Math.round(trip.km * getTripRate(trip));
+        totalKm += trip.km;
+        totalFee += fee;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[var(--content)]';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 tabular-nums text-[var(--muted-foreground)]">${idx + 1}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap tabular-nums">${trip.date}<br/><span class="text-[var(--muted-foreground)]">${trip.startTime}–${trip.endTime}</span></td>
+          <td class="py-2.5 px-3"><div>${trip.origin}</div><div class="text-[var(--muted-foreground)]">→ ${trip.dest}</div></td>
+          <td class="py-2.5 px-3"><div>${trip.client}</div><div class="text-[var(--muted-foreground)]">${trip.purpose}</div></td>
+          <td class="py-2.5 px-3 text-right font-semibold tabular-nums">${trip.km.toFixed(1)}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums">${fee}</td>
+          <td class="py-2.5 px-3"><img src="${trip.image}" alt="截圖" class="w-20 h-11 object-cover rounded border border-[var(--border)]" /></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="4" class="py-2.5 px-3 text-right">${localApp.profile.name} 本月累積總計（共 ${localApp.trips.length} 筆）</td>
+          <td class="py-2.5 px-3 text-right tabular-nums">${totalKm.toFixed(1)} km</td>
+          <td class="py-2.5 px-3 text-right tabular-nums">NT$ ${totalFee.toLocaleString()}</td>
+          <td class="py-2.5 px-3 text-[var(--muted-foreground)] font-normal">含 ${localApp.trips.length} 張地圖憑證</td>
+        </tr>
+      `;
+
+      const wordBody = document.getElementById('wordPreviewBody');
+      wordBody.innerHTML = `
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-xs text-[var(--muted-foreground)]">總外出次數</div>
+            <div class="text-base font-bold tabular-nums mt-0.5">${localApp.trips.length} 趟</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-xs text-[var(--muted-foreground)]">總行駛里程</div>
+            <div class="text-base font-bold tabular-nums mt-0.5">${totalKm.toFixed(1)} km</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-xs text-[var(--muted-foreground)]">申報交通津貼</div>
+            <div class="text-base font-bold tabular-nums mt-0.5">NT$ ${totalFee.toLocaleString()}</div>
+          </div>
+        </div>
+      `;
+
+      localApp.trips.forEach((trip, idx) => {
+        const fee = Math.round(trip.km * getTripRate(trip));
+        const block = document.createElement('div');
+        block.className = 'rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2.5';
+        block.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+            <div class="text-xs font-semibold">紀錄 #${idx + 1} · ${trip.date}（${trip.startTime} – ${trip.endTime}）</div>
+            <div class="text-xs font-bold tabular-nums">${trip.km.toFixed(1)} km · NT$ ${fee}</div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <div class="md:col-span-6 space-y-1 text-xs">
+              <div><span class="text-[var(--muted-foreground)]">出發地點：</span>${trip.origin}</div>
+              <div><span class="text-[var(--muted-foreground)]">結束地點：</span>${trip.dest}</div>
+              <div><span class="text-[var(--muted-foreground)]">拜訪客戶：</span>${trip.client}</div>
+              <div><span class="text-[var(--muted-foreground)]">事由備註：</span>${trip.purpose}</div>
+              <div><span class="text-[var(--muted-foreground)]">行駛路線：</span>${trip.routeName}（${getTripVehicleLabel(trip)}）</div>
+            </div>
+            <div class="md:col-span-6">
+              <img src="${trip.image}" alt="Word 內嵌路線截圖" class="w-full h-36 object-cover rounded-lg border border-[var(--border)]" />
+            </div>
+          </div>
+        `;
+        wordBody.appendChild(block);
+      });
+
+      const logList = document.getElementById('exportLogList');
+      logList.innerHTML = localApp.exportLogs.slice(0, 5).map(l => `
+        <li class="flex items-start gap-2">
+          <span class="text-[var(--muted-foreground)] font-mono shrink-0 tabular-nums">${l.time}</span>
+          <span>${l.text}</span>
+        </li>
+      `).join('');
+    }
+
+    function openTripModal(trip) {
+      document.getElementById('modalTitle').textContent = `${trip.date} · ${trip.client}`;
+      document.getElementById('modalContent').innerHTML = `
+        <img src="${trip.image}" alt="完整路線截圖" class="w-full rounded-xl border border-[var(--border)]" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[var(--content)] p-3 rounded-xl border border-[var(--border)]">
+          <div><span class="text-[var(--muted-foreground)]">出發時間：</span>${trip.startTime}</div>
+          <div><span class="text-[var(--muted-foreground)]">結束時間：</span>${trip.endTime}</div>
+          <div class="sm:col-span-2"><span class="text-[var(--muted-foreground)]">起點：</span>${trip.origin}</div>
+          <div class="sm:col-span-2"><span class="text-[var(--muted-foreground)]">終點：</span>${trip.dest}</div>
+          <div><span class="text-[var(--muted-foreground)]">路線里程：</span><strong>${trip.km.toFixed(1)} km</strong>（${trip.routeName}）</div>
+          <div><span class="text-[var(--muted-foreground)]">交通補助：</span><strong>NT$ ${Math.round(trip.km * getTripRate(trip))}</strong></div>
+          <div class="sm:col-span-2"><span class="text-[var(--muted-foreground)]">拜訪事由：</span>${trip.purpose}</div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="deleteTripModalBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--error)] hover:bg-[var(--secondary)]">刪除此筆本機紀錄</button>
+        </div>
+      `;
+      document.getElementById('detailModal').classList.remove('hidden');
+      document.getElementById('deleteTripModalBtn').addEventListener('click', () => {
+        localApp.trips = localApp.trips.filter(t => t.id !== trip.id);
+        localApp.unexportedChanges += 1;
+        document.getElementById('detailModal').classList.add('hidden');
+        refreshAll();
+        showToast('已從本機資料庫刪除該筆紀錄，請重新匯出報表更新檔案');
+      });
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast-enter text-xs px-3.5 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] shadow-lg';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3400);
+    }
+
+    function recordLocalExport(label) {
+      const now = new Date();
+      const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      localApp.unexportedChanges = 0;
+      const totalKm = localApp.trips.reduce((acc, t) => acc + t.km, 0).toFixed(1);
+      localApp.exportLogs.unshift({
+        time: stamp,
+        text: `已輸出本機累積檔 ${label}（共 ${localApp.trips.length} 筆，${totalKm} km）`
+      });
+      refreshAll();
+      showToast(`💾 已將最新累積報表儲存至本機：${label}`);
+    }
+
+    function refreshAll() {
+      renderSavedPlacesUI();
+      renderCurrentMap();
+      renderKPIs();
+      renderHistory();
+      renderPreviews();
+    }
+
+    // ==================== EVENT WIRING ====================
+    function switchToTab(target) {
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        if (b.dataset.tab === target) {
+          b.classList.add('tab-active');
+          b.classList.remove('tab-inactive');
+        } else {
+          b.classList.remove('tab-active');
+          b.classList.add('tab-inactive');
+        }
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${target}`).classList.remove('hidden');
+      if (target === 'record') renderCurrentMap();
+      if (target === 'profile') syncProfileFormFromState();
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchToTab(btn.dataset.tab));
+    });
+
+    document.getElementById('openProfileBtn').addEventListener('click', () => switchToTab('profile'));
+
+    function syncProfileFormFromState() {
+      const p = localApp.profile;
+      document.getElementById('profName').value = p.name;
+      document.getElementById('profEmpId').value = p.empId;
+      document.getElementById('profDept').value = p.dept;
+      document.getElementById('profTitle').value = p.title;
+      document.getElementById('profEmail').value = p.email;
+      document.getElementById('profPlate').value = p.plate;
+      document.getElementById('profDefaultOrigin').value = p.defaultOrigin;
+      document.getElementById('profDefaultVehicle').value = p.defaultVehicle;
+      document.getElementById('profCarRate').value = p.carRate;
+      document.getElementById('profScooterRate').value = p.scooterRate;
+      updateProfileLivePreview();
+    }
+
+    function updateProfileLivePreview() {
+      const name = document.getElementById('profName').value.trim() || '未命名';
+      const empId = document.getElementById('profEmpId').value.trim();
+      const dept = document.getElementById('profDept').value.trim() || '—';
+      const title = document.getElementById('profTitle').value.trim() || '—';
+      const email = document.getElementById('profEmail').value.trim() || '—';
+      const plate = document.getElementById('profPlate').value.trim() || '—';
+      const carRate = Number(document.getElementById('profCarRate').value) || 0;
+      const scooterRate = Number(document.getElementById('profScooterRate').value) || 0;
+      const month = document.getElementById('monthSelect').value;
+      const idPart = empId ? `_${empId}` : '';
+
+      document.getElementById('previewExcelName').textContent = `${month}_${name}${idPart}_交通里程紀錄.xlsx`;
+      document.getElementById('previewWordName').textContent = `${month}_${name}${idPart}_交通里程紀錄.docx`;
+      document.getElementById('prevHeadName').textContent = empId ? `${name}（${empId}）` : name;
+      document.getElementById('prevHeadDept').textContent = `${dept} · ${title}`;
+      document.getElementById('prevHeadEmail').textContent = email;
+      document.getElementById('prevHeadPlate').textContent = plate;
+      document.getElementById('prevHeadRate').textContent = `汽車 NT$ ${carRate}/km · 機車 NT$ ${scooterRate}/km`;
+    }
+
+    document.querySelectorAll('.profile-live-input').forEach(el => {
+      el.addEventListener('input', updateProfileLivePreview);
+      el.addEventListener('change', updateProfileLivePreview);
+    });
+
+    document.getElementById('saveProfileBtn').addEventListener('click', () => {
+      localApp.profile.name = document.getElementById('profName').value.trim() || '業務人員';
+      localApp.profile.empId = document.getElementById('profEmpId').value.trim();
+      localApp.profile.dept = document.getElementById('profDept').value.trim() || '業務部';
+      localApp.profile.title = document.getElementById('profTitle').value.trim();
+      localApp.profile.email = document.getElementById('profEmail').value.trim();
+      localApp.profile.plate = document.getElementById('profPlate').value.trim();
+      localApp.profile.defaultOrigin = document.getElementById('profDefaultOrigin').value;
+      localApp.profile.defaultVehicle = document.getElementById('profDefaultVehicle').value;
+      localApp.profile.carRate = Math.max(0, Number(document.getElementById('profCarRate').value) || 0);
+      localApp.profile.scooterRate = Math.max(0, Number(document.getElementById('profScooterRate').value) || 0);
+
+      document.getElementById('inputOrigin').value = localApp.profile.defaultOrigin;
+      document.getElementById('inputVehicle').value = localApp.profile.defaultVehicle;
+      refreshAll();
+      showToast('💾 已儲存使用者資料至本機，報表表頭、檔名與預設起點已同步更新！');
+    });
+
+    // Swap Origin & Destination (outbound <-> return)
+    document.getElementById('swapLocationsBtn').addEventListener('click', () => {
+      const oEl = document.getElementById('inputOrigin');
+      const dEl = document.getElementById('inputDest');
+      const tmp = oEl.value;
+      oEl.value = dEl.value;
+      dEl.value = tmp;
+      localApp.selectedRouteIdx = 0;
+      renderCurrentMap();
+      showToast('⇅ 已互換起點與終點（可快速建立回程紀錄）');
+    });
+
+    function addFavoriteFromText(rawText) {
+      const text = (rawText || '').trim();
+      if (!text) {
+        showToast('請先輸入地點地址再存為常用地點');
+        return;
+      }
+      const match = text.match(/^(.*?)（(.*?)）$/);
+      const address = match ? match[1].trim() : text;
+      const label = match ? match[2].trim() : (text.length > 8 ? text.slice(0, 8) : text);
+      if (localApp.savedPlaces.some(p => p.address === address)) {
+        showToast('此地點已在常用地點清單中');
+        return;
+      }
+      const h = hashString(address);
+      localApp.savedPlaces.push({
+        id: 'p' + Date.now(),
+        label,
+        address,
+        x: 0.16 + ((h % 68) / 100),
+        y: 0.22 + (((h >> 7) % 58) / 100)
+      });
+      renderSavedPlacesUI();
+      showToast(`⭐ 已將「${label}」加入個人常用地點`);
+    }
+
+    document.getElementById('saveOriginFavBtn').addEventListener('click', () => {
+      addFavoriteFromText(document.getElementById('inputOrigin').value);
+    });
+    document.getElementById('saveDestFavBtn').addEventListener('click', () => {
+      addFavoriteFromText(document.getElementById('inputDest').value);
+    });
+
+    document.getElementById('addSavedPlaceBtn').addEventListener('click', () => {
+      const label = document.getElementById('newPlaceLabel').value.trim();
+      const address = document.getElementById('newPlaceAddress').value.trim();
+      if (!label || !address) {
+        showToast('請同時輸入地點簡稱與完整地址');
+        return;
+      }
+      const h = hashString(address);
+      localApp.savedPlaces.push({
+        id: 'p' + Date.now(),
+        label,
+        address,
+        x: 0.16 + ((h % 68) / 100),
+        y: 0.22 + (((h >> 7) % 58) / 100)
+      });
+      document.getElementById('newPlaceLabel').value = '';
+      document.getElementById('newPlaceAddress').value = '';
+      renderSavedPlacesUI();
+      showToast(`✅ 已新增常用地點「${label}」`);
+    });
+
+    ['inputOrigin', 'inputDest', 'inputKm', 'inputVehicle'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderCurrentMap);
+      document.getElementById(id).addEventListener('change', renderCurrentMap);
+    });
+
+    ['inputDate', 'monthSelect'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        refreshAll();
+      });
+    });
+
+    function showScreenshotPreview(dataUrl, sourceLabel) {
+      localApp.capturedImage = dataUrl;
+      document.getElementById('screenshotImg').src = dataUrl;
+      const now = new Date();
+      document.getElementById('screenshotTime').textContent = `${sourceLabel} · ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+      document.getElementById('screenshotBox').classList.remove('hidden');
+    }
+
+    function generateSampleMapForForm() {
+      const originText = document.getElementById('inputOrigin').value.trim();
+      const destText = document.getElementById('inputDest').value.trim();
+      const km = Math.max(0, Number(document.getElementById('inputKm').value) || 12.5);
+      const routeName = document.getElementById('inputRouteName').value.trim() || 'Google 導航路線';
+      const dateVal = document.getElementById('inputDate').value || '2026-12-19';
+      const off = document.createElement('canvas');
+      off.width = 640;
+      off.height = 300;
+      drawMapOnCanvas(off, originText, destText, [{ id: 0, name: routeName, km, mins: Math.round(km * 2 + 4), curve: -0.14 }], 0, `Google Maps · ${dateVal}`);
+      return off.toDataURL('image/png');
+    }
+
+    document.getElementById('loadSampleMapBtn').addEventListener('click', () => {
+      showScreenshotPreview(generateSampleMapForForm(), '範例路線截圖');
+      showToast('✨ 已載入範例 Google 路線截圖供測試儲存與匯出預覽');
+    });
+
+    document.getElementById('clearScreenshotBtn').addEventListener('click', () => {
+      localApp.capturedImage = null;
+      document.getElementById('screenshotBox').classList.add('hidden');
+    });
+
+    // Drag & drop screenshot support
+    const dropzone = document.getElementById('pasteDropzone');
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('border-[var(--primary)]');
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('border-[var(--primary)]');
+    });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-[var(--primary)]');
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          showScreenshotPreview(reader.result, '拖曳上傳截圖');
+          showToast('🖼️ 已載入拖曳的 Google 地圖截圖！');
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Real file upload for custom Google Maps screenshot
+    document.getElementById('uploadScreenshotInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        showScreenshotPreview(reader.result, '相簿／檔案上傳');
+        showToast('🖼️ 已載入您選取的 Google 地圖截圖憑證');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Real Ctrl+V clipboard image paste support
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const blob = item.getAsFile();
+          const reader = new FileReader();
+          reader.onload = () => {
+            showScreenshotPreview(reader.result, 'Ctrl+V 貼上截圖');
+            showToast('📋 已從剪貼簿貼上原版 Google 地圖截圖！');
+          };
+          reader.readAsDataURL(blob);
+          break;
+        }
+      }
+    });
+
+    document.getElementById('saveTripBtn').addEventListener('click', () => {
+      const originText = document.getElementById('inputOrigin').value.trim();
+      const destText = document.getElementById('inputDest').value.trim();
+      const km = Number(document.getElementById('inputKm').value);
+      if (!originText || !destText) {
+        showToast('請輸入出發地點與抵達地點');
+        return;
+      }
+      if (isNaN(km) || km <= 0) {
+        showToast('請輸入 Google 地圖顯示的里程數（大於 0 km）');
+        return;
+      }
+      const routeName = document.getElementById('inputRouteName').value.trim() || 'Google 導航路線';
+      const imgData = localApp.capturedImage || generateSampleMapForForm();
+
+      const newTrip = {
+        id: 't' + Date.now(),
+        date: document.getElementById('inputDate').value || '2026-12-19',
+        startTime: document.getElementById('inputStartTime').value || '09:00',
+        endTime: document.getElementById('inputEndTime').value || '09:30',
+        origin: originText,
+        dest: destText,
+        routeName,
+        curve: -0.14,
+        km,
+        client: document.getElementById('inputClient').value.trim() || '未命名客戶',
+        purpose: document.getElementById('inputPurpose').value.trim() || '業務外出拜訪',
+        vehicleType: document.getElementById('inputVehicle').value,
+        image: imgData
+      };
+
+      localApp.trips.unshift(newTrip);
+      localApp.unexportedChanges += 1;
+      localApp.capturedImage = null;
+      document.getElementById('screenshotBox').classList.add('hidden');
+      refreshAll();
+      showToast(`✅ 已保存至本機紀錄：${newTrip.client} (${newTrip.km} km)`);
+    });
+
+    document.getElementById('historySearch').addEventListener('input', renderHistory);
+
+    // Export preview toggle
+    const previewExcelBtn = document.getElementById('previewExcelBtn');
+    const previewWordBtn = document.getElementById('previewWordBtn');
+    const excelPreviewContainer = document.getElementById('excelPreviewContainer');
+    const wordPreviewContainer = document.getElementById('wordPreviewContainer');
+
+    previewExcelBtn.addEventListener('click', () => {
+      previewExcelBtn.className = 'px-3 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium';
+      previewWordBtn.className = 'px-3 py-1 rounded-md text-[var(--muted-foreground)] font-medium';
+      excelPreviewContainer.classList.remove('hidden');
+      wordPreviewContainer.classList.add('hidden');
+    });
+
+    previewWordBtn.addEventListener('click', () => {
+      previewWordBtn.className = 'px-3 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium';
+      previewExcelBtn.className = 'px-3 py-1 rounded-md text-[var(--muted-foreground)] font-medium';
+      wordPreviewContainer.classList.remove('hidden');
+      excelPreviewContainer.classList.add('hidden');
+    });
+
+    // Local Export actions
+    document.getElementById('exportBothBtn').addEventListener('click', () => {
+      recordLocalExport(`${getExportBaseName()} (.xlsx + .docx)`);
+    });
+    document.getElementById('saveExcelBtn').addEventListener('click', () => {
+      recordLocalExport(`${getExportBaseName()}.xlsx`);
+    });
+    document.getElementById('saveWordBtn').addEventListener('click', () => {
+      recordLocalExport(`${getExportBaseName()}.docx`);
+    });
+    document.getElementById('bindExcelBtn').addEventListener('click', () => {
+      localApp.boundExcel = true;
+      refreshAll();
+      showToast('📎 已模擬綁定本機 Excel 檔（正式版將呼叫瀏覽器 File System Access API 原地覆寫）');
+    });
+    document.getElementById('bindWordBtn').addEventListener('click', () => {
+      localApp.boundWord = true;
+      refreshAll();
+      showToast('📎 已模擬綁定本機 Word 檔（正式版將呼叫瀏覽器 File System Access API 原地覆寫）');
+    });
+
+    // Real JSON Backup Export & Import
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const payload = {
+        schemaVersion: '1.0',
+        exportedAt: new Date().toISOString(),
+        profile: localApp.profile,
+        trips: localApp.trips
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MileLog_${localApp.profile.name}_本機備份.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📦 已下載個人本機 JSON 備份檔');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.trips)) throw new Error('invalid');
+          if (data.profile) localApp.profile = { ...localApp.profile, ...data.profile };
+          localApp.trips = data.trips;
+          localApp.trips.forEach(t => { if (!t.image) t.image = generateTripSnapshot(t); });
+          refreshAll();
+          showToast(`📂 已成功還原 ${data.trips.length} 筆本機行程紀錄！`);
+        } catch (err) {
+          showToast('❌ 備份檔格式不正確，未變更現有資料');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Modal closes
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      document.getElementById('detailModal').classList.add('hidden');
+    });
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'detailModal') document.getElementById('detailModal').classList.add('hidden');
+    });
+
+    function regenerateAllThumbnails() {
+      localApp.trips.forEach(t => {
+        t.image = generateTripSnapshot(t);
+      });
+    }
+
+    regenerateAllThumbnails();
+    syncProfileFormFromState();
+    refreshAll();
+
+    window.addEventListener('themechange', () => {
+      regenerateAllThumbnails();
+      refreshAll();
+    });
+  </script>
+</body>
+</html>
