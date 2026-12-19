@@ -10,6 +10,7 @@ import {
   deleteTrip,
   exportBackupPayload,
   getOrInitProfile,
+  isUsingFallbackStorage,
   listAllTrips,
   listExportLogs,
   listSavedPlaces,
@@ -60,6 +61,7 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
   const [wordHandle, setWordHandle] = useState<LocalFileHandleLike | null>(null);
   const [toasts, setToasts] = useState<Array<{ id: number; message: string }>>([]);
   const [loaded, setLoaded] = useState(false);
+  const [fallbackStorageActive, setFallbackStorageActive] = useState(false);
 
   const notify = useCallback((message: string) => {
     const id = Date.now() + Math.random();
@@ -70,17 +72,21 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
   }, []);
 
   const reloadFromDb = useCallback(async () => {
-    const [p, places, trips, logs] = await Promise.all([
-      getOrInitProfile(database),
-      listSavedPlaces(database),
-      listAllTrips(database),
-      listExportLogs(database)
-    ]);
-    setProfile(p);
-    setSavedPlaces(places);
-    setAllTrips(trips);
-    setExportLogs(logs);
-    setLoaded(true);
+    try {
+      const [p, places, trips, logs] = await Promise.all([
+        getOrInitProfile(database),
+        listSavedPlaces(database),
+        listAllTrips(database),
+        listExportLogs(database)
+      ]);
+      setProfile(p);
+      setSavedPlaces(places);
+      setAllTrips(trips);
+      setExportLogs(logs);
+      setFallbackStorageActive(isUsingFallbackStorage(database));
+    } finally {
+      setLoaded(true);
+    }
   }, [database]);
 
   useEffect(() => {
@@ -354,9 +360,15 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
 
           <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs">
             <div className="text-xs text-slate-500">本機儲存狀態</div>
-            <div className="mt-1 text-base sm:text-lg font-bold text-slate-900">已自動保存</div>
+            <div className="mt-1 text-base sm:text-lg font-bold text-slate-900">
+              {fallbackStorageActive ? '本機相容模式' : '已自動保存'}
+            </div>
             <div className={`mt-1 text-xs ${unexportedChanges > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
-              {unexportedChanges > 0 ? `有 ${unexportedChanges} 筆變動待匯出報表` : '本機報表已為最新版本'}
+              {fallbackStorageActive
+                ? '建議定期至匯出頁下載 JSON 備份'
+                : unexportedChanges > 0
+                  ? `有 ${unexportedChanges} 筆變動待匯出報表`
+                  : '本機報表已為最新版本'}
             </div>
           </div>
         </section>

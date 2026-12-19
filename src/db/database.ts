@@ -32,21 +32,99 @@ export class MileLogDatabase extends Dexie {
 
 export const db = new MileLogDatabase();
 
-export const DEFAULT_SAVED_PLACES: SavedPlace[] = [
-  {
-    id: 'place_hq',
-    label: '公司總部',
-    address: '台北市信義區市府路1號',
-    createdAt: '2026-01-01T00:00:00.000Z'
+interface FallbackStoreData {
+  profile: UserProfile | null;
+  savedPlaces: SavedPlace[];
+  trips: TripRecord[];
+  exportLogs: ExportLogEntry[];
+}
+
+const FALLBACK_STORAGE_PREFIX = 'milelog_fallback_store_v1:';
+const memoryFallbackStores = new Map<string, FallbackStoreData>();
+const fallbackModeByDbName = new Map<string, boolean>();
+
+function readFallbackStore(dbName: string): FallbackStoreData {
+  const key = `${FALLBACK_STORAGE_PREFIX}${dbName}`;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const raw = window.localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<FallbackStoreData>;
+        return {
+          profile: parsed.profile ?? null,
+          savedPlaces: Array.isArray(parsed.savedPlaces) ? parsed.savedPlaces : [],
+          trips: Array.isArray(parsed.trips) ? parsed.trips : [],
+          exportLogs: Array.isArray(parsed.exportLogs) ? parsed.exportLogs : []
+        };
+      }
+    }
+  } catch {
+    // localStorage may also be restricted under strict file:// policies
   }
-];
+
+  const mem = memoryFallbackStores.get(dbName);
+  if (mem) return mem;
+  const fresh: FallbackStoreData = { profile: null, savedPlaces: [], trips: [], exportLogs: [] };
+  memoryFallbackStores.set(dbName, fresh);
+  return fresh;
+}
+
+function writeFallbackStore(dbName: string, data: FallbackStoreData): void {
+  memoryFallbackStores.set(dbName, data);
+  const key = `${FALLBACK_STORAGE_PREFIX}${dbName}`;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(key, JSON.stringify(data));
+    }
+  } catch {
+    // Keep in-memory fallback when localStorage quota exceeded or blocked
+  }
+}
+
+export function isUsingFallbackStorage(database: MileLogDatabase = db): boolean {
+  return fallbackModeByDbName.get(database.name) === true;
+}
+
+async function withStorageFallback<T>(
+  database: MileLogDatabase,
+  idbAction: () => Promise<T>,
+  fallbackAction: (store: FallbackStoreData) => T
+): Promise<T> {
+  if (fallbackModeByDbName.get(database.name)) {
+    const store = readFallbackStore(database.name);
+    const result = fallbackAction(store);
+    writeFallbackStore(database.name, store);
+    return result;
+  }
+
+  try {
+    return await idbAction();
+  } catch {
+    fallbackModeByDbName.set(database.name, true);
+    const store = readFallbackStore(database.name);
+    const result = fallbackAction(store);
+    writeFallbackStore(database.name, store);
+    return result;
+  }
+}
 
 export async function getOrInitProfile(database: MileLogDatabase = db): Promise<UserProfile> {
-  const existing = await database.profile.get('default');
-  if (existing) return existing;
-  const fresh = createDefaultProfile();
-  await database.profile.put(fresh);
-  return fresh;
+  return withStorageFallback(
+    database,
+    async () => {
+      const existing = await database.profile.get('default');
+      if (existing) return existing;
+      const fresh = createDefaultProfile();
+      await database.profile.put(fresh);
+      return fresh;
+    },
+    (store) => {
+      if (store.profile) return store.profile;
+      const fresh = createDefaultProfile();
+      store.profile = fresh;
+      return fresh;
+    }
+  );
 }
 
 export async function saveUserProfile(
@@ -58,13 +136,26 @@ export async function saveUserProfile(
     id: 'default',
     updatedAt: new Date().toISOString()
   };
-  await database.profile.put(next);
-  return next;
+
+  return withStorageFallback(
+    database,
+    async () => {
+      await database.profile.put(next);
+      return next;
+    },
+    (store) => {
+      store.profile = next;
+      return next;
+    }
+  );
 }
 
 export async function listSavedPlaces(database: MileLogDatabase = db): Promise<SavedPlace[]> {
-  const places = await database.savedPlaces.orderBy('createdAt').toArray();
-  return places;
+  return withStorageFallback(
+    database,
+    async () => database.savedPlaces.orderBy('createdAt').toArray(),
+    (store) => [...store.savedPlaces].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  );
 }
 
 export async function addSavedPlace(
@@ -78,50 +169,107 @@ export async function addSavedPlace(
     return { added: false, reason: '請輸入地點地址' };
   }
 
-  const existing = await database.savedPlaces.toArray();
-  if (isDuplicatePlace(existing, cleanAddress)) {
-    return { added: false, reason: '此地址已在常用地點清單中' };
-  }
-
-  const place: SavedPlace = {
-    id: `place_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-    label: cleanLabel || (cleanAddress.length > 10 ? cleanAddress.slice(0, 10) : cleanAddress),
-    address: cleanAddress,
-    createdAt: new Date().toISOString()
-  };
-  await database.savedPlaces.put(place);
-  return { added: true, place };
+  return withStorageFallback(
+    database,
+    async () => {
+      const existing = await database.savedPlaces.toArray();
+      if (isDuplicatePlace(existing, cleanAddress)) {
+        return { added: false, reason: '此地址已在常用地點清單中' };
+      }
+      const place: SavedPlace = {
+        id: `place_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        label: cleanLabel || (cleanAddress.length > 10 ? cleanAddress.slice(0, 10) : cleanAddress),
+        address: cleanAddress,
+        createdAt: new Date().toISOString()
+      };
+      await database.savedPlaces.put(place);
+      return { added: true, place };
+    },
+    (store) => {
+      if (isDuplicatePlace(store.savedPlaces, cleanAddress)) {
+        return { added: false, reason: '此地址已在常用地點清單中' };
+      }
+      const place: SavedPlace = {
+        id: `place_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        label: cleanLabel || (cleanAddress.length > 10 ? cleanAddress.slice(0, 10) : cleanAddress),
+        address: cleanAddress,
+        createdAt: new Date().toISOString()
+      };
+      store.savedPlaces.push(place);
+      return { added: true, place };
+    }
+  );
 }
 
 export async function deleteSavedPlace(
   id: string,
   database: MileLogDatabase = db
 ): Promise<void> {
-  await database.savedPlaces.delete(id);
+  await withStorageFallback(
+    database,
+    async () => {
+      await database.savedPlaces.delete(id);
+    },
+    (store) => {
+      store.savedPlaces = store.savedPlaces.filter((p) => p.id !== id);
+    }
+  );
 }
 
 export async function listAllTrips(database: MileLogDatabase = db): Promise<TripRecord[]> {
-  return database.trips.toArray();
+  return withStorageFallback(
+    database,
+    async () => database.trips.toArray(),
+    (store) => [...store.trips]
+  );
 }
 
 export async function upsertTrip(
   trip: TripRecord,
   database: MileLogDatabase = db
 ): Promise<TripRecord> {
-  await database.trips.put(trip);
-  return trip;
+  return withStorageFallback(
+    database,
+    async () => {
+      await database.trips.put(trip);
+      return trip;
+    },
+    (store) => {
+      const idx = store.trips.findIndex((t) => t.tripId === trip.tripId);
+      if (idx >= 0) {
+        store.trips[idx] = trip;
+      } else {
+        store.trips.push(trip);
+      }
+      return trip;
+    }
+  );
 }
 
 export async function deleteTrip(
   tripId: string,
   database: MileLogDatabase = db
 ): Promise<void> {
-  await database.trips.delete(tripId);
+  await withStorageFallback(
+    database,
+    async () => {
+      await database.trips.delete(tripId);
+    },
+    (store) => {
+      store.trips = store.trips.filter((t) => t.tripId !== tripId);
+    }
+  );
 }
 
 export async function listExportLogs(database: MileLogDatabase = db): Promise<ExportLogEntry[]> {
-  const logs = await database.exportLogs.orderBy('timestamp').reverse().toArray();
-  return logs.slice(0, 20);
+  return withStorageFallback(
+    database,
+    async () => {
+      const logs = await database.exportLogs.orderBy('timestamp').reverse().toArray();
+      return logs.slice(0, 20);
+    },
+    (store) => [...store.exportLogs].sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 20)
+  );
 }
 
 export async function addExportLog(
@@ -133,8 +281,17 @@ export async function addExportLog(
     id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     timestamp: new Date().toISOString()
   };
-  await database.exportLogs.put(full);
-  return full;
+  return withStorageFallback(
+    database,
+    async () => {
+      await database.exportLogs.put(full);
+      return full;
+    },
+    (store) => {
+      store.exportLogs.unshift(full);
+      return full;
+    }
+  );
 }
 
 export async function exportBackupPayload(
@@ -167,46 +324,77 @@ export async function restoreBackupPayload(
 
   const { profile, savedPlaces, trips } = checked.payload;
 
-  await database.transaction('rw', [database.profile, database.savedPlaces, database.trips], async () => {
-    if (mode === 'overwrite') {
-      await database.trips.clear();
-      await database.savedPlaces.clear();
-      await database.profile.put(profile);
-      if (savedPlaces.length > 0) {
-        await database.savedPlaces.bulkPut(savedPlaces);
+  const finalCount = await withStorageFallback(
+    database,
+    async () => {
+      await database.transaction('rw', [database.profile, database.savedPlaces, database.trips], async () => {
+        if (mode === 'overwrite') {
+          await database.trips.clear();
+          await database.savedPlaces.clear();
+          await database.profile.put(profile);
+          if (savedPlaces.length > 0) {
+            await database.savedPlaces.bulkPut(savedPlaces);
+          }
+          if (trips.length > 0) {
+            await database.trips.bulkPut(trips);
+          }
+        } else {
+          const existingProfile = await database.profile.get('default');
+          if (!existingProfile || !existingProfile.employeeName) {
+            await database.profile.put(profile);
+          }
+          const existingPlaces = await database.savedPlaces.toArray();
+          const placesToAdd = savedPlaces.filter((p) => !isDuplicatePlace(existingPlaces, p.address));
+          if (placesToAdd.length > 0) {
+            await database.savedPlaces.bulkPut(placesToAdd);
+          }
+          const existingTrips = await database.trips.toArray();
+          const merged = mergeTripsByLatest(existingTrips, trips);
+          await database.trips.bulkPut(merged);
+        }
+      });
+      return database.trips.count();
+    },
+    (store) => {
+      if (mode === 'overwrite') {
+        store.profile = profile;
+        store.savedPlaces = [...savedPlaces];
+        store.trips = [...trips];
+      } else {
+        if (!store.profile || !store.profile.employeeName) {
+          store.profile = profile;
+        }
+        const placesToAdd = savedPlaces.filter((p) => !isDuplicatePlace(store.savedPlaces, p.address));
+        store.savedPlaces = [...store.savedPlaces, ...placesToAdd];
+        store.trips = mergeTripsByLatest(store.trips, trips);
       }
-      if (trips.length > 0) {
-        await database.trips.bulkPut(trips);
-      }
-    } else {
-      const existingProfile = await database.profile.get('default');
-      if (!existingProfile || !existingProfile.employeeName) {
-        await database.profile.put(profile);
-      }
-      const existingPlaces = await database.savedPlaces.toArray();
-      const placesToAdd = savedPlaces.filter((p) => !isDuplicatePlace(existingPlaces, p.address));
-      if (placesToAdd.length > 0) {
-        await database.savedPlaces.bulkPut(placesToAdd);
-      }
-      const existingTrips = await database.trips.toArray();
-      const merged = mergeTripsByLatest(existingTrips, trips);
-      await database.trips.bulkPut(merged);
+      return store.trips.length;
     }
-  });
+  );
 
-  const finalTrips = await database.trips.count();
-  return { success: true, tripCount: finalTrips };
+  return { success: true, tripCount: finalCount };
 }
 
 export async function clearAllLocalData(database: MileLogDatabase = db): Promise<void> {
-  await database.transaction(
-    'rw',
-    [database.profile, database.savedPlaces, database.trips, database.exportLogs],
+  await withStorageFallback(
+    database,
     async () => {
-      await database.trips.clear();
-      await database.savedPlaces.clear();
-      await database.exportLogs.clear();
-      await database.profile.clear();
+      await database.transaction(
+        'rw',
+        [database.profile, database.savedPlaces, database.trips, database.exportLogs],
+        async () => {
+          await database.trips.clear();
+          await database.savedPlaces.clear();
+          await database.exportLogs.clear();
+          await database.profile.clear();
+        }
+      );
+    },
+    (store) => {
+      store.profile = null;
+      store.savedPlaces = [];
+      store.trips = [];
+      store.exportLogs = [];
     }
   );
 }

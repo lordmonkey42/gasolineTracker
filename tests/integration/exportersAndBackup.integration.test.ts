@@ -1,13 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import {
+  addExportLog,
   addSavedPlace,
   clearAllLocalData,
+  deleteSavedPlace,
   deleteTrip,
   exportBackupPayload,
   getOrInitProfile,
+  isUsingFallbackStorage,
   listAllTrips,
+  listExportLogs,
   listSavedPlaces,
   MileLogDatabase,
   restoreBackupPayload,
@@ -214,5 +218,63 @@ describe('Exporters & Backup Integration Tests (IT-05 ~ IT-08)', () => {
     expect(await listSavedPlaces(testDb)).toHaveLength(2);
 
     await testDb.delete();
+  });
+
+  it('IT-08b: transparently falls back to localStorage/memory when IndexedDB is blocked under file://', async () => {
+    const blockedDb = createFreshTestDb('blocked_idb');
+    // Force Dexie table operations to reject as browsers do under strict file:// SecurityError
+    vi.spyOn(blockedDb.profile, 'get').mockRejectedValue(new Error('SecurityError: IndexedDB denied'));
+
+    const initProfile = await getOrInitProfile(blockedDb);
+    expect(isUsingFallbackStorage(blockedDb)).toBe(true);
+    expect(initProfile.carRatePerKm).toBe(6);
+
+    await saveUserProfile(
+      {
+        employeeName: '本機相容測試員',
+        employeeId: 'EMP-0001',
+        department: '測試部',
+        jobTitle: '業務',
+        email: '',
+        licensePlate: 'AAA-1111',
+        defaultVehicle: 'car',
+        carRatePerKm: 7,
+        scooterRatePerKm: 3,
+        defaultOriginAddress: '台北總公司'
+      },
+      blockedDb
+    );
+    expect((await getOrInitProfile(blockedDb)).employeeName).toBe('本機相容測試員');
+
+    const added = await addSavedPlace('公司', '台北市信義區市府路1號', blockedDb);
+    expect(added.added).toBe(true);
+    expect(await listSavedPlaces(blockedDb)).toHaveLength(1);
+    await deleteSavedPlace(added.place!.id, blockedDb);
+    expect(await listSavedPlaces(blockedDb)).toHaveLength(0);
+
+    await upsertTrip(makeTestTrip({ tripId: 'fb1', distanceKm: 10 }), blockedDb);
+    await upsertTrip(makeTestTrip({ tripId: 'fb1', distanceKm: 12 }), blockedDb);
+    expect((await listAllTrips(blockedDb))[0].distanceKm).toBe(12);
+    await deleteTrip('fb1', blockedDb);
+    expect(await listAllTrips(blockedDb)).toHaveLength(0);
+
+    await addExportLog(
+      { format: 'xlsx', filename: 'test.xlsx', tripCount: 1, totalKm: 12, mode: 'download' },
+      blockedDb
+    );
+    expect(await listExportLogs(blockedDb)).toHaveLength(1);
+
+    const backup = JSON.stringify({
+      schemaVersion: '1.0',
+      profile: makeTestProfile({ employeeName: '還原測試' }),
+      savedPlaces: [{ id: 'sp1', label: '據點', address: '台北市大安區' }],
+      trips: [makeTestTrip({ tripId: 'fb_restored', distanceKm: 9.5 })]
+    });
+    expect((await restoreBackupPayload(backup, 'overwrite', blockedDb)).success).toBe(true);
+    expect((await restoreBackupPayload(backup, 'merge', blockedDb)).success).toBe(true);
+    expect(await listAllTrips(blockedDb)).toHaveLength(1);
+
+    await clearAllLocalData(blockedDb);
+    expect(await listAllTrips(blockedDb)).toHaveLength(0);
   });
 });
