@@ -1,0 +1,575 @@
+import React, { useEffect, useState } from 'react';
+import {
+  ArrowUpDown,
+  CheckCircle2,
+  ExternalLink,
+  ImagePlus,
+  MapPin,
+  Plus,
+  Trash2,
+  X
+} from 'lucide-react';
+import type { SavedPlace, TripFormInput, TripRecord, UserProfile } from '../types/models';
+import { buildGoogleMapsDirectionsUrl } from '../domain/mapsUrl';
+import { calculateTripAllowance, getRateForVehicle, roundKm } from '../domain/mileageCalc';
+import { formatPlaceText, parsePlaceText } from '../domain/placesParser';
+import { validateTripInput } from '../domain/tripValidator';
+import { compressImageDataUrl, readFileAsDataUrl } from '../domain/imageUtils';
+
+interface TripFormTabProps {
+  profile: UserProfile;
+  savedPlaces: SavedPlace[];
+  editingTrip: TripRecord | null;
+  onCancelEdit: () => void;
+  onSaveTrip: (trip: TripRecord, isEdit: boolean) => Promise<void>;
+  onAddFavoritePlace: (label: string, address: string) => Promise<void>;
+  onNotify: (message: string) => void;
+}
+
+function getTodayDateString(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export const TripFormTab: React.FC<TripFormTabProps> = ({
+  profile,
+  savedPlaces,
+  editingTrip,
+  onCancelEdit,
+  onSaveTrip,
+  onAddFavoritePlace,
+  onNotify
+}) => {
+  const [form, setForm] = useState<TripFormInput>(() => ({
+    date: getTodayDateString(),
+    departureTime: '09:00',
+    arrivalTime: '09:30',
+    origin: profile.defaultOriginAddress || '',
+    destination: '',
+    distanceKm: '',
+    routeSummary: '',
+    clientName: '',
+    purpose: '',
+    vehicleType: profile.defaultVehicle || 'car'
+  }));
+  const [screenshotDataUrl, setScreenshotDataUrl] = useState<string | null>(null);
+  const [screenshotSource, setScreenshotSource] = useState<string>('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isDragging, setIsDragging] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  // Sync defaults when creating new trip or loading an editing trip
+  useEffect(() => {
+    if (editingTrip) {
+      setForm({
+        date: editingTrip.date,
+        departureTime: editingTrip.departureTime,
+        arrivalTime: editingTrip.arrivalTime,
+        origin: editingTrip.origin,
+        destination: editingTrip.destination,
+        distanceKm: String(editingTrip.distanceKm),
+        routeSummary: editingTrip.routeSummary,
+        clientName: editingTrip.clientName,
+        purpose: editingTrip.purpose,
+        vehicleType: editingTrip.vehicleType
+      });
+      setScreenshotDataUrl(editingTrip.screenshotDataUrl);
+      setScreenshotSource(editingTrip.screenshotDataUrl ? '既有截圖' : '');
+      setErrors({});
+    } else {
+      setForm((prev) => ({
+        ...prev,
+        origin: prev.origin || profile.defaultOriginAddress || '',
+        vehicleType: profile.defaultVehicle || prev.vehicleType
+      }));
+    }
+  }, [editingTrip, profile.defaultOriginAddress, profile.defaultVehicle]);
+
+  const handleImageBlob = async (blob: Blob, sourceLabel: string) => {
+    try {
+      const rawUrl = await readFileAsDataUrl(blob);
+      const optimized = await compressImageDataUrl(rawUrl, 1200, 0.84);
+      setScreenshotDataUrl(optimized);
+      setScreenshotSource(sourceLabel);
+      onNotify(`已載入 Google 地圖截圖（${sourceLabel}）`);
+    } catch {
+      onNotify('圖片讀取失敗，請重試');
+    }
+  };
+
+  // Global Ctrl+V paste listener when this tab is mounted
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const blob = item.getAsFile();
+          if (blob) {
+            e.preventDefault();
+            void handleImageBlob(blob, 'Ctrl+V 貼上');
+            break;
+          }
+        }
+      }
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  });
+
+  const mapsUrl = buildGoogleMapsDirectionsUrl(form.origin, form.destination, form.vehicleType);
+  const numericKm = Number(form.distanceKm);
+  const safeKm = Number.isFinite(numericKm) && numericKm > 0 ? roundKm(numericKm) : 0;
+  const activeRate = getRateForVehicle(profile, form.vehicleType);
+  const estimatedFee = calculateTripAllowance(safeKm, activeRate);
+
+  const handleSwap = () => {
+    setForm((prev) => ({
+      ...prev,
+      origin: prev.destination,
+      destination: prev.origin
+    }));
+    onNotify('已互換起點與終點（可快速登記回程）');
+  };
+
+  const handleQuickSavePlace = async (rawText: string) => {
+    const parsed = parsePlaceText(rawText);
+    if (!parsed.address) {
+      onNotify('請先輸入地點地址再存為常用地點');
+      return;
+    }
+    await onAddFavoritePlace(parsed.label, parsed.address);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const validation = validateTripInput(form);
+    setErrors(validation.errors);
+    if (!validation.valid) {
+      onNotify('請檢查表單紅色提示欄位');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const nowIso = new Date().toISOString();
+      const km = roundKm(Number(form.distanceKm));
+      const record: TripRecord = {
+        tripId: editingTrip ? editingTrip.tripId : `trip_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        date: form.date,
+        monthKey: form.date.slice(0, 7),
+        departureTime: form.departureTime,
+        arrivalTime: form.arrivalTime,
+        origin: form.origin.trim(),
+        destination: form.destination.trim(),
+        googleMapsUrl: mapsUrl,
+        distanceKm: km,
+        routeSummary: form.routeSummary.trim(),
+        screenshotDataUrl,
+        clientName: form.clientName.trim(),
+        purpose: form.purpose.trim(),
+        vehicleType: form.vehicleType,
+        ratePerKm: activeRate,
+        createdAt: editingTrip ? editingTrip.createdAt : nowIso,
+        updatedAt: nowIso
+      };
+
+      await onSaveTrip(record, Boolean(editingTrip));
+
+      if (!editingTrip) {
+        setForm({
+          date: form.date,
+          departureTime: form.arrivalTime,
+          arrivalTime: form.arrivalTime,
+          origin: profile.defaultOriginAddress || form.origin,
+          destination: '',
+          distanceKm: '',
+          routeSummary: '',
+          clientName: '',
+          purpose: '',
+          vehicleType: profile.defaultVehicle || 'car'
+        });
+        setScreenshotDataUrl(null);
+        setScreenshotSource('');
+      }
+      setErrors({});
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-4" noValidate>
+      {/* Left Column: Trip Details */}
+      <div className="lg:col-span-5 space-y-4 min-w-0">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4 shadow-xs">
+          <div className="flex items-center justify-between gap-2 flex-wrap pb-2.5 border-b border-slate-200">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">
+                {editingTrip ? '編輯外出行程紀錄' : '登記外出行程'}
+              </h2>
+              <p className="text-xs text-slate-500">
+                可自由輸入任意地址或公司名稱，亦可點選常用地點快速帶入
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {editingTrip && (
+                <button
+                  type="button"
+                  onClick={onCancelEdit}
+                  className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 inline-flex items-center gap-1"
+                >
+                  <X className="w-3.5 h-3.5" /> 取消編輯
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleSwap}
+                className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 inline-flex items-center gap-1"
+                title="一鍵互換起點與終點（去程變回程）"
+              >
+                <ArrowUpDown className="w-3.5 h-3.5" /> 互換起終點
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label htmlFor="trip-date" className="block text-xs font-medium text-slate-600 mb-1">
+                  日期 *
+                </label>
+                <input
+                  id="trip-date"
+                  type="date"
+                  value={form.date}
+                  onChange={(e) => setForm({ ...form, date: e.target.value })}
+                  className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                {errors.date && <p className="text-xs text-red-600 mt-1">{errors.date}</p>}
+              </div>
+              <div>
+                <label htmlFor="trip-start" className="block text-xs font-medium text-slate-600 mb-1">
+                  出發時間 *
+                </label>
+                <input
+                  id="trip-start"
+                  type="time"
+                  value={form.departureTime}
+                  onChange={(e) => setForm({ ...form, departureTime: e.target.value })}
+                  className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                {errors.departureTime && <p className="text-xs text-red-600 mt-1">{errors.departureTime}</p>}
+              </div>
+              <div>
+                <label htmlFor="trip-end" className="block text-xs font-medium text-slate-600 mb-1">
+                  結束時間 *
+                </label>
+                <input
+                  id="trip-end"
+                  type="time"
+                  value={form.arrivalTime}
+                  onChange={(e) => setForm({ ...form, arrivalTime: e.target.value })}
+                  className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                {errors.arrivalTime && <p className="text-xs text-red-600 mt-1">{errors.arrivalTime}</p>}
+              </div>
+            </div>
+
+            {/* Origin */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="trip-origin" className="text-xs font-medium text-slate-600 flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-emerald-600" /> 起點（出發地點）*
+                </label>
+                <button
+                  type="button"
+                  onClick={() => void handleQuickSavePlace(form.origin)}
+                  className="text-xs text-blue-600 hover:underline inline-flex items-center gap-0.5"
+                >
+                  <Plus className="w-3 h-3" /> 存為常用地點
+                </button>
+              </div>
+              <input
+                id="trip-origin"
+                type="text"
+                list="saved-places-datalist"
+                value={form.origin}
+                onChange={(e) => setForm({ ...form, origin: e.target.value })}
+                placeholder="輸入出發地址、公司名稱或地標..."
+                className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              {errors.origin && <p className="text-xs text-red-600">{errors.origin}</p>}
+              {savedPlaces.length > 0 && (
+                <div className="flex flex-wrap gap-1.5" aria-label="起點常用地點快捷">
+                  {savedPlaces.map((p) => (
+                    <button
+                      key={`origin_${p.id}`}
+                      type="button"
+                      onClick={() => setForm({ ...form, origin: formatPlaceText(p) })}
+                      className="text-xs px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:border-blue-500 hover:text-blue-700 transition"
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Destination */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="trip-dest" className="text-xs font-medium text-slate-600 flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-rose-600" /> 終點（抵達地點）*
+                </label>
+                <button
+                  type="button"
+                  onClick={() => void handleQuickSavePlace(form.destination)}
+                  className="text-xs text-blue-600 hover:underline inline-flex items-center gap-0.5"
+                >
+                  <Plus className="w-3 h-3" /> 存為常用地點
+                </button>
+              </div>
+              <input
+                id="trip-dest"
+                type="text"
+                list="saved-places-datalist"
+                value={form.destination}
+                onChange={(e) => setForm({ ...form, destination: e.target.value })}
+                placeholder="輸入抵達地址、客戶公司或地標..."
+                className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              {errors.destination && <p className="text-xs text-red-600">{errors.destination}</p>}
+              {savedPlaces.length > 0 && (
+                <div className="flex flex-wrap gap-1.5" aria-label="終點常用地點快捷">
+                  {savedPlaces.map((p) => (
+                    <button
+                      key={`dest_${p.id}`}
+                      type="button"
+                      onClick={() => setForm({ ...form, destination: formatPlaceText(p) })}
+                      className="text-xs px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:border-blue-500 hover:text-blue-700 transition"
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <datalist id="saved-places-datalist">
+              {savedPlaces.map((p) => (
+                <option key={p.id} value={formatPlaceText(p)} />
+              ))}
+            </datalist>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label htmlFor="trip-client" className="block text-xs font-medium text-slate-600 mb-1">
+                  拜訪客戶名稱
+                </label>
+                <input
+                  id="trip-client"
+                  type="text"
+                  value={form.clientName}
+                  onChange={(e) => setForm({ ...form, clientName: e.target.value })}
+                  placeholder="輸入客戶或單位"
+                  className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label htmlFor="trip-vehicle" className="block text-xs font-medium text-slate-600 mb-1">
+                  交通工具
+                </label>
+                <select
+                  id="trip-vehicle"
+                  value={form.vehicleType}
+                  onChange={(e) => setForm({ ...form, vehicleType: e.target.value as 'car' | 'scooter' })}
+                  className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="car">汽車（NT$ {profile.carRatePerKm}/km）</option>
+                  <option value="scooter">機車（NT$ {profile.scooterRatePerKm}/km）</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="trip-purpose" className="block text-xs font-medium text-slate-600 mb-1">
+                拜訪事由／備註
+              </label>
+              <input
+                id="trip-purpose"
+                type="text"
+                value={form.purpose}
+                onChange={(e) => setForm({ ...form, purpose: e.target.value })}
+                placeholder="例：產品簡報、合約簽署、現場勘查"
+                className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Right Column: Free Google Maps Directions + Mileage + Screenshot Paste */}
+      <div className="lg:col-span-7 space-y-4 min-w-0">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">Google 地圖導航查詢與路線截圖（免 API Key）</h2>
+              <p className="text-xs text-slate-500">
+                開啟原版 Google 地圖確認公里數，截圖後直接 Ctrl+V 貼上或從相簿選圖
+              </p>
+            </div>
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 tabular-nums">
+              預估補助 NT$ {estimatedFee.toLocaleString()}（{safeKm.toFixed(1)} km × NT$ {activeRate}）
+            </span>
+          </div>
+
+          {/* Step 1: Official Free Google Maps Link */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-800">步驟 1 · 開啟原版 Google 地圖確認導航路線與里程</span>
+              <span className="text-xs text-emerald-700 font-medium">免費官方連結 · 免設定</span>
+            </div>
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium py-2.5 px-4 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition"
+            >
+              在原版 Google 地圖開啟導航路線 <ExternalLink className="w-4 h-4" />
+            </a>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              點擊後直接帶入起終點與交通方式；選好實際路線後，於電腦按{' '}
+              <kbd className="px-1.5 py-0.5 rounded bg-white border border-slate-300 font-mono text-slate-700">Win+Shift+S</kbd>
+              （Mac 按{' '}
+              <kbd className="px-1.5 py-0.5 rounded bg-white border border-slate-300 font-mono text-slate-700">Cmd+Shift+4</kbd>
+              ）截下 Google 地圖畫面。
+            </p>
+          </div>
+
+          {/* Step 2: Distance & Route */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label htmlFor="trip-km" className="block font-medium text-slate-600 mb-1">
+                步驟 2 · Google 地圖導航里程（km）*
+              </label>
+              <input
+                id="trip-km"
+                type="number"
+                min="0"
+                step="0.1"
+                value={form.distanceKm}
+                onChange={(e) => setForm({ ...form, distanceKm: e.target.value })}
+                placeholder="例如：12.5"
+                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              {errors.distanceKm && <p className="text-xs text-red-600 mt-1">{errors.distanceKm}</p>}
+            </div>
+            <div>
+              <label htmlFor="trip-route" className="block font-medium text-slate-600 mb-1">
+                主要行駛路線（選填）
+              </label>
+              <input
+                id="trip-route"
+                type="text"
+                value={form.routeSummary}
+                onChange={(e) => setForm({ ...form, routeSummary: e.target.value })}
+                placeholder="例：市民大道高架、國道一號"
+                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+
+          {/* Step 3: Paste / Drag / Upload Screenshot */}
+          <div className="space-y-2">
+            <div className="text-xs font-semibold text-slate-800">步驟 3 · 貼上或上傳原版 Google 地圖截圖</div>
+
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                const file = e.dataTransfer.files?.[0];
+                if (file && file.type.startsWith('image/')) {
+                  void handleImageBlob(file, '拖曳上傳');
+                }
+              }}
+              className={`rounded-xl border-2 border-dashed p-5 text-center space-y-2.5 transition ${
+                isDragging ? 'border-blue-500 bg-blue-50' : 'border-slate-300 bg-slate-50'
+              }`}
+            >
+              <div className="text-xs font-medium text-slate-800">
+                直接按{' '}
+                <kbd className="px-1.5 py-0.5 rounded bg-white border border-slate-300 font-mono">Ctrl + V</kbd>{' '}
+                貼上截圖，或拖曳圖片至此區
+              </div>
+              <p className="text-xs text-slate-500">
+                支援電腦剪貼簿貼圖，以及手機／平板直接從相簿選取 Google 地圖截圖（自動最佳化檔案大小）
+              </p>
+              <div className="pt-1">
+                <label className="inline-flex items-center gap-1.5 text-xs font-medium py-2 px-4 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                  <ImagePlus className="w-4 h-4" /> 從本機或手機相簿選取圖片
+                  <input
+                    type="file"
+                    accept="image/*"
+                    aria-label="上傳地圖截圖"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void handleImageBlob(file, '相簿／檔案選取');
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+
+            {screenshotDataUrl && (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span className="text-xs font-medium text-slate-800">
+                      已附加路線截圖（{screenshotSource} · 匯出 Word / Excel 自動內嵌）
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setScreenshotDataUrl(null);
+                      setScreenshotSource('');
+                    }}
+                    className="text-xs text-red-600 hover:underline inline-flex items-center gap-1"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> 移除截圖
+                  </button>
+                </div>
+                <img
+                  src={screenshotDataUrl}
+                  alt="Google 地圖路線截圖預覽"
+                  className="w-full max-h-56 object-contain rounded-lg border border-slate-200 bg-white"
+                />
+              </div>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium py-2.5 px-4 rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50 transition"
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            {editingTrip ? '更新此筆本機行程紀錄' : '儲存此筆行程至本機紀錄'}
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+};
