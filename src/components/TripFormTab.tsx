@@ -208,17 +208,17 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-4" noValidate>
-      {/* Left Column: Trip Details */}
-      <div className="lg:col-span-5 space-y-4 min-w-0">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4 shadow-xs">
-          <div className="flex items-center justify-between gap-2 flex-wrap pb-2.5 border-b border-slate-200">
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8" noValidate>
+      {/* Left Column: Notion-Style Trip Properties */}
+      <div className="lg:col-span-5 space-y-5 min-w-0">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-2 flex-wrap pb-2.5 border-b border-[#EDEDEB]">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-sm font-semibold text-[#37352F]">
                 {editingTrip ? '編輯外出行程紀錄' : '登記外出行程'}
               </h2>
-              <p className="text-xs text-slate-500">
-                可自由輸入任意地址或公司名稱，亦可點選常用地點快速帶入
+              <p className="text-xs text-[#787774] mt-0.5">
+                可自由輸入任意地址或公司名稱，亦可點選常用標籤快速帶入
               </p>
             </div>
             <div className="flex items-center gap-1.5">
@@ -226,7 +226,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
                 <button
                   type="button"
                   onClick={onCancelEdit}
-                  className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 inline-flex items-center gap-1"
+                  className="notion-ghost-btn text-xs px-2 py-1 text-[#787774] inline-flex items-center gap-1"
                 >
                   <X className="w-3.5 h-3.5" /> 取消編輯
                 </button>
@@ -234,15 +234,15 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
               <button
                 type="button"
                 onClick={handleSwap}
-                className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 inline-flex items-center gap-1"
+                className="notion-ghost-btn text-xs px-2.5 py-1.5 border border-[#E9E9E7] text-[#37352F] inline-flex items-center gap-1"
                 title="一鍵互換起點與終點（去程變回程）"
               >
-                <ArrowUpDown className="w-3.5 h-3.5" /> 互換起終點
+                <ArrowUpDown className="w-3.5 h-3.5 text-[#787774]" strokeWidth={1.6} /> 互換起終點
               </button>
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <CalendarDatePicker
                 id="trip-date"
@@ -270,13 +270,13 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
             {/* Origin */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="trip-origin" className="text-xs font-medium text-slate-600 flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-emerald-600" /> 起點（出發地點）*
+                <label htmlFor="trip-origin" className="text-xs font-medium text-[#787774] flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-[#787774]" strokeWidth={1.6} /> 起點（出發地點）*
                 </label>
                 <button
                   type="button"
                   onClick={() => void handleQuickSavePlace(form.origin)}
-                  className="text-xs text-blue-600 hover:underline inline-flex items-center gap-0.5"
+                  className="text-xs text-[#787774] hover:text-[#37352F] hover:bg-[#EFEFED] px-1.5 py-0.5 rounded inline-flex items-center gap-0.5 transition"
                 >
                   <Plus className="w-3 h-3" /> 存為常用地點
                 </button>
@@ -288,9 +288,9 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
                 value={form.origin}
                 onChange={(e) => setForm({ ...form, origin: e.target.value })}
                 placeholder="輸入出發地址、公司名稱或地標..."
-                className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="notion-input w-full text-xs px-3 py-2"
               />
-              {errors.origin && <p className="text-xs text-red-600">{errors.origin}</p>}
+              {errors.origin && <p className="text-xs text-[#EB5757]">{errors.origin}</p>}
               {savedPlaces.length > 0 && (
                 <div className="flex flex-wrap gap-1.5" aria-label="起點常用地點快捷">
                   {savedPlaces.map((p) => (
@@ -298,7 +298,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
                       key={`origin_${p.id}`}
                       type="button"
                       onClick={() => setForm({ ...form, origin: formatPlaceText(p) })}
-                      className="text-xs px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:border-blue-500 hover:text-blue-700 transition"
+                      className="text-[11px] px-2 py-0.5 rounded bg-[#F1F1EF] text-[#37352F] hover:bg-[#E5E4E0] transition"
                     >
                       {p.label}
                     </button>
@@ -310,13 +310,13 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
             {/* Destination */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="trip-dest" className="text-xs font-medium text-slate-600 flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-rose-600" /> 終點（抵達地點）*
+                <label htmlFor="trip-dest" className="text-xs font-medium text-[#787774] flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-[#787774]" strokeWidth={1.6} /> 終點（抵達地點）*
                 </label>
                 <button
                   type="button"
                   onClick={() => void handleQuickSavePlace(form.destination)}
-                  className="text-xs text-blue-600 hover:underline inline-flex items-center gap-0.5"
+                  className="text-xs text-[#787774] hover:text-[#37352F] hover:bg-[#EFEFED] px-1.5 py-0.5 rounded inline-flex items-center gap-0.5 transition"
                 >
                   <Plus className="w-3 h-3" /> 存為常用地點
                 </button>
@@ -328,9 +328,9 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
                 value={form.destination}
                 onChange={(e) => setForm({ ...form, destination: e.target.value })}
                 placeholder="輸入抵達地址、客戶公司或地標..."
-                className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="notion-input w-full text-xs px-3 py-2"
               />
-              {errors.destination && <p className="text-xs text-red-600">{errors.destination}</p>}
+              {errors.destination && <p className="text-xs text-[#EB5757]">{errors.destination}</p>}
               {savedPlaces.length > 0 && (
                 <div className="flex flex-wrap gap-1.5" aria-label="終點常用地點快捷">
                   {savedPlaces.map((p) => (
@@ -338,7 +338,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
                       key={`dest_${p.id}`}
                       type="button"
                       onClick={() => setForm({ ...form, destination: formatPlaceText(p) })}
-                      className="text-xs px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:border-blue-500 hover:text-blue-700 transition"
+                      className="text-[11px] px-2 py-0.5 rounded bg-[#F1F1EF] text-[#37352F] hover:bg-[#E5E4E0] transition"
                     >
                       {p.label}
                     </button>
@@ -355,13 +355,13 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="trip-client" className="text-xs font-medium text-slate-600">
+                <label htmlFor="trip-client" className="text-xs font-medium text-[#787774]">
                   拜訪客戶名稱（自由輸入或選常用）
                 </label>
                 <button
                   type="button"
                   onClick={() => void onAddFavoriteClient(form.clientName)}
-                  className="text-xs text-blue-600 hover:underline inline-flex items-center gap-0.5"
+                  className="text-xs text-[#787774] hover:text-[#37352F] hover:bg-[#EFEFED] px-1.5 py-0.5 rounded inline-flex items-center gap-0.5 transition"
                 >
                   <Plus className="w-3 h-3" /> 存為常用客戶
                 </button>
@@ -373,7 +373,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
                 value={form.clientName}
                 onChange={(e) => setForm({ ...form, clientName: e.target.value })}
                 placeholder="輸入客戶或單位，或點選下方常用客戶..."
-                className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="notion-input w-full text-xs px-3 py-2"
               />
               {profile.savedClients.length > 0 && (
                 <div className="flex flex-wrap gap-1.5" aria-label="常用客戶快捷">
@@ -382,7 +382,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
                       key={`client_${c}`}
                       type="button"
                       onClick={() => setForm({ ...form, clientName: c })}
-                      className="text-xs px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:border-blue-500 hover:text-blue-700 transition"
+                      className="text-[11px] px-2 py-0.5 rounded bg-[#F1F1EF] text-[#37352F] hover:bg-[#E5E4E0] transition"
                     >
                       {c}
                     </button>
@@ -397,14 +397,14 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
             </div>
 
             <div>
-              <label htmlFor="trip-vehicle" className="block text-xs font-medium text-slate-600 mb-1">
+              <label htmlFor="trip-vehicle" className="block text-xs font-medium text-[#787774] mb-1">
                 交通工具
               </label>
               <select
                 id="trip-vehicle"
                 value={form.vehicleType}
                 onChange={(e) => setForm({ ...form, vehicleType: e.target.value as 'car' | 'scooter' })}
-                className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="notion-input w-full text-xs px-3 py-2"
               >
                 <option value="car">汽車（NT$ {profile.carRatePerKm}/km）</option>
                 <option value="scooter">機車（NT$ {profile.scooterRatePerKm}/km）</option>
@@ -413,13 +413,13 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="trip-purpose" className="text-xs font-medium text-slate-600">
+                <label htmlFor="trip-purpose" className="text-xs font-medium text-[#787774]">
                   拜訪事由／備註（自由輸入或選常用）
                 </label>
                 <button
                   type="button"
                   onClick={() => void onAddFavoritePurpose(form.purpose)}
-                  className="text-xs text-blue-600 hover:underline inline-flex items-center gap-0.5"
+                  className="text-xs text-[#787774] hover:text-[#37352F] hover:bg-[#EFEFED] px-1.5 py-0.5 rounded inline-flex items-center gap-0.5 transition"
                 >
                   <Plus className="w-3 h-3" /> 存為常用事由
                 </button>
@@ -431,7 +431,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
                 value={form.purpose}
                 onChange={(e) => setForm({ ...form, purpose: e.target.value })}
                 placeholder="例：產品簡報、合約簽署、現場勘查..."
-                className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="notion-input w-full text-xs px-3 py-2"
               />
               {profile.savedPurposes.length > 0 && (
                 <div className="flex flex-wrap gap-1.5" aria-label="常用事由快捷">
@@ -440,7 +440,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
                       key={`purpose_${p}`}
                       type="button"
                       onClick={() => setForm({ ...form, purpose: p })}
-                      className="text-xs px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:border-blue-500 hover:text-blue-700 transition"
+                      className="text-[11px] px-2 py-0.5 rounded bg-[#F1F1EF] text-[#37352F] hover:bg-[#E5E4E0] transition"
                     >
                       {p}
                     </button>
@@ -457,163 +457,163 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
         </div>
       </div>
 
-      {/* Right Column: Free Google Maps Directions + Mileage + Screenshot Paste */}
-      <div className="lg:col-span-7 space-y-4 min-w-0">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
-            <div>
-              <h2 className="text-sm font-semibold text-slate-900">Google 地圖導航查詢與路線截圖（免 API Key）</h2>
-              <p className="text-xs text-slate-500">
-                開啟原版 Google 地圖確認公里數，截圖後直接 Ctrl+V 貼上或從相簿選圖
-              </p>
-            </div>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 tabular-nums">
-              預估補助 NT$ {estimatedFee.toLocaleString()}（{safeKm.toFixed(1)} km × NT$ {activeRate}）
-            </span>
-          </div>
-
-          {/* Step 1: Official Free Google Maps Link */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-800">步驟 1 · 開啟原版 Google 地圖確認導航路線與里程</span>
-              <span className="text-xs text-emerald-700 font-medium">免費官方連結 · 免設定</span>
-            </div>
-            <a
-              href={mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium py-2.5 px-4 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition"
-            >
-              在原版 Google 地圖開啟導航路線 <ExternalLink className="w-4 h-4" />
-            </a>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              點擊後直接帶入起終點與交通方式；選好實際路線後，於電腦按{' '}
-              <kbd className="px-1.5 py-0.5 rounded bg-white border border-slate-300 font-mono text-slate-700">Win+Shift+S</kbd>
-              （Mac 按{' '}
-              <kbd className="px-1.5 py-0.5 rounded bg-white border border-slate-300 font-mono text-slate-700">Cmd+Shift+4</kbd>
-              ）截下 Google 地圖畫面。
+      {/* Right Column: Document Body — Google Maps Callout + Mileage + Screenshot Embed */}
+      <div className="lg:col-span-7 lg:pl-8 lg:border-l lg:border-[#EDEDEB] space-y-5 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#EDEDEB]">
+          <div>
+            <h2 className="text-sm font-semibold text-[#37352F]">Google 地圖導航查詢與路線截圖（免 API Key）</h2>
+            <p className="text-xs text-[#787774] mt-0.5">
+              開啟原版 Google 地圖確認公里數，截圖後直接 Ctrl+V 貼上或從相簿選圖
             </p>
           </div>
-
-          {/* Step 2: Distance & Route */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div>
-              <label htmlFor="trip-km" className="block font-medium text-slate-600 mb-1">
-                步驟 2 · Google 地圖導航里程（km）*
-              </label>
-              <input
-                id="trip-km"
-                type="number"
-                min="0"
-                step="0.1"
-                value={form.distanceKm}
-                onChange={(e) => setForm({ ...form, distanceKm: e.target.value })}
-                placeholder="例如：12.5"
-                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              {errors.distanceKm && <p className="text-xs text-red-600 mt-1">{errors.distanceKm}</p>}
-            </div>
-            <div>
-              <label htmlFor="trip-route" className="block font-medium text-slate-600 mb-1">
-                主要行駛路線（選填）
-              </label>
-              <input
-                id="trip-route"
-                type="text"
-                value={form.routeSummary}
-                onChange={(e) => setForm({ ...form, routeSummary: e.target.value })}
-                placeholder="例：市民大道高架、國道一號"
-                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-          </div>
-
-          {/* Step 3: Paste / Drag / Upload Screenshot */}
-          <div className="space-y-2">
-            <div className="text-xs font-semibold text-slate-800">步驟 3 · 貼上或上傳原版 Google 地圖截圖</div>
-
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragging(true);
-              }}
-              onDragLeave={() => setIsDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setIsDragging(false);
-                const file = e.dataTransfer.files?.[0];
-                if (file && file.type.startsWith('image/')) {
-                  void handleImageBlob(file, '拖曳上傳');
-                }
-              }}
-              className={`rounded-xl border-2 border-dashed p-5 text-center space-y-2.5 transition ${
-                isDragging ? 'border-blue-500 bg-blue-50' : 'border-slate-300 bg-slate-50'
-              }`}
-            >
-              <div className="text-xs font-medium text-slate-800">
-                直接按{' '}
-                <kbd className="px-1.5 py-0.5 rounded bg-white border border-slate-300 font-mono">Ctrl + V</kbd>{' '}
-                貼上截圖，或拖曳圖片至此區
-              </div>
-              <p className="text-xs text-slate-500">
-                支援電腦剪貼簿貼圖，以及手機／平板直接從相簿選取 Google 地圖截圖（自動最佳化檔案大小）
-              </p>
-              <div className="pt-1">
-                <label className="inline-flex items-center gap-1.5 text-xs font-medium py-2 px-4 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer">
-                  <ImagePlus className="w-4 h-4" /> 從本機或手機相簿選取圖片
-                  <input
-                    type="file"
-                    accept="image/*"
-                    aria-label="上傳地圖截圖"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) void handleImageBlob(file, '相簿／檔案選取');
-                      e.target.value = '';
-                    }}
-                  />
-                </label>
-              </div>
-            </div>
-
-            {screenshotDataUrl && (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <span className="text-xs font-medium text-slate-800">
-                      已附加路線截圖（{screenshotSource} · 匯出 Word / Excel 自動內嵌）
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setScreenshotDataUrl(null);
-                      setScreenshotSource('');
-                    }}
-                    className="text-xs text-red-600 hover:underline inline-flex items-center gap-1"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" /> 移除截圖
-                  </button>
-                </div>
-                <img
-                  src={screenshotDataUrl}
-                  alt="Google 地圖路線截圖預覽"
-                  className="w-full max-h-56 object-contain rounded-lg border border-slate-200 bg-white"
-                />
-              </div>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium py-2.5 px-4 rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50 transition"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            {editingTrip ? '更新此筆本機行程紀錄' : '儲存此筆行程至本機紀錄'}
-          </button>
+          <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-[#F7F7F5] text-[#37352F] border border-[#E9E9E7] tabular-nums">
+            預估補助 NT$ {estimatedFee.toLocaleString()}（{safeKm.toFixed(1)} km × NT$ {activeRate}）
+          </span>
         </div>
+
+        {/* Step 1: Notion Callout Block */}
+        <div className="rounded-lg bg-[#F7F7F5] border border-[#EDEDEB] p-4 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#37352F]">步驟 1 · 開啟原版 Google 地圖確認導航路線與里程</span>
+            <span className="text-[11px] text-[#787774]">免費官方連結 · 免設定</span>
+          </div>
+          <a
+            href={mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium py-2 px-4 rounded-md bg-white border border-[#DFDFDC] text-[#37352F] hover:bg-[#EFEFED] transition"
+          >
+            在原版 Google 地圖開啟導航路線 <ExternalLink className="w-3.5 h-3.5 text-[#787774]" />
+          </a>
+          <p className="text-xs text-[#787774] leading-relaxed">
+            點擊後直接帶入起終點與交通方式；選好實際路線後，於電腦按{' '}
+            <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#DFDFDC] font-mono text-[#37352F]">Win+Shift+S</kbd>
+            （Mac 按{' '}
+            <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#DFDFDC] font-mono text-[#37352F]">Cmd+Shift+4</kbd>
+            ）截下 Google 地圖畫面。
+          </p>
+        </div>
+
+        {/* Step 2: Distance & Route */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label htmlFor="trip-km" className="block font-medium text-[#787774] mb-1">
+              步驟 2 · Google 地圖導航里程（km）*
+            </label>
+            <input
+              id="trip-km"
+              type="number"
+              min="0"
+              step="0.1"
+              value={form.distanceKm}
+              onChange={(e) => setForm({ ...form, distanceKm: e.target.value })}
+              placeholder="例如：12.5"
+              className="notion-input w-full px-3 py-2 font-semibold tabular-nums"
+            />
+            {errors.distanceKm && <p className="text-xs text-[#EB5757] mt-1">{errors.distanceKm}</p>}
+          </div>
+          <div>
+            <label htmlFor="trip-route" className="block font-medium text-[#787774] mb-1">
+              主要行駛路線（選填）
+            </label>
+            <input
+              id="trip-route"
+              type="text"
+              value={form.routeSummary}
+              onChange={(e) => setForm({ ...form, routeSummary: e.target.value })}
+              placeholder="例：市民大道高架、國道一號"
+              className="notion-input w-full px-3 py-2"
+            />
+          </div>
+        </div>
+
+        {/* Step 3: Notion Image Block */}
+        <div className="space-y-2.5">
+          <div className="text-xs font-semibold text-[#37352F]">步驟 3 · 貼上或上傳原版 Google 地圖截圖</div>
+
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              const file = e.dataTransfer.files?.[0];
+              if (file && file.type.startsWith('image/')) {
+                void handleImageBlob(file, '拖曳上傳');
+              }
+            }}
+            className={`rounded-lg border border-dashed p-6 text-center space-y-2.5 transition ${
+              isDragging
+                ? 'border-[#2383E2] bg-[#2383E2]/5'
+                : 'border-[#D3D1CB] bg-[#FBFBFA] hover:bg-[#F7F7F5]'
+            }`}
+          >
+            <div className="text-xs font-medium text-[#37352F]">
+              直接按{' '}
+              <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#DFDFDC] font-mono">Ctrl + V</kbd>{' '}
+              貼上截圖，或拖曳圖片至此區
+            </div>
+            <p className="text-xs text-[#787774]">
+              支援電腦剪貼簿貼圖，以及手機／平板直接從相簿選取 Google 地圖截圖
+            </p>
+            <div className="pt-1">
+              <label className="inline-flex items-center gap-1.5 text-xs font-medium py-1.5 px-3.5 rounded-md border border-[#DFDFDC] bg-white text-[#37352F] hover:bg-[#EFEFED] transition cursor-pointer">
+                <ImagePlus className="w-3.5 h-3.5 text-[#787774]" strokeWidth={1.6} /> 從本機或手機相簿選取圖片
+                <input
+                  type="file"
+                  accept="image/*"
+                  aria-label="上傳地圖截圖"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void handleImageBlob(file, '相簿／檔案選取');
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+
+          {screenshotDataUrl && (
+            <div className="rounded-lg border border-[#E9E9E7] bg-[#FBFBFA] p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span className="text-xs font-medium text-[#37352F]">
+                    已附加路線截圖（{screenshotSource} · 匯出 Word / Excel 自動內嵌）
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setScreenshotDataUrl(null);
+                    setScreenshotSource('');
+                  }}
+                  className="text-xs text-[#EB5757] hover:underline inline-flex items-center gap-1"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> 移除截圖
+                </button>
+              </div>
+              <img
+                src={screenshotDataUrl}
+                alt="Google 地圖路線截圖預覽"
+                className="w-full max-h-56 object-contain rounded border border-[#E9E9E7] bg-white"
+              />
+            </div>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          disabled={saving}
+          className="w-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium py-2.5 px-4 rounded-md bg-[#2383E2] text-white hover:bg-[#1B6EC2] disabled:opacity-50 transition"
+        >
+          <CheckCircle2 className="w-4 h-4" strokeWidth={1.75} />
+          {editingTrip ? '更新此筆本機行程紀錄' : '儲存此筆行程至本機紀錄'}
+        </button>
       </div>
     </form>
   );

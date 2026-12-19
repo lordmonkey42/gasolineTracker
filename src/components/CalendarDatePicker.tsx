@@ -145,7 +145,7 @@ export const CalendarDatePicker: React.FC<CalendarDatePickerProps> = ({
 
   return (
     <div>
-      <label htmlFor={id} className="block text-xs font-medium text-slate-600 mb-1">
+      <label htmlFor={id} className="block text-xs font-medium text-[#787774] mb-1">
         {label}
       </label>
       <button
@@ -154,34 +154,34 @@ export const CalendarDatePicker: React.FC<CalendarDatePickerProps> = ({
         onClick={openPicker}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 flex items-center justify-between gap-1 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition text-left"
+        className="notion-input w-full text-xs px-2.5 py-2 flex items-center justify-between gap-1 text-left"
       >
         <span className="flex items-center gap-1 min-w-0">
-          <span className="font-semibold text-slate-900 tabular-nums truncate">
+          <span className="font-medium text-[#37352F] tabular-nums truncate">
             {value || todayYmd}
           </span>
-          <span className="text-[10px] text-slate-500 shrink-0">({displayWeekday})</span>
+          <span className="text-[10px] text-[#9B9A97] shrink-0">({displayWeekday})</span>
         </span>
-        <Calendar className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+        <Calendar className="w-3.5 h-3.5 text-[#787774] shrink-0" strokeWidth={1.6} />
       </button>
-      {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+      {error && <p className="text-xs text-[#EB5757] mt-1">{error}</p>}
 
       {open && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/25 backdrop-blur-[1px] flex items-center justify-center p-4"
           onClick={() => setOpen(false)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-label={`選擇${cleanTitle}`}
-            className="w-full max-w-[328px] bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4 select-none"
+            className="w-full max-w-[328px] bg-white rounded-xl shadow-[0_8px_32px_rgba(15,15,15,0.14)] border border-[#E9E9E7] p-5 space-y-4 select-none"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header matching Material Design Date Picker */}
-            <div className="space-y-1.5 border-b border-slate-200 pb-3">
+            {/* Header */}
+            <div className="space-y-1.5 border-b border-[#EDEDEB] pb-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                <span className="text-[11px] font-medium tracking-wider text-[#9B9A97] uppercase">
                   選擇{cleanTitle}
                 </span>
                 <button
@@ -193,18 +193,18 @@ export const CalendarDatePicker: React.FC<CalendarDatePickerProps> = ({
                     setKbText(draftYmd);
                     setKbError('');
                   }}
-                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition"
+                  className="p-1.5 rounded-md text-[#787774] hover:bg-[#EFEFED] hover:text-[#37352F] transition"
                 >
                   {inputMode === 'calendar' ? (
-                    <Keyboard className="w-4 h-4" />
+                    <Keyboard className="w-4 h-4" strokeWidth={1.6} />
                   ) : (
-                    <Calendar className="w-4 h-4" />
+                    <Calendar className="w-4 h-4" strokeWidth={1.6} />
                   )}
                 </button>
               </div>
-              <div className="text-xl font-bold text-slate-900 tracking-tight tabular-nums">
+              <div className="text-xl font-semibold text-[#37352F] tracking-tight tabular-nums">
                 {draftYear} 年 {draftMonth} 月 {draftDay} 日
-                <span className="text-sm font-medium text-indigo-600 ml-1.5">週{draftWeekday}</span>
+                <span className="text-xs font-medium text-[#787774] ml-1.5">週{draftWeekday}</span>
               </div>
             </div>
 
@@ -216,13 +216,13 @@ export const CalendarDatePicker: React.FC<CalendarDatePickerProps> = ({
                     type="button"
                     aria-label="切換選擇年份"
                     onClick={() => setShowYearGrid((prev) => !prev)}
-                    className="text-xs font-semibold text-slate-800 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 inline-flex items-center gap-1 transition"
+                    className="text-xs font-medium text-[#37352F] px-2 py-1 rounded-md hover:bg-[#EFEFED] inline-flex items-center gap-1 transition"
                   >
                     <span className="tabular-nums">
                       {viewYear} 年 {viewMonth} 月
                     </span>
                     <ChevronDown
-                      className={`w-3.5 h-3.5 text-slate-500 transition-transform ${showYearGrid ? 'rotate-180' : ''}`}
+                      className={`w-3.5 h-3.5 text-[#787774] transition-transform ${showYearGrid ? 'rotate-180' : ''}`}
                     />
                   </button>
 
@@ -236,7 +236,7 @@ export const CalendarDatePicker: React.FC<CalendarDatePickerProps> = ({
                           setViewYear(next.year);
                           setViewMonth(next.month);
                         }}
-                        className="p-1.5 rounded-full text-slate-600 hover:bg-slate-100 transition"
+                        className="p-1.5 rounded-md text-[#787774] hover:bg-[#EFEFED] hover:text-[#37352F] transition"
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
@@ -248,7 +248,7 @@ export const CalendarDatePicker: React.FC<CalendarDatePickerProps> = ({
                           setViewYear(next.year);
                           setViewMonth(next.month);
                         }}
-                        className="p-1.5 rounded-full text-slate-600 hover:bg-slate-100 transition"
+                        className="p-1.5 rounded-md text-[#787774] hover:bg-[#EFEFED] hover:text-[#37352F] transition"
                       >
                         <ChevronRight className="w-4 h-4" />
                       </button>
@@ -257,8 +257,7 @@ export const CalendarDatePicker: React.FC<CalendarDatePickerProps> = ({
                 </div>
 
                 {showYearGrid ? (
-                  /* Year Grid View */
-                  <div className="grid grid-cols-3 gap-2 py-2" aria-label="年份選擇網格">
+                  <div className="grid grid-cols-3 gap-1.5 py-2" aria-label="年份選擇網格">
                     {yearOptions.map((y) => {
                       const active = y === draftYear;
                       return (
@@ -266,10 +265,10 @@ export const CalendarDatePicker: React.FC<CalendarDatePickerProps> = ({
                           key={y}
                           type="button"
                           onClick={() => handleSelectYear(y)}
-                          className={`py-2 rounded-full text-xs font-semibold tabular-nums transition ${
+                          className={`py-2 rounded-md text-xs font-medium tabular-nums transition ${
                             active
-                              ? 'bg-indigo-600 text-white shadow-xs'
-                              : 'text-slate-700 hover:bg-indigo-50'
+                              ? 'bg-[#2383E2] text-white'
+                              : 'text-[#37352F] hover:bg-[#EFEFED]'
                           }`}
                         >
                           {y} 年
@@ -278,9 +277,8 @@ export const CalendarDatePicker: React.FC<CalendarDatePickerProps> = ({
                     })}
                   </div>
                 ) : (
-                  /* Calendar Grid View */
                   <div className="space-y-1.5">
-                    <div className="grid grid-cols-7 text-center text-[11px] font-medium text-slate-400">
+                    <div className="grid grid-cols-7 text-center text-[11px] font-medium text-[#9B9A97]">
                       {WEEKDAY_HEADERS.map((w) => (
                         <div key={w} className="py-1">
                           {w}
@@ -302,12 +300,12 @@ export const CalendarDatePicker: React.FC<CalendarDatePickerProps> = ({
                             aria-label={`${viewYear} 年 ${viewMonth} 月 ${day} 日`}
                             aria-pressed={isSelected}
                             onClick={() => handleSelectDay(day)}
-                            className={`w-9 h-9 mx-auto rounded-full text-xs tabular-nums flex items-center justify-center transition ${
+                            className={`w-9 h-9 mx-auto rounded-md text-xs tabular-nums flex items-center justify-center transition ${
                               isSelected
-                                ? 'bg-indigo-600 text-white font-semibold shadow-xs'
+                                ? 'bg-[#2383E2] text-white font-semibold'
                                 : isToday
-                                  ? 'ring-1 ring-indigo-500 text-indigo-700 font-semibold hover:bg-indigo-50'
-                                  : 'text-slate-700 hover:bg-indigo-50'
+                                  ? 'ring-1 ring-[#2383E2] text-[#2383E2] font-semibold hover:bg-[#EFEFED]'
+                                  : 'text-[#37352F] hover:bg-[#EFEFED]'
                             }`}
                           >
                             {day}
@@ -319,9 +317,8 @@ export const CalendarDatePicker: React.FC<CalendarDatePickerProps> = ({
                 )}
               </div>
             ) : (
-              /* Keyboard Date Input Mode */
               <div className="space-y-2 py-3">
-                <label htmlFor={`${id}-kb-input`} className="block text-xs font-medium text-slate-600">
+                <label htmlFor={`${id}-kb-input`} className="block text-xs font-medium text-[#787774]">
                   輸入日期（YYYY-MM-DD）
                 </label>
                 <input
@@ -331,37 +328,37 @@ export const CalendarDatePicker: React.FC<CalendarDatePickerProps> = ({
                   value={kbText}
                   onChange={(e) => handleKbChange(e.target.value)}
                   placeholder="2026-12-19"
-                  className="w-full rounded-xl bg-indigo-50 border-2 border-indigo-400 px-3.5 py-2.5 text-base font-semibold text-indigo-900 tabular-nums focus:outline-none"
+                  className="notion-input w-full px-3.5 py-2.5 text-base font-medium tabular-nums"
                 />
                 {kbError ? (
-                  <p className="text-xs text-red-600">{kbError}</p>
+                  <p className="text-xs text-[#EB5757]">{kbError}</p>
                 ) : (
-                  <p className="text-[11px] text-slate-400">例如：2026-12-19</p>
+                  <p className="text-[11px] text-[#9B9A97]">例如：2026-12-19</p>
                 )}
               </div>
             )}
 
-            {/* Footer Controls matching ClockTimePicker */}
-            <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+            {/* Footer Controls */}
+            <div className="flex items-center justify-between pt-2 border-t border-[#EDEDEB]">
               <button
                 type="button"
                 onClick={handleJumpToday}
-                className="text-xs px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition"
+                className="text-xs px-2.5 py-1.5 rounded-md text-[#787774] hover:bg-[#EFEFED] hover:text-[#37352F] transition"
               >
                 今天
               </button>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"
+                  className="text-xs font-medium px-3 py-1.5 rounded-md text-[#787774] hover:bg-[#EFEFED] hover:text-[#37352F] transition"
                 >
                   取消
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirm}
-                  className="text-xs font-semibold px-3.5 py-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"
+                  className="text-xs font-medium px-3.5 py-1.5 rounded-md bg-[#2383E2] text-white hover:bg-[#1B6EC2] transition"
                 >
                   確定
                 </button>

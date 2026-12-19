@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ClipboardList, Download, Map, PlusCircle, User } from 'lucide-react';
+import {
+  BookOpen,
+  ClipboardList,
+  Download,
+  FilePlus2,
+  Menu,
+  SlidersHorizontal,
+  User,
+  X
+} from 'lucide-react';
 import type { ExportLogEntry, SavedPlace, TripFilterOptions, TripRecord, UserProfile } from './types/models';
 import {
   addExportLog,
@@ -73,6 +82,7 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
   const [toasts, setToasts] = useState<Array<{ id: number; message: string }>>([]);
   const [loaded, setLoaded] = useState(false);
   const [fallbackStorageActive, setFallbackStorageActive] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const notify = useCallback((message: string) => {
     const id = Date.now() + Math.random();
@@ -355,46 +365,191 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
 
   if (!loaded) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">
+      <div className="min-h-screen bg-white flex items-center justify-center text-sm text-[#787774]">
         載入本機空間資料中...
       </div>
     );
   }
 
+  const activePageMeta: Record<TabKey, { title: string; subtitle: string }> = {
+    record: {
+      title: editingTrip ? '編輯行程紀錄' : '新增行程與路線截圖',
+      subtitle: '以文件化方式登記每次外出路線、導航公里數與 Google 地圖截圖憑證。'
+    },
+    history: {
+      title: '本機行程紀錄',
+      subtitle: `檢視、排序與多條件篩選「${formatPeriodLabel(monthScope)}」的所有外出紀錄。`
+    },
+    export: {
+      title: '本機匯出 Word / Excel 與備份',
+      subtitle: '將累積行程與路線截圖直接產出為本機報帳文件，或下載 JSON 換機備份。'
+    },
+    profile: {
+      title: '使用者資料與常用清單',
+      subtitle: '設定填報人資訊、油資補助費率，以及常用地點、客戶與拜訪事由。'
+    }
+  };
+
+  const navItems: Array<{ key: TabKey; label: string; icon: React.ReactNode; badge?: number }> = [
+    {
+      key: 'record',
+      label: editingTrip ? '編輯行程' : '新增行程與路線截圖',
+      icon: <FilePlus2 className="w-4 h-4 shrink-0 text-[#787774]" strokeWidth={1.6} />
+    },
+    {
+      key: 'history',
+      label: '本機行程紀錄',
+      icon: <ClipboardList className="w-4 h-4 shrink-0 text-[#787774]" strokeWidth={1.6} />,
+      badge: scopedTrips.length
+    },
+    {
+      key: 'export',
+      label: '本機匯出 Word / Excel 與備份',
+      icon: <Download className="w-4 h-4 shrink-0 text-[#787774]" strokeWidth={1.6} />
+    },
+    {
+      key: 'profile',
+      label: '使用者資料',
+      icon: <User className="w-4 h-4 shrink-0 text-[#787774]" strokeWidth={1.6} />
+    }
+  ];
+
+  const handleSelectTab = (key: TabKey) => {
+    setActiveTab(key);
+    setMobileMenuOpen(false);
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 min-w-0">
-        {/* Header */}
-        <header className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
-              <Map className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
-                  MileLog 業務里程紀錄
-                </h1>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  跨平台本機靜態版
-                </span>
+    <div className="min-h-screen bg-white text-[#37352F] flex">
+      {/* Mobile Sidebar Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/25 md:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Notion-Style Left Workspace Sidebar */}
+      <aside
+        className={`fixed md:sticky top-0 left-0 z-50 md:z-auto h-screen w-64 shrink-0 bg-[#F7F7F5] border-r border-[#EDEDEB] flex flex-col justify-between transition-transform duration-200 ${
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        }`}
+      >
+        <div className="p-3 space-y-5 overflow-y-auto">
+          {/* Workspace Header */}
+          <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-md hover:bg-[#EFEFED] transition">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-7 h-7 rounded-md bg-[#37352F] text-white flex items-center justify-center shrink-0">
+                <BookOpen className="w-3.5 h-3.5" strokeWidth={1.75} />
               </div>
-              <p className="text-xs text-slate-500 truncate" data-testid="header-user-subtitle">
-                {profile.employeeName ? `${profile.employeeName}${profile.employeeId ? ` (${profile.employeeId})` : ''}` : '尚未設定填報人'}
-                {profile.department ? ` · ${profile.department}` : ''}
-                {profile.licensePlate ? ` · 車牌 ${profile.licensePlate}` : ''}
-                {' · 資料僅存個人本機'}
-              </p>
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-[#37352F] truncate">
+                  MileLog 業務里程紀錄
+                </div>
+                <div className="text-[11px] text-[#787774] truncate">
+                  {profile.employeeName || '個人本機空間'}
+                </div>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="關閉側邊欄"
+              className="md:hidden p-1 rounded hover:bg-[#E3E2DF] text-[#787774]"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          {/* Primary Navigation */}
+          <div className="space-y-1">
+            <div className="px-2.5 pb-1 text-[11px] font-medium text-[#9B9A97]">工作區頁面</div>
+            <nav className="space-y-0.5" role="tablist" aria-orientation="vertical">
+              {navItems.map((item) => {
+                const isActive = activeTab === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleSelectTab(item.key)}
+                    className={`w-full text-left text-[13px] px-2.5 py-1.5 rounded-md flex items-center justify-between gap-2 transition ${
+                      isActive
+                        ? 'bg-[#EFEFED] text-[#37352F] font-medium'
+                        : 'text-[#5A5955] hover:bg-[#EFEFED] hover:text-[#37352F]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      {item.icon}
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {item.badge !== undefined && (
+                      <span className="text-[11px] px-1.5 py-0.2 rounded text-[#787774] bg-[#E8E7E4]/80 tabular-nums shrink-0">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Quick Workspace Summary in Sidebar */}
+          <div className="pt-3 border-t border-[#EAEAE7] px-2 space-y-2 text-xs">
+            <div className="text-[11px] font-medium text-[#9B9A97]">目前填報身分</div>
+            <p className="text-[12px] text-[#5A5955] leading-relaxed break-words" data-testid="header-user-subtitle">
+              {profile.employeeName ? `${profile.employeeName}${profile.employeeId ? ` (${profile.employeeId})` : ''}` : '尚未設定填報人'}
+              {profile.department ? ` · ${profile.department}` : ''}
+              {profile.licensePlate ? ` · 車牌 ${profile.licensePlate}` : ''}
+              {' · 資料僅存個人本機'}
+            </p>
+          </div>
+        </div>
+
+        {/* Sidebar Footer Status */}
+        <div className="p-3 border-t border-[#EAEAE7] text-[11px] text-[#787774] space-y-1">
+          <div className="flex items-center justify-between">
+            <span>{fallbackStorageActive ? '本機相容模式' : '本機已自動保存'}</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          </div>
+          <div className={unexportedChanges > 0 ? 'text-amber-700' : 'text-[#9B9A97]'}>
+            {fallbackStorageActive
+              ? '建議定期下載 JSON 備份'
+              : unexportedChanges > 0
+                ? `有 ${unexportedChanges} 筆變動待匯出報表`
+                : '本機報表已為最新版本'}
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Document Column (Stark White Canvas) */}
+      <div className="flex-1 min-w-0 flex flex-col bg-white">
+        {/* Minimal Notion Top Breadcrumb Bar */}
+        <header className="sticky top-0 z-30 h-12 bg-white/95 backdrop-blur-xs border-b border-[#F1F1EF] px-4 sm:px-8 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0 text-xs">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="開啟側邊選單"
+              className="md:hidden p-1.5 -ml-1.5 rounded-md hover:bg-[#EFEFED] text-[#37352F]"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+            <span className="text-[#9B9A97] hidden sm:inline">MileLog</span>
+            <span className="text-[#D3D1CB] hidden sm:inline">/</span>
+            <span className="font-medium text-[#37352F] truncate">
+              {activePageMeta[activeTab].title}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
             <select
               aria-label="選擇統計月份"
               title="選擇統計月份或整年份"
               value={monthScope}
               onChange={(e) => setMonthScope(e.target.value)}
-              className="text-xs bg-slate-50 text-slate-800 border border-slate-300 rounded-lg px-2.5 py-1.5"
+              className="text-xs bg-white text-[#37352F] border border-[#E9E9E7] hover:bg-[#F7F7F5] rounded-md px-2.5 py-1.5 focus:outline-none focus:border-[#2383E2] transition"
             >
               <optgroup label="依月份統計">
                 {availableMonths.map((m) => (
@@ -414,198 +569,159 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
                 <option value="all">全部紀錄累計</option>
               </optgroup>
             </select>
+
             <button
               type="button"
-              onClick={() => setActiveTab('profile')}
-              className="text-xs px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-800 hover:bg-slate-200 inline-flex items-center gap-1.5 transition"
+              onClick={() => handleSelectTab('profile')}
+              className="notion-ghost-btn text-xs px-2.5 py-1.5 inline-flex items-center gap-1.5 text-[#5A5955]"
             >
-              <User className="w-3.5 h-3.5" /> 編輯使用者資料
+              <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.6} />
+              <span className="hidden sm:inline">編輯使用者資料</span>
             </button>
           </div>
         </header>
 
-        {/* KPI Cards */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs">
-            <div className="text-xs text-slate-500">區間累計里程</div>
-            <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl sm:text-2xl font-bold tabular-nums" data-testid="kpi-distance">
-                {summary.totalKm.toFixed(1)}
-              </span>
-              <span className="text-xs text-slate-500">km</span>
+        {/* Spacious Document-Focused Page Canvas */}
+        <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-10 py-6 sm:py-9 space-y-7 min-w-0">
+          {/* Notion Document Title & Property Summary Strip */}
+          <div className="space-y-5">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#37352F]">
+                  {activePageMeta[activeTab].title}
+                </h1>
+                <span className="text-[11px] px-2 py-0.5 rounded bg-[#F1F1EF] text-[#787774]">
+                  {formatPeriodLabel(monthScope)}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-[#787774] leading-relaxed">
+                {activePageMeta[activeTab].subtitle}
+              </p>
             </div>
-            <div className="mt-1 text-xs text-slate-400">依 Google 地圖導航里程</div>
+
+            {/* Clean Notion Summary Strip (Flat, Minimal, Generous Whitespace) */}
+            <section className="grid grid-cols-2 lg:grid-cols-4 border border-[#E9E9E7] rounded-lg divide-y lg:divide-y-0 divide-x divide-[#E9E9E7] bg-white overflow-hidden">
+              <div className="p-3.5 sm:p-4 hover:bg-[#FBFBFA] transition">
+                <div className="text-[11px] text-[#787774]">區間累計里程</div>
+                <div className="mt-1 flex items-baseline gap-1">
+                  <span className="text-xl sm:text-2xl font-semibold tabular-nums text-[#37352F]" data-testid="kpi-distance">
+                    {summary.totalKm.toFixed(1)}
+                  </span>
+                  <span className="text-xs text-[#9B9A97]">km</span>
+                </div>
+                <div className="mt-1 text-[11px] text-[#9B9A97]">依 Google 地圖導航</div>
+              </div>
+
+              <div className="p-3.5 sm:p-4 hover:bg-[#FBFBFA] transition">
+                <div className="text-[11px] text-[#787774]">區間外出趟數</div>
+                <div className="mt-1 flex items-baseline gap-1">
+                  <span className="text-xl sm:text-2xl font-semibold tabular-nums text-[#37352F]" data-testid="kpi-trips">
+                    {summary.tripCount}
+                  </span>
+                  <span className="text-xs text-[#9B9A97]">趟</span>
+                </div>
+                <div className="mt-1 text-[11px] text-[#9B9A97]">附截圖 {summary.screenshotCount} 趟</div>
+              </div>
+
+              <div className="p-3.5 sm:p-4 hover:bg-[#FBFBFA] transition">
+                <div className="text-[11px] text-[#787774]">預估交通補助</div>
+                <div className="mt-1 flex items-baseline gap-1">
+                  <span className="text-xs text-[#9B9A97]">NT$</span>
+                  <span className="text-xl sm:text-2xl font-semibold tabular-nums text-[#37352F]" data-testid="kpi-allowance">
+                    {summary.totalAllowance.toLocaleString()}
+                  </span>
+                </div>
+                <div className="mt-1 text-[11px] text-[#9B9A97]">
+                  汽車 {profile.carRatePerKm} / 機車 {profile.scooterRatePerKm} 元
+                </div>
+              </div>
+
+              <div className="p-3.5 sm:p-4 hover:bg-[#FBFBFA] transition">
+                <div className="text-[11px] text-[#787774]">本機儲存狀態</div>
+                <div className="mt-1 text-base sm:text-lg font-semibold text-[#37352F]">
+                  {fallbackStorageActive ? '相容模式' : '自動保存'}
+                </div>
+                <div className={`mt-1 text-[11px] ${unexportedChanges > 0 ? 'text-amber-700' : 'text-[#787774]'}`}>
+                  {unexportedChanges > 0 ? `${unexportedChanges} 筆待匯出` : '報表已最新'}
+                </div>
+              </div>
+            </section>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs">
-            <div className="text-xs text-slate-500">區間外出趟數</div>
-            <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl sm:text-2xl font-bold tabular-nums" data-testid="kpi-trips">
-                {summary.tripCount}
-              </span>
-              <span className="text-xs text-slate-500">趟</span>
-            </div>
-            <div className="mt-1 text-xs text-slate-400">附截圖 {summary.screenshotCount} 趟</div>
-          </div>
+          {/* Active Tab Content */}
+          {activeTab === 'record' && (
+            <TripFormTab
+              profile={profile}
+              savedPlaces={savedPlaces}
+              editingTrip={editingTrip}
+              onCancelEdit={() => setEditingTrip(null)}
+              onSaveTrip={handleSaveTrip}
+              onAddFavoritePlace={handleAddPlace}
+              onAddFavoriteClient={handleAddFavoriteClient}
+              onAddFavoritePurpose={handleAddFavoritePurpose}
+              onNotify={notify}
+            />
+          )}
 
-          <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs">
-            <div className="text-xs text-slate-500">預估交通補助</div>
-            <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xs text-slate-500">NT$</span>
-              <span className="text-xl sm:text-2xl font-bold tabular-nums" data-testid="kpi-allowance">
-                {summary.totalAllowance.toLocaleString()}
-              </span>
-            </div>
-            <div className="mt-1 text-xs text-slate-400">
-              汽車 NT$ {profile.carRatePerKm} / 機車 NT$ {profile.scooterRatePerKm}
-            </div>
-          </div>
+          {activeTab === 'history' && (
+            <HistoryTab
+              profile={profile}
+              trips={historyTrips}
+              totalScopedCount={scopedTrips.length}
+              filters={{ ...historyFilters, monthKey: monthScope }}
+              onFiltersChange={handleHistoryFiltersChange}
+              onResetFilters={handleResetHistoryFilters}
+              onEditTrip={(trip) => {
+                setEditingTrip(trip);
+                setActiveTab('record');
+              }}
+              onDeleteTrip={handleDeleteTrip}
+            />
+          )}
 
-          <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs">
-            <div className="text-xs text-slate-500">本機儲存狀態</div>
-            <div className="mt-1 text-base sm:text-lg font-bold text-slate-900">
-              {fallbackStorageActive ? '本機相容模式' : '已自動保存'}
-            </div>
-            <div className={`mt-1 text-xs ${unexportedChanges > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
-              {fallbackStorageActive
-                ? '建議定期至匯出頁下載 JSON 備份'
-                : unexportedChanges > 0
-                  ? `有 ${unexportedChanges} 筆變動待匯出報表`
-                  : '本機報表已為最新版本'}
-            </div>
-          </div>
-        </section>
+          {activeTab === 'export' && (
+            <ExportTab
+              profile={profile}
+              monthScope={monthScope}
+              trips={scopedTrips}
+              exportLogs={exportLogs}
+              unexportedChanges={unexportedChanges}
+              boundExcelName={excelHandle?.name ?? null}
+              boundWordName={wordHandle?.name ?? null}
+              onExportExcel={handleExportExcel}
+              onExportWord={handleExportWord}
+              onExportBoth={handleExportBoth}
+              onBindExcelFile={handleBindExcel}
+              onBindWordFile={handleBindWord}
+              onExportJsonBackup={handleExportJsonBackup}
+              onImportJsonBackup={handleImportJsonBackup}
+            />
+          )}
 
-        {/* Navigation Tabs */}
-        <nav
-          className="bg-white border border-slate-200 rounded-xl p-1.5 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap shadow-xs"
-          role="tablist"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'record'}
-            onClick={() => setActiveTab('record')}
-            className={`text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition inline-flex items-center gap-2 shrink-0 ${
-              activeTab === 'record' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <PlusCircle className="w-4 h-4" /> {editingTrip ? '編輯行程' : '新增行程與路線截圖'}
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'history'}
-            onClick={() => setActiveTab('history')}
-            className={`text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition inline-flex items-center gap-2 shrink-0 ${
-              activeTab === 'history' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <ClipboardList className="w-4 h-4" /> 本機行程紀錄
-            <span className="text-xs px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-800 tabular-nums">
-              {scopedTrips.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'export'}
-            onClick={() => setActiveTab('export')}
-            className={`text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition inline-flex items-center gap-2 shrink-0 ${
-              activeTab === 'export' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <Download className="w-4 h-4" /> 本機匯出 Word / Excel 與備份
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'profile'}
-            onClick={() => setActiveTab('profile')}
-            className={`text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition inline-flex items-center gap-2 shrink-0 ${
-              activeTab === 'profile' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <User className="w-4 h-4" /> 使用者資料
-          </button>
-        </nav>
-
-        {/* Active Tab Content */}
-        {activeTab === 'record' && (
-          <TripFormTab
-            profile={profile}
-            savedPlaces={savedPlaces}
-            editingTrip={editingTrip}
-            onCancelEdit={() => setEditingTrip(null)}
-            onSaveTrip={handleSaveTrip}
-            onAddFavoritePlace={handleAddPlace}
-            onAddFavoriteClient={handleAddFavoriteClient}
-            onAddFavoritePurpose={handleAddFavoritePurpose}
-            onNotify={notify}
-          />
-        )}
-
-        {activeTab === 'history' && (
-          <HistoryTab
-            profile={profile}
-            trips={historyTrips}
-            totalScopedCount={scopedTrips.length}
-            filters={{ ...historyFilters, monthKey: monthScope }}
-            onFiltersChange={handleHistoryFiltersChange}
-            onResetFilters={handleResetHistoryFilters}
-            onEditTrip={(trip) => {
-              setEditingTrip(trip);
-              setActiveTab('record');
-            }}
-            onDeleteTrip={handleDeleteTrip}
-          />
-        )}
-
-        {activeTab === 'export' && (
-          <ExportTab
-            profile={profile}
-            monthScope={monthScope}
-            trips={scopedTrips}
-            exportLogs={exportLogs}
-            unexportedChanges={unexportedChanges}
-            boundExcelName={excelHandle?.name ?? null}
-            boundWordName={wordHandle?.name ?? null}
-            onExportExcel={handleExportExcel}
-            onExportWord={handleExportWord}
-            onExportBoth={handleExportBoth}
-            onBindExcelFile={handleBindExcel}
-            onBindWordFile={handleBindWord}
-            onExportJsonBackup={handleExportJsonBackup}
-            onImportJsonBackup={handleImportJsonBackup}
-          />
-        )}
-
-        {activeTab === 'profile' && (
-          <ProfileTab
-            profile={profile}
-            savedPlaces={savedPlaces}
-            monthScope={monthScope}
-            onSaveProfile={handleSaveProfile}
-            onAddPlace={handleAddPlace}
-            onDeletePlace={handleDeletePlace}
-            onAddClient={handleAddFavoriteClient}
-            onDeleteClient={handleDeleteFavoriteClient}
-            onAddPurpose={handleAddFavoritePurpose}
-            onDeletePurpose={handleDeleteFavoritePurpose}
-            onClearAllData={handleClearAllData}
-          />
-        )}
+          {activeTab === 'profile' && (
+            <ProfileTab
+              profile={profile}
+              savedPlaces={savedPlaces}
+              monthScope={monthScope}
+              onSaveProfile={handleSaveProfile}
+              onAddPlace={handleAddPlace}
+              onDeletePlace={handleDeletePlace}
+              onAddClient={handleAddFavoriteClient}
+              onDeleteClient={handleDeleteFavoriteClient}
+              onAddPurpose={handleAddFavoritePurpose}
+              onDeletePurpose={handleDeleteFavoritePurpose}
+              onClearAllData={handleClearAllData}
+            />
+          )}
+        </main>
       </div>
 
-      {/* Toasts */}
+      {/* Notion-style Subtle Toasts */}
       <div className="fixed bottom-4 right-4 z-50 space-y-2 max-w-xs" aria-live="polite">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="text-xs px-3.5 py-2.5 rounded-xl bg-slate-900 text-white shadow-lg border border-slate-700"
+            className="text-xs px-3.5 py-2.5 rounded-lg bg-[#37352F] text-white shadow-lg"
           >
             {t.message}
           </div>

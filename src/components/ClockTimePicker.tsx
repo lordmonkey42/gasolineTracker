@@ -168,7 +168,7 @@ export const ClockTimePicker: React.FC<ClockTimePickerProps> = ({
 
   return (
     <div>
-      <label htmlFor={id} className="block text-xs font-medium text-slate-600 mb-1">
+      <label htmlFor={id} className="block text-xs font-medium text-[#787774] mb-1">
         {label}
       </label>
       <button
@@ -177,36 +177,36 @@ export const ClockTimePicker: React.FC<ClockTimePickerProps> = ({
         onClick={openPicker}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 flex items-center justify-between gap-1.5 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition text-left"
+        className="notion-input w-full text-xs px-2.5 py-2 flex items-center justify-between gap-1.5 text-left"
       >
         <span className="flex items-center gap-1.5 min-w-0">
-          <span className="font-semibold text-slate-900 tabular-nums">{value || '09:00'}</span>
-          <span className="text-[10px] text-slate-500 shrink-0">
+          <span className="font-medium text-[#37352F] tabular-nums">{value || '09:00'}</span>
+          <span className="text-[10px] text-[#9B9A97] shrink-0">
             {displayParsed.period === 'AM' ? '上午' : '下午'}
           </span>
         </span>
-        <Clock className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+        <Clock className="w-3.5 h-3.5 text-[#787774] shrink-0" strokeWidth={1.6} />
       </button>
-      {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+      {error && <p className="text-xs text-[#EB5757] mt-1">{error}</p>}
 
       {open && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/25 backdrop-blur-[1px] flex items-center justify-center p-4"
           onClick={() => setOpen(false)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-label={`選擇${label.replace(/\s*\*\s*$/, '')}`}
-            className="w-full max-w-[328px] bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-5 select-none"
+            className="w-full max-w-[328px] bg-white rounded-xl shadow-[0_8px_32px_rgba(15,15,15,0.14)] border border-[#E9E9E7] p-5 space-y-5 select-none"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+            <div className="flex items-center justify-between border-b border-[#EDEDEB] pb-2.5">
+              <span className="text-[11px] font-medium tracking-wider text-[#9B9A97] uppercase">
                 選擇{label.replace(/\s*\*\s*$/, '')}
               </span>
-              <span className="text-xs font-mono text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full tabular-nums">
+              <span className="text-[11px] font-mono text-[#787774] bg-[#F7F7F5] px-2 py-0.5 rounded tabular-nums">
                 24H · {preview24}
               </span>
             </div>
@@ -218,51 +218,51 @@ export const ClockTimePicker: React.FC<ClockTimePickerProps> = ({
                   type="button"
                   aria-label="切換選擇小時"
                   onClick={() => setDialMode('hour')}
-                  className={`w-[88px] h-[72px] rounded-xl text-4xl font-semibold tabular-nums flex items-center justify-center transition ${
+                  className={`w-[88px] h-[68px] rounded-lg text-3xl font-semibold tabular-nums flex items-center justify-center transition ${
                     dialMode === 'hour'
-                      ? 'bg-indigo-100 text-indigo-700 ring-2 ring-indigo-300'
-                      : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
+                      ? 'bg-[#2383E2]/10 text-[#2383E2] ring-1 ring-[#2383E2]'
+                      : 'bg-[#F7F7F5] text-[#37352F] hover:bg-[#EFEFED]'
                   }`}
                 >
                   {draftHour}
                 </button>
-                <span className="text-3xl font-bold text-slate-700 px-0.5">:</span>
+                <span className="text-2xl font-semibold text-[#9B9A97] px-0.5">:</span>
                 <button
                   type="button"
                   aria-label="切換選擇分鐘"
                   onClick={() => setDialMode('minute')}
-                  className={`w-[88px] h-[72px] rounded-xl text-4xl font-semibold tabular-nums flex items-center justify-center transition ${
+                  className={`w-[88px] h-[68px] rounded-lg text-3xl font-semibold tabular-nums flex items-center justify-center transition ${
                     dialMode === 'minute'
-                      ? 'bg-indigo-100 text-indigo-700 ring-2 ring-indigo-300'
-                      : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
+                      ? 'bg-[#2383E2]/10 text-[#2383E2] ring-1 ring-[#2383E2]'
+                      : 'bg-[#F7F7F5] text-[#37352F] hover:bg-[#EFEFED]'
                   }`}
                 >
                   {String(draftMinute).padStart(2, '0')}
                 </button>
 
                 {/* Stacked AM / PM */}
-                <div className="flex flex-col border border-slate-300 rounded-xl overflow-hidden ml-1">
+                <div className="flex flex-col border border-[#E9E9E7] rounded-lg overflow-hidden ml-1">
                   <button
                     type="button"
                     aria-pressed={draftPeriod === 'AM'}
                     onClick={() => setDraftPeriod('AM')}
-                    className={`px-3 h-[35px] text-xs font-semibold transition ${
+                    className={`px-3 h-[33px] text-xs font-medium transition ${
                       draftPeriod === 'AM'
-                        ? 'bg-indigo-100 text-indigo-700'
-                        : 'bg-white text-slate-500 hover:bg-slate-50'
+                        ? 'bg-[#37352F] text-white'
+                        : 'bg-white text-[#787774] hover:bg-[#F7F7F5]'
                     }`}
                   >
                     AM
                   </button>
-                  <div className="h-px bg-slate-300" />
+                  <div className="h-px bg-[#E9E9E7]" />
                   <button
                     type="button"
                     aria-pressed={draftPeriod === 'PM'}
                     onClick={() => setDraftPeriod('PM')}
-                    className={`px-3 h-[35px] text-xs font-semibold transition ${
+                    className={`px-3 h-[33px] text-xs font-medium transition ${
                       draftPeriod === 'PM'
-                        ? 'bg-indigo-100 text-indigo-700'
-                        : 'bg-white text-slate-500 hover:bg-slate-50'
+                        ? 'bg-[#37352F] text-white'
+                        : 'bg-white text-[#787774] hover:bg-[#F7F7F5]'
                     }`}
                   >
                     PM
@@ -270,7 +270,6 @@ export const ClockTimePicker: React.FC<ClockTimePickerProps> = ({
                 </div>
               </div>
             ) : (
-              /* Keyboard numeric entry mode */
               <div className="space-y-2 py-2">
                 <div className="flex items-start justify-center gap-2">
                   <div className="flex flex-col items-center gap-1">
@@ -281,11 +280,11 @@ export const ClockTimePicker: React.FC<ClockTimePickerProps> = ({
                       value={hourText}
                       onChange={(e) => handleHourInputChange(e.target.value)}
                       onBlur={() => setHourText(String(draftHour))}
-                      className="w-[84px] h-[68px] rounded-xl bg-indigo-50 border-2 border-indigo-400 text-center text-3xl font-semibold text-indigo-900 tabular-nums focus:outline-none"
+                      className="notion-input w-[84px] h-[64px] text-center text-3xl font-semibold tabular-nums"
                     />
-                    <span className="text-[11px] text-slate-500">時 (1-12)</span>
+                    <span className="text-[11px] text-[#9B9A97]">時 (1-12)</span>
                   </div>
-                  <span className="text-3xl font-bold text-slate-700 pt-3.5">:</span>
+                  <span className="text-2xl font-semibold text-[#9B9A97] pt-3.5">:</span>
                   <div className="flex flex-col items-center gap-1">
                     <input
                       type="text"
@@ -294,39 +293,39 @@ export const ClockTimePicker: React.FC<ClockTimePickerProps> = ({
                       value={minuteText}
                       onChange={(e) => handleMinuteInputChange(e.target.value)}
                       onBlur={() => setMinuteText(String(draftMinute).padStart(2, '0'))}
-                      className="w-[84px] h-[68px] rounded-xl bg-slate-100 border-2 border-slate-300 focus:border-indigo-400 focus:bg-indigo-50 text-center text-3xl font-semibold text-slate-900 tabular-nums focus:outline-none"
+                      className="notion-input w-[84px] h-[64px] text-center text-3xl font-semibold tabular-nums"
                     />
-                    <span className="text-[11px] text-slate-500">分 (00-59)</span>
+                    <span className="text-[11px] text-[#9B9A97]">分 (00-59)</span>
                   </div>
-                  <div className="flex flex-col border border-slate-300 rounded-xl overflow-hidden ml-1">
+                  <div className="flex flex-col border border-[#E9E9E7] rounded-lg overflow-hidden ml-1">
                     <button
                       type="button"
                       aria-pressed={draftPeriod === 'AM'}
                       onClick={() => setDraftPeriod('AM')}
-                      className={`px-3 h-[33px] text-xs font-semibold transition ${
+                      className={`px-3 h-[31px] text-xs font-medium transition ${
                         draftPeriod === 'AM'
-                          ? 'bg-indigo-100 text-indigo-700'
-                          : 'bg-white text-slate-500 hover:bg-slate-50'
+                          ? 'bg-[#37352F] text-white'
+                          : 'bg-white text-[#787774] hover:bg-[#F7F7F5]'
                       }`}
                     >
                       AM
                     </button>
-                    <div className="h-px bg-slate-300" />
+                    <div className="h-px bg-[#E9E9E7]" />
                     <button
                       type="button"
                       aria-pressed={draftPeriod === 'PM'}
                       onClick={() => setDraftPeriod('PM')}
-                      className={`px-3 h-[33px] text-xs font-semibold transition ${
+                      className={`px-3 h-[31px] text-xs font-medium transition ${
                         draftPeriod === 'PM'
-                          ? 'bg-indigo-100 text-indigo-700'
-                          : 'bg-white text-slate-500 hover:bg-slate-50'
+                          ? 'bg-[#37352F] text-white'
+                          : 'bg-white text-[#787774] hover:bg-[#F7F7F5]'
                       }`}
                     >
                       PM
                     </button>
                   </div>
                 </div>
-                <p className="text-[11px] text-center text-slate-400">
+                <p className="text-[11px] text-center text-[#9B9A97]">
                   亦支援直接輸入 24 小時制（例如輸入 19 會自動切為 7 PM）
                 </p>
               </div>
@@ -343,9 +342,8 @@ export const ClockTimePicker: React.FC<ClockTimePickerProps> = ({
                   onPointerUp={handleDialPointerUp}
                   onPointerCancel={() => setIsDragging(false)}
                   style={{ width: DIAL_SIZE, height: DIAL_SIZE }}
-                  className="relative rounded-full bg-slate-100 touch-none cursor-pointer"
+                  className="relative rounded-full bg-[#F7F7F5] border border-[#EDEDEB] touch-none cursor-pointer"
                 >
-                  {/* Clock Hand SVG */}
                   <svg
                     width={DIAL_SIZE}
                     height={DIAL_SIZE}
@@ -358,17 +356,16 @@ export const ClockTimePicker: React.FC<ClockTimePickerProps> = ({
                       y1={DIAL_CENTER}
                       x2={handTip.x}
                       y2={handTip.y}
-                      stroke="#4f46e5"
-                      strokeWidth="2"
+                      stroke="#2383E2"
+                      strokeWidth="1.8"
                     />
-                    <circle cx={DIAL_CENTER} cy={DIAL_CENTER} r="4" fill="#4f46e5" />
-                    <circle cx={handTip.x} cy={handTip.y} r="18" fill="#4f46e5" />
+                    <circle cx={DIAL_CENTER} cy={DIAL_CENTER} r="3.5" fill="#2383E2" />
+                    <circle cx={handTip.x} cy={handTip.y} r="17" fill="#2383E2" />
                     {dialMode === 'minute' && !isExactFiveMinute && (
-                      <circle cx={handTip.x} cy={handTip.y} r="3" fill="#ffffff" />
+                      <circle cx={handTip.x} cy={handTip.y} r="2.8" fill="#ffffff" />
                     )}
                   </svg>
 
-                  {/* Hour or Minute Numbers */}
                   {dialMode === 'hour'
                     ? HOURS_12.map((h) => {
                         const pos = getDialPosition((h % 12) * 30);
@@ -386,7 +383,7 @@ export const ClockTimePicker: React.FC<ClockTimePickerProps> = ({
                             className={`absolute w-9 h-9 rounded-full text-sm font-medium tabular-nums flex items-center justify-center transition ${
                               active
                                 ? 'text-white font-semibold'
-                                : 'text-slate-700 hover:bg-indigo-100/70'
+                                : 'text-[#37352F] hover:bg-[#EFEFED]'
                             }`}
                           >
                             {h}
@@ -409,7 +406,7 @@ export const ClockTimePicker: React.FC<ClockTimePickerProps> = ({
                             className={`absolute w-9 h-9 rounded-full text-sm font-medium tabular-nums flex items-center justify-center transition ${
                               active
                                 ? 'text-white font-semibold'
-                                : 'text-slate-700 hover:bg-indigo-100/70'
+                                : 'text-[#37352F] hover:bg-[#EFEFED]'
                             }`}
                           >
                             {String(m).padStart(2, '0')}
@@ -418,13 +415,12 @@ export const ClockTimePicker: React.FC<ClockTimePickerProps> = ({
                       })}
                 </div>
 
-                {/* Fine minute adjustment hint when in minute mode */}
                 {dialMode === 'minute' && (
-                  <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                  <div className="flex items-center gap-2 text-[11px] text-[#787774]">
                     <button
                       type="button"
                       onClick={() => applyMinute((draftMinute + 59) % 60)}
-                      className="px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
+                      className="px-2 py-0.5 rounded border border-[#E9E9E7] bg-white hover:bg-[#EFEFED] text-[#37352F]"
                     >
                       -1 分
                     </button>
@@ -432,7 +428,7 @@ export const ClockTimePicker: React.FC<ClockTimePickerProps> = ({
                     <button
                       type="button"
                       onClick={() => applyMinute((draftMinute + 1) % 60)}
-                      className="px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
+                      className="px-2 py-0.5 rounded border border-[#E9E9E7] bg-white hover:bg-[#EFEFED] text-[#37352F]"
                     >
                       +1 分
                     </button>
@@ -442,37 +438,37 @@ export const ClockTimePicker: React.FC<ClockTimePickerProps> = ({
             )}
 
             {/* Footer Controls */}
-            <div className="flex items-center justify-between pt-1">
+            <div className="flex items-center justify-between pt-2 border-t border-[#EDEDEB]">
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   aria-label={inputMode === 'clock' ? '切換為鍵盤輸入' : '切換為時鐘圓盤'}
                   title={inputMode === 'clock' ? '切換為鍵盤輸入' : '切換為時鐘圓盤'}
                   onClick={() => setInputMode((prev) => (prev === 'clock' ? 'keyboard' : 'clock'))}
-                  className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition"
+                  className="p-1.5 rounded-md text-[#787774] hover:bg-[#EFEFED] hover:text-[#37352F] transition"
                 >
-                  {inputMode === 'clock' ? <Keyboard className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
+                  {inputMode === 'clock' ? <Keyboard className="w-4 h-4" strokeWidth={1.6} /> : <Clock className="w-4 h-4" strokeWidth={1.6} />}
                 </button>
                 <button
                   type="button"
                   onClick={handleSetNow}
-                  className="text-xs px-2 py-1 rounded-lg text-slate-600 hover:bg-slate-100 transition"
+                  className="text-xs px-2 py-1 rounded-md text-[#787774] hover:bg-[#EFEFED] hover:text-[#37352F] transition"
                 >
                   現在
                 </button>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"
+                  className="text-xs font-medium px-3 py-1.5 rounded-md text-[#787774] hover:bg-[#EFEFED] hover:text-[#37352F] transition"
                 >
                   取消
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirm}
-                  className="text-xs font-semibold px-3.5 py-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"
+                  className="text-xs font-medium px-3.5 py-1.5 rounded-md bg-[#2383E2] text-white hover:bg-[#1B6EC2] transition"
                 >
                   確定
                 </button>

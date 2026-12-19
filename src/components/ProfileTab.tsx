@@ -93,26 +93,26 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   };
 
   return (
-    <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div className="lg:col-span-8 space-y-4 min-w-0">
-        <form onSubmit={handleSave} className="space-y-4">
+    <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="lg:col-span-8 space-y-8 min-w-0">
+        <form onSubmit={handleSave} className="space-y-8">
           {/* Basic & Reimbursement Info */}
-          <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4 shadow-xs">
-            <div className="flex items-center justify-between gap-2 flex-wrap pb-2.5 border-b border-slate-200">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2 flex-wrap pb-2.5 border-b border-[#EDEDEB]">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">使用者基本與報帳資料</h2>
-                <p className="text-xs text-slate-500">
+                <h2 className="text-sm font-semibold text-[#37352F]">使用者基本與報帳資料</h2>
+                <p className="text-xs text-[#787774] mt-0.5">
                   下載靜態網頁後填寫一次即可，將自動帶入所有匯出的 Word / Excel 表頭與檔名
                 </p>
               </div>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+              <span className="text-[11px] px-2 py-0.5 rounded bg-[#F1F1EF] text-[#787774]">
                 僅存個人本機
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
               <div>
-                <label htmlFor="prof-name" className="block font-medium text-slate-600 mb-1">
+                <label htmlFor="prof-name" className="block font-medium text-[#787774] mb-1">
                   填報人姓名
                 </label>
                 <input
@@ -121,11 +121,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   value={employeeName}
                   onChange={(e) => setEmployeeName(e.target.value)}
                   placeholder="例：陳小明"
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="notion-input w-full px-3 py-2"
                 />
               </div>
               <div>
-                <label htmlFor="prof-empid" className="block font-medium text-slate-600 mb-1">
+                <label htmlFor="prof-empid" className="block font-medium text-[#787774] mb-1">
                   員工編號
                 </label>
                 <input
@@ -134,11 +134,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   value={employeeId}
                   onChange={(e) => setEmployeeId(e.target.value)}
                   placeholder="例：EMP-2048"
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="notion-input w-full px-3 py-2"
                 />
               </div>
               <div>
-                <label htmlFor="prof-dept" className="block font-medium text-slate-600 mb-1">
+                <label htmlFor="prof-dept" className="block font-medium text-[#787774] mb-1">
                   部門／單位
                 </label>
                 <input
@@ -147,11 +147,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
                   placeholder="例：北區業務一部"
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="notion-input w-full px-3 py-2"
                 />
               </div>
               <div>
-                <label htmlFor="prof-title" className="block font-medium text-slate-600 mb-1">
+                <label htmlFor="prof-title" className="block font-medium text-[#787774] mb-1">
                   職稱
                 </label>
                 <input
@@ -160,11 +160,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   value={jobTitle}
                   onChange={(e) => setJobTitle(e.target.value)}
                   placeholder="例：資深業務專員"
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="notion-input w-full px-3 py-2"
                 />
               </div>
               <div>
-                <label htmlFor="prof-email" className="block font-medium text-slate-600 mb-1">
+                <label htmlFor="prof-email" className="block font-medium text-[#787774] mb-1">
                   聯絡 Email（選填）
                 </label>
                 <input
@@ -173,11 +173,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="例：alex.chen@company.com"
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="notion-input w-full px-3 py-2"
                 />
               </div>
               <div>
-                <label htmlFor="prof-plate" className="block font-medium text-slate-600 mb-1">
+                <label htmlFor="prof-plate" className="block font-medium text-[#787774] mb-1">
                   車牌號碼（報帳核銷用）
                 </label>
                 <input
@@ -186,22 +186,22 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   value={licensePlate}
                   onChange={(e) => setLicensePlate(e.target.value)}
                   placeholder="例：ABC-1234"
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="notion-input w-full px-3 py-2"
                 />
               </div>
             </div>
           </div>
 
           {/* Vehicle & Default Origin */}
-          <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4 shadow-xs">
-            <div className="pb-2 border-b border-slate-200">
-              <h2 className="text-sm font-semibold text-slate-900">交通工具、補助費率與預設起點</h2>
-              <p className="text-xs text-slate-500">新增行程時自動帶入您的常用起點與交通工具費率</p>
+          <div className="space-y-4">
+            <div className="pb-2.5 border-b border-[#EDEDEB]">
+              <h2 className="text-sm font-semibold text-[#37352F]">交通工具、補助費率與預設起點</h2>
+              <p className="text-xs text-[#787774] mt-0.5">新增行程時自動帶入您的常用起點與交通工具費率</p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
               <div>
-                <label htmlFor="prof-origin" className="block font-medium text-slate-600 mb-1">
+                <label htmlFor="prof-origin" className="block font-medium text-[#787774] mb-1">
                   預設出發地點
                 </label>
                 <input
@@ -210,25 +210,25 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   value={defaultOriginAddress}
                   onChange={(e) => setDefaultOriginAddress(e.target.value)}
                   placeholder="例：台北市信義區市府路1號（公司）"
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="notion-input w-full px-3 py-2"
                 />
               </div>
               <div>
-                <label htmlFor="prof-vehicle" className="block font-medium text-slate-600 mb-1">
+                <label htmlFor="prof-vehicle" className="block font-medium text-[#787774] mb-1">
                   預設交通工具
                 </label>
                 <select
                   id="prof-vehicle"
                   value={defaultVehicle}
                   onChange={(e) => setDefaultVehicle(e.target.value as VehicleType)}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="notion-input w-full px-3 py-2"
                 >
                   <option value="car">汽車</option>
                   <option value="scooter">機車</option>
                 </select>
               </div>
               <div>
-                <label htmlFor="prof-car-rate" className="block font-medium text-slate-600 mb-1">
+                <label htmlFor="prof-car-rate" className="block font-medium text-[#787774] mb-1">
                   汽車油資補助費率（NT$ / km）
                 </label>
                 <input
@@ -238,11 +238,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   step="0.5"
                   value={carRatePerKm}
                   onChange={(e) => setCarRatePerKm(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="notion-input w-full px-3 py-2 tabular-nums"
                 />
               </div>
               <div>
-                <label htmlFor="prof-scooter-rate" className="block font-medium text-slate-600 mb-1">
+                <label htmlFor="prof-scooter-rate" className="block font-medium text-[#787774] mb-1">
                   機車油資補助費率（NT$ / km）
                 </label>
                 <input
@@ -252,15 +252,15 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   step="0.5"
                   value={scooterRatePerKm}
                   onChange={(e) => setScooterRatePerKm(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="notion-input w-full px-3 py-2 tabular-nums"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-slate-200">
+            <div className="flex justify-end pt-2">
               <button
                 type="submit"
-                className="text-xs sm:text-sm font-medium px-5 py-2.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 inline-flex items-center gap-1.5 transition"
+                className="text-xs sm:text-sm font-medium px-5 py-2 rounded-md bg-[#2383E2] text-white hover:bg-[#1B6EC2] inline-flex items-center gap-1.5 transition"
               >
                 <Save className="w-4 h-4" /> 儲存使用者資料至本機
               </button>
@@ -269,10 +269,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         </form>
 
         {/* Favorite Places Manager */}
-        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-3.5 shadow-xs">
-          <div className="pb-2 border-b border-slate-200">
-            <h2 className="text-sm font-semibold text-slate-900">個人常用地點管理（可自由新增／刪除）</h2>
-            <p className="text-xs text-slate-500">將公司、常拜訪客戶存為常用地點，登記行程時一鍵帶入</p>
+        <div className="space-y-3.5">
+          <div className="pb-2.5 border-b border-[#EDEDEB]">
+            <h2 className="text-sm font-semibold text-[#37352F]">個人常用地點管理（可自由新增／刪除）</h2>
+            <p className="text-xs text-[#787774] mt-0.5">將公司、常拜訪客戶存為常用地點，登記行程時一鍵帶入</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
             <input
@@ -281,7 +281,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               onChange={(e) => setNewLabel(e.target.value)}
               placeholder="簡稱（例：台中分公司）"
               aria-label="常用地點簡稱"
-              className="sm:col-span-4 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2"
+              className="notion-input sm:col-span-4 px-3 py-2"
             />
             <input
               type="text"
@@ -289,37 +289,37 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               onChange={(e) => setNewAddress(e.target.value)}
               placeholder="完整地址（例：台中市西屯區台灣大道三段99號）"
               aria-label="常用地點完整地址"
-              className="sm:col-span-6 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2"
+              className="notion-input sm:col-span-6 px-3 py-2"
             />
             <button
               type="button"
               onClick={() => void handleAddPlace()}
-              className="sm:col-span-2 px-3 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 inline-flex items-center justify-center gap-1"
+              className="sm:col-span-2 px-3 py-2 rounded-md bg-[#37352F] text-white font-medium hover:bg-[#22211D] inline-flex items-center justify-center gap-1 transition"
             >
               <Plus className="w-3.5 h-3.5" /> 新增
             </button>
           </div>
 
           {savedPlaces.length === 0 ? (
-            <div className="text-xs text-slate-400 py-4 text-center border border-dashed border-slate-200 rounded-lg">
+            <div className="text-xs text-[#9B9A97] py-4 text-center border border-dashed border-[#DFDFDC] rounded-lg">
               尚未建立常用地點，請於上方輸入新增
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="border-t border-b border-[#EDEDEB] divide-y divide-[#EDEDEB]">
               {savedPlaces.map((place) => (
                 <div
                   key={place.id}
-                  className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs"
+                  className="flex items-center justify-between gap-2 py-2.5 px-2 hover:bg-[#F7F7F5] rounded text-xs transition"
                 >
                   <div className="min-w-0">
-                    <span className="font-semibold text-slate-900">{place.label}</span>
-                    <span className="text-slate-500 ml-1.5 break-all">{place.address}</span>
+                    <span className="font-semibold text-[#37352F]">{place.label}</span>
+                    <span className="text-[#787774] ml-2 break-all">{place.address}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => void onDeletePlace(place.id)}
                     aria-label={`刪除常用地點 ${place.label}`}
-                    className="text-xs px-2 py-1 rounded border border-slate-200 text-red-600 hover:bg-red-50 shrink-0 inline-flex items-center gap-1"
+                    className="text-xs px-2 py-1 rounded text-[#787774] hover:text-[#EB5757] hover:bg-[#EB5757]/10 shrink-0 inline-flex items-center gap-1 transition"
                   >
                     <Trash2 className="w-3 h-3" /> 刪除
                   </button>
@@ -330,11 +330,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         </div>
 
         {/* Saved Clients & Purposes Manager */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
-            <div className="pb-2 border-b border-slate-200">
-              <h2 className="text-sm font-semibold text-slate-900">常用拜訪客戶管理</h2>
-              <p className="text-xs text-slate-500">新增後將出現在行程表單的客戶下拉與快捷標籤</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-3">
+            <div className="pb-2 border-b border-[#EDEDEB]">
+              <h2 className="text-sm font-semibold text-[#37352F]">常用拜訪客戶管理</h2>
+              <p className="text-xs text-[#787774] mt-0.5">新增後將出現在行程表單的客戶下拉與快捷標籤</p>
             </div>
             <div className="flex gap-2 text-xs">
               <input
@@ -343,7 +343,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 onChange={(e) => setNewClient(e.target.value)}
                 placeholder="輸入常用客戶名稱"
                 aria-label="新增常用客戶名稱"
-                className="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2"
+                className="notion-input flex-1 px-2.5 py-2"
               />
               <button
                 type="button"
@@ -352,26 +352,26 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   await onAddClient(newClient.trim());
                   setNewClient('');
                 }}
-                className="px-3 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 shrink-0"
+                className="px-3 py-2 rounded-md bg-[#37352F] text-white font-medium hover:bg-[#22211D] shrink-0 transition"
               >
                 ＋ 新增客戶
               </button>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {profile.savedClients.length === 0 ? (
-                <span className="text-xs text-slate-400">尚未新增常用客戶</span>
+                <span className="text-xs text-[#9B9A97]">尚未新增常用客戶</span>
               ) : (
                 profile.savedClients.map((c) => (
                   <span
                     key={c}
-                    className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700"
+                    className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded bg-[#F1F1EF] text-[#37352F]"
                   >
                     {c}
                     <button
                       type="button"
                       onClick={() => void onDeleteClient(c)}
                       aria-label={`刪除常用客戶 ${c}`}
-                      className="text-slate-400 hover:text-red-600"
+                      className="text-[#9B9A97] hover:text-[#EB5757]"
                     >
                       ×
                     </button>
@@ -381,10 +381,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
-            <div className="pb-2 border-b border-slate-200">
-              <h2 className="text-sm font-semibold text-slate-900">常用拜訪事由管理</h2>
-              <p className="text-xs text-slate-500">新增後將出現在行程表單的事由下拉與快捷標籤</p>
+          <div className="space-y-3">
+            <div className="pb-2 border-b border-[#EDEDEB]">
+              <h2 className="text-sm font-semibold text-[#37352F]">常用拜訪事由管理</h2>
+              <p className="text-xs text-[#787774] mt-0.5">新增後將出現在行程表單的事由下拉與快捷標籤</p>
             </div>
             <div className="flex gap-2 text-xs">
               <input
@@ -393,7 +393,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 onChange={(e) => setNewPurpose(e.target.value)}
                 placeholder="輸入常用事由（例：售後維護）"
                 aria-label="新增常用事由"
-                className="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2"
+                className="notion-input flex-1 px-2.5 py-2"
               />
               <button
                 type="button"
@@ -402,26 +402,26 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   await onAddPurpose(newPurpose.trim());
                   setNewPurpose('');
                 }}
-                className="px-3 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 shrink-0"
+                className="px-3 py-2 rounded-md bg-[#37352F] text-white font-medium hover:bg-[#22211D] shrink-0 transition"
               >
                 ＋ 新增事由
               </button>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {profile.savedPurposes.length === 0 ? (
-                <span className="text-xs text-slate-400">尚未新增常用事由</span>
+                <span className="text-xs text-[#9B9A97]">尚未新增常用事由</span>
               ) : (
                 profile.savedPurposes.map((p) => (
                   <span
                     key={p}
-                    className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700"
+                    className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded bg-[#F1F1EF] text-[#37352F]"
                   >
                     {p}
                     <button
                       type="button"
                       onClick={() => void onDeletePurpose(p)}
                       aria-label={`刪除常用事由 ${p}`}
-                      className="text-slate-400 hover:text-red-600"
+                      className="text-[#9B9A97] hover:text-[#EB5757]"
                     >
                       ×
                     </button>
@@ -434,51 +434,51 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       </div>
 
       {/* Right Column: Live Preview & Reset */}
-      <div className="lg:col-span-4 space-y-4 min-w-0">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3.5 shadow-xs">
-          <h3 className="text-sm font-semibold text-slate-900">報表抬頭與匯出檔名即時預覽</h3>
-          <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs">
-            <div className="text-slate-500">匯出 Excel 檔名：</div>
-            <div className="font-mono font-semibold break-all text-slate-900">{previewBaseName}.xlsx</div>
-            <div className="text-slate-500 pt-1">匯出 Word 檔名：</div>
-            <div className="font-mono font-semibold break-all text-slate-900">{previewBaseName}.docx</div>
+      <div className="lg:col-span-4 lg:pl-7 lg:border-l lg:border-[#EDEDEB] space-y-6 min-w-0">
+        <div className="space-y-3.5">
+          <h3 className="text-sm font-semibold text-[#37352F]">報表抬頭與匯出檔名即時預覽</h3>
+          <div className="rounded-lg bg-[#F7F7F5] border border-[#EDEDEB] p-3.5 space-y-2 text-xs">
+            <div className="text-[#787774]">匯出 Excel 檔名：</div>
+            <div className="font-mono font-semibold break-all text-[#37352F]">{previewBaseName}.xlsx</div>
+            <div className="text-[#787774] pt-1">匯出 Word 檔名：</div>
+            <div className="font-mono font-semibold break-all text-[#37352F]">{previewBaseName}.docx</div>
           </div>
-          <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5 text-xs">
-            <div className="font-semibold pb-1 border-b border-slate-200 text-slate-900">Word / Excel 文件表頭預覽</div>
+          <div className="rounded-lg bg-[#F7F7F5] border border-[#EDEDEB] p-3.5 space-y-1.5 text-xs">
+            <div className="font-semibold pb-1.5 border-b border-[#E5E4E0] text-[#37352F]">Word / Excel 文件表頭預覽</div>
             <div>
-              <span className="text-slate-500">填報人：</span>
+              <span className="text-[#787774]">填報人：</span>
               {employeeName || '未填寫'}
               {employeeId ? `（${employeeId}）` : ''}
             </div>
             <div>
-              <span className="text-slate-500">單位職稱：</span>
+              <span className="text-[#787774]">單位職稱：</span>
               {[department, jobTitle].filter(Boolean).join(' · ') || '—'}
             </div>
             <div>
-              <span className="text-slate-500">聯絡信箱：</span>
+              <span className="text-[#787774]">聯絡信箱：</span>
               {email || '—'}
             </div>
             <div>
-              <span className="text-slate-500">申報車牌：</span>
+              <span className="text-[#787774]">申報車牌：</span>
               {licensePlate || '—'}
             </div>
             <div>
-              <span className="text-slate-500">補助費率：</span>
+              <span className="text-[#787774]">補助費率：</span>
               汽車 NT$ {Number(carRatePerKm) || 0}/km · 機車 NT$ {Number(scooterRatePerKm) || 0}/km
             </div>
           </div>
         </div>
 
-        <div className="bg-white border border-red-200 rounded-xl p-4 space-y-2.5 shadow-xs">
-          <h3 className="text-xs font-semibold text-red-700">清除個人本機資料</h3>
-          <p className="text-xs text-slate-500 leading-relaxed">
+        <div className="rounded-lg border border-[#EB5757]/30 bg-white p-4 space-y-2.5">
+          <h3 className="text-xs font-semibold text-[#EB5757]">清除個人本機資料</h3>
+          <p className="text-xs text-[#787774] leading-relaxed">
             若要將電腦交接給其他同事，建議先至匯出分頁下載 JSON 備份，再清除本機儲存資料。
           </p>
           {!confirmClear ? (
             <button
               type="button"
               onClick={() => setConfirmClear(true)}
-              className="text-xs px-3 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50"
+              className="text-xs px-3 py-1.5 rounded-md border border-[#EB5757]/40 text-[#EB5757] hover:bg-[#EB5757]/10 transition"
             >
               清空本機所有紀錄與設定
             </button>
@@ -490,14 +490,14 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   setConfirmClear(false);
                   await onClearAllData();
                 }}
-                className="text-xs px-3 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700"
+                className="text-xs px-3 py-1.5 rounded-md bg-[#EB5757] text-white hover:opacity-90"
               >
                 確認全部清除
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
-                className="text-xs px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700"
+                className="notion-ghost-btn text-xs px-3 py-1.5 border border-[#E9E9E7] text-[#37352F]"
               >
                 取消
               </button>
