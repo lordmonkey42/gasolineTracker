@@ -27,6 +27,7 @@ interface TripFormTabProps {
   onAddFavoritePlace: (label: string, address: string) => Promise<void>;
   onAddFavoriteClient: (client: string) => Promise<void>;
   onAddFavoritePurpose: (purpose: string) => Promise<void>;
+  onAddFavoriteRoute: (route: string) => Promise<void>;
   onNotify: (message: string) => void;
 }
 
@@ -47,6 +48,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
   onAddFavoritePlace,
   onAddFavoriteClient,
   onAddFavoritePurpose,
+  onAddFavoriteRoute,
   onNotify
 }) => {
   const [form, setForm] = useState<TripFormInput>(() => ({
@@ -542,18 +544,47 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
                 />
                 {errors.distanceKm && <p className="text-xs text-[#EB5757] mt-1">{errors.distanceKm}</p>}
               </div>
-              <div>
-                <label htmlFor="trip-route" className="block font-medium text-[#787774] mb-1">
-                  主要行駛路線（選填）
-                </label>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="trip-route" className="font-medium text-[#787774]">
+                    主要行駛路線（自由輸入或選常用）
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => void onAddFavoriteRoute(form.routeSummary)}
+                    className="text-xs text-[#787774] hover:text-[#37352F] hover:bg-[#EFEFED] px-1.5 py-0.5 rounded inline-flex items-center gap-0.5 transition"
+                  >
+                    <Plus className="w-3 h-3" /> 存為常用路線
+                  </button>
+                </div>
                 <input
                   id="trip-route"
                   type="text"
+                  list="saved-routes-datalist"
                   value={form.routeSummary}
                   onChange={(e) => setForm({ ...form, routeSummary: e.target.value })}
                   placeholder="例：市民大道高架、國道一號"
                   className="notion-input w-full px-3 py-2"
                 />
+                {profile.savedRoutes.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5" aria-label="常用路線快捷">
+                    {profile.savedRoutes.map((r) => (
+                      <button
+                        key={`route_${r}`}
+                        type="button"
+                        onClick={() => setForm({ ...form, routeSummary: r })}
+                        className="text-[11px] px-2 py-0.5 rounded bg-[#F1F1EF] text-[#37352F] hover:bg-[#E5E4E0] transition"
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <datalist id="saved-routes-datalist">
+                  {profile.savedRoutes.map((r) => (
+                    <option key={r} value={r} />
+                  ))}
+                </datalist>
               </div>
             </div>
           </div>

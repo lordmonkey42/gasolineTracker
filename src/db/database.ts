@@ -114,7 +114,8 @@ function ensureProfileDefaults(profile: UserProfile): UserProfile {
     ...defaults,
     ...profile,
     savedClients: Array.isArray(profile.savedClients) ? profile.savedClients : defaults.savedClients,
-    savedPurposes: Array.isArray(profile.savedPurposes) ? profile.savedPurposes : defaults.savedPurposes
+    savedPurposes: Array.isArray(profile.savedPurposes) ? profile.savedPurposes : defaults.savedPurposes,
+    savedRoutes: Array.isArray(profile.savedRoutes) ? profile.savedRoutes : defaults.savedRoutes
   };
 }
 

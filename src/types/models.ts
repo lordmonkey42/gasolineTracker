@@ -38,6 +38,7 @@ export interface UserProfile {
   defaultOriginAddress: string;
   savedClients: string[];
   savedPurposes: string[];
+  savedRoutes: string[];
   updatedAt: string;
 }
 

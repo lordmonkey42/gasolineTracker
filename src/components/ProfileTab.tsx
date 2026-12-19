@@ -14,6 +14,8 @@ interface ProfileTabProps {
   onDeleteClient: (client: string) => Promise<void>;
   onAddPurpose: (purpose: string) => Promise<void>;
   onDeletePurpose: (purpose: string) => Promise<void>;
+  onAddRoute: (route: string) => Promise<void>;
+  onDeleteRoute: (route: string) => Promise<void>;
   onClearAllData: () => Promise<void>;
 }
 
@@ -28,6 +30,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   onDeleteClient,
   onAddPurpose,
   onDeletePurpose,
+  onAddRoute,
+  onDeleteRoute,
   onClearAllData
 }) => {
   const [employeeName, setEmployeeName] = useState(profile.employeeName);
@@ -45,6 +49,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   const [newAddress, setNewAddress] = useState('');
   const [newClient, setNewClient] = useState('');
   const [newPurpose, setNewPurpose] = useState('');
+  const [newRoute, setNewRoute] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
@@ -81,7 +86,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       carRatePerKm: carRate,
       scooterRatePerKm: scooterRate,
       savedClients: profile.savedClients,
-      savedPurposes: profile.savedPurposes
+      savedPurposes: profile.savedPurposes,
+      savedRoutes: profile.savedRoutes
     });
   };
 
@@ -421,6 +427,56 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       type="button"
                       onClick={() => void onDeletePurpose(p)}
                       aria-label={`刪除常用事由 ${p}`}
+                      className="text-[#9B9A97] hover:text-[#EB5757]"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="md:col-span-2 space-y-3">
+            <div className="pb-2 border-b border-[#EDEDEB]">
+              <h2 className="text-sm font-semibold text-[#37352F]">常用行駛路線管理</h2>
+              <p className="text-xs text-[#787774] mt-0.5">新增後將出現在步驟 2 主要行駛路線的下拉與快捷標籤</p>
+            </div>
+            <div className="flex gap-2 text-xs">
+              <input
+                type="text"
+                value={newRoute}
+                onChange={(e) => setNewRoute(e.target.value)}
+                placeholder="輸入常用路線（例：五楊高架、台64線）"
+                aria-label="新增常用路線"
+                className="notion-input flex-1 px-2.5 py-2"
+              />
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!newRoute.trim()) return;
+                  await onAddRoute(newRoute.trim());
+                  setNewRoute('');
+                }}
+                className="px-3 py-2 rounded-md bg-[#37352F] text-white font-medium hover:bg-[#22211D] shrink-0 transition"
+              >
+                ＋ 新增路線
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {profile.savedRoutes.length === 0 ? (
+                <span className="text-xs text-[#9B9A97]">尚未新增常用路線</span>
+              ) : (
+                profile.savedRoutes.map((r) => (
+                  <span
+                    key={r}
+                    className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded bg-[#F1F1EF] text-[#37352F]"
+                  >
+                    {r}
+                    <button
+                      type="button"
+                      onClick={() => void onDeleteRoute(r)}
+                      aria-label={`刪除常用路線 ${r}`}
                       className="text-[#9B9A97] hover:text-[#EB5757]"
                     >
                       ×

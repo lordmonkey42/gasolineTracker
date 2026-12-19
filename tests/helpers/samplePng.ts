@@ -18,6 +18,7 @@ export function makeTestProfile(overrides: Partial<UserProfile> = {}): UserProfi
     defaultOriginAddress: '台北市信義區市府路1號（台北總公司）',
     savedClients: ['宏遠科技股份有限公司'],
     savedPurposes: ['產品簡報', '報價洽談', '合約簽署'],
+    savedRoutes: ['國道一號', '市民大道高架'],
     updatedAt: '2026-12-19T09:00:00.000Z',
     ...overrides
   };

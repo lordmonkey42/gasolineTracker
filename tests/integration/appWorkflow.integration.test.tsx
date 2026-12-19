@@ -130,6 +130,8 @@ describe('App UI + IndexedDB Integration Tests (IT-01 ~ IT-04)', () => {
     expect((destInput as HTMLInputElement).value).toBe('台北市信義區市府路1號');
 
     await user.type(screen.getByLabelText(/導航里程/), '15.2');
+    await user.click(screen.getByRole('button', { name: '國道一號' }));
+    expect((screen.getByLabelText(/主要行駛路線/) as HTMLInputElement).value).toBe('國道一號');
     await user.type(screen.getByLabelText(/拜訪客戶名稱/), '宏遠科技');
     await user.click(screen.getByRole('button', { name: /存為常用客戶/ }));
     await user.click(screen.getByRole('button', { name: '合約簽署' }));

@@ -9,6 +9,7 @@ export interface BackupValidationResult {
 }
 
 export const DEFAULT_PURPOSES = ['產品簡報', '報價洽談', '合約簽署', '例行拜訪', '現場勘查'];
+export const DEFAULT_ROUTES = ['國道一號', '國道三號', '市民大道高架', '環東大道', '建國高架'];
 
 export function createDefaultProfile(): UserProfile {
   return {
@@ -25,6 +26,7 @@ export function createDefaultProfile(): UserProfile {
     defaultOriginAddress: '',
     savedClients: [],
     savedPurposes: [...DEFAULT_PURPOSES],
+    savedRoutes: [...DEFAULT_ROUTES],
     updatedAt: new Date().toISOString()
   };
 }
@@ -92,6 +94,7 @@ export function validateAndNormalizeBackup(rawInput: unknown): BackupValidationR
         : baseProfile.defaultOriginAddress,
     savedClients: normalizeStringList(rawProfile.savedClients, baseProfile.savedClients),
     savedPurposes: normalizeStringList(rawProfile.savedPurposes, baseProfile.savedPurposes),
+    savedRoutes: normalizeStringList(rawProfile.savedRoutes, baseProfile.savedRoutes),
     updatedAt: typeof rawProfile.updatedAt === 'string' ? rawProfile.updatedAt : new Date().toISOString()
   };
 

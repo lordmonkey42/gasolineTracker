@@ -276,6 +276,32 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
     notify(`已移除常用事由「${purpose}」`);
   };
 
+  const handleAddFavoriteRoute = async (rawRoute: string) => {
+    const clean = rawRoute.trim();
+    if (!clean) {
+      notify('請先輸入主要行駛路線再存為常用');
+      return;
+    }
+    if (profile.savedRoutes.some((r) => r.toLowerCase() === clean.toLowerCase())) {
+      notify('此路線已在常用清單中');
+      return;
+    }
+    const { id: _id, updatedAt: _u, ...rest } = profile;
+    const saved = await saveUserProfile({ ...rest, savedRoutes: [...profile.savedRoutes, clean] }, database);
+    setProfile(saved);
+    notify(`已加入常用路線「${clean}」`);
+  };
+
+  const handleDeleteFavoriteRoute = async (route: string) => {
+    const { id: _id, updatedAt: _u, ...rest } = profile;
+    const saved = await saveUserProfile(
+      { ...rest, savedRoutes: profile.savedRoutes.filter((r) => r !== route) },
+      database
+    );
+    setProfile(saved);
+    notify(`已移除常用路線「${route}」`);
+  };
+
   const handleExportExcel = async () => {
     const periodLabel = formatPeriodLabel(monthScope);
     const filename = `${buildExportBaseFilename(monthScope, profile)}.xlsx`;
@@ -753,6 +779,7 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
                 onAddFavoritePlace={handleAddPlace}
                 onAddFavoriteClient={handleAddFavoriteClient}
                 onAddFavoritePurpose={handleAddFavoritePurpose}
+                onAddFavoriteRoute={handleAddFavoriteRoute}
                 onNotify={notify}
               />
             )}
@@ -804,6 +831,8 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
                 onDeleteClient={handleDeleteFavoriteClient}
                 onAddPurpose={handleAddFavoritePurpose}
                 onDeletePurpose={handleDeleteFavoritePurpose}
+                onAddRoute={handleAddFavoriteRoute}
+                onDeleteRoute={handleDeleteFavoriteRoute}
                 onClearAllData={handleClearAllData}
               />
             )}

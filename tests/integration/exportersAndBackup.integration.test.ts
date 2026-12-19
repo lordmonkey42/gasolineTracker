@@ -117,7 +117,8 @@ describe('Exporters & Backup Integration Tests (IT-05 ~ IT-08)', () => {
         scooterRatePerKm: 3,
         defaultOriginAddress: '台北總公司',
         savedClients: [],
-        savedPurposes: ['產品簡報']
+        savedPurposes: ['產品簡報'],
+        savedRoutes: ['國道一號']
       },
       testDb
     );
@@ -170,7 +171,8 @@ describe('Exporters & Backup Integration Tests (IT-05 ~ IT-08)', () => {
         scooterRatePerKm: 4,
         defaultOriginAddress: '高雄分公司',
         savedClients: ['備份客戶A'],
-        savedPurposes: ['合約簽署']
+        savedPurposes: ['合約簽署'],
+        savedRoutes: ['市民大道高架']
       },
       testDb
     );
@@ -246,7 +248,8 @@ describe('Exporters & Backup Integration Tests (IT-05 ~ IT-08)', () => {
         scooterRatePerKm: 3,
         defaultOriginAddress: '台北總公司',
         savedClients: [],
-        savedPurposes: ['例行拜訪']
+        savedPurposes: ['例行拜訪'],
+        savedRoutes: ['國道一號']
       },
       blockedDb
     );
