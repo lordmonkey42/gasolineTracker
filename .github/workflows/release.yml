@@ -1,0 +1,76 @@
+name: Build & Release Static ZIP
+
+on:
+  push:
+    tags:
+      - 'v*'
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build single-file static HTML and ZIP package
+        run: npm run build:zip
+
+      - name: Run unit and integration tests with coverage
+        run: npm run test:coverage
+
+      - name: Prepare versioned ZIP asset
+        id: asset
+        env:
+          EVENT_TAG: ${{ github.event.release.tag_name || github.event.inputs.tag || github.ref_name }}
+        run: |
+          TAG="${EVENT_TAG}"
+          ASSET_PATH="release/GasolineTracker_${TAG}.zip"
+          cp release/GasolineTracker_MVP.zip "${ASSET_PATH}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "asset_path=${ASSET_PATH}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload ZIP to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.asset.outputs.tag }}
+          ASSET_PATH: ${{ steps.asset.outputs.asset_path }}
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "Release ${TAG} already exists; uploading asset..."
+            gh release upload "${TAG}" "${ASSET_PATH}" --clobber
+          else
+            echo "Creating release ${TAG} with asset..."
+            gh release create "${TAG}" "${ASSET_PATH}" \
+              --title "MileLog ${TAG}" \
+              --generate-notes
+          fi

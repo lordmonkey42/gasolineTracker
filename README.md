@@ -29,3 +29,16 @@ npm run test:int        # 僅執行 Integration Tests
 npm run test:coverage   # 產出測試覆蓋率報告（核心邏輯門檻 >= 85%）
 npm run build:zip       # 建置單檔靜態頁並打包 release/GasolineTracker_MVP.zip
 ```
+
+## GitHub Actions 自動打包與發佈（Tag & Release）
+
+本專案已內建 GitHub Actions 工作流程（`.github/workflows/release.yml`），支援以下兩種發佈方式：
+
+1. **在 GitHub 網頁建立 Release**：前往專案頁 `Releases` → `Draft a new release` → 輸入 `v1.0.0` 類型的 Tag 並發佈，Action 會自動執行型別檢查、建置單檔靜態頁、跑完所有測試，並將 `GasolineTracker_v1.0.0.zip` 自動附加到該 Release 供下載。
+2. **從本機推 Tag 自動建立 Release**：
+   ```bash
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+   推送 `v*` 開頭的 Tag 後，Action 會自動建立對應的 GitHub Release 並上傳 `GasolineTracker_v1.0.0.zip`。
+
