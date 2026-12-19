@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MileLog — 業務外出里程紀錄工具（Notion ／ 動森雙主題 Mockup）</title>
+  <title>MileLog — 業務外出里程紀錄工具（Notion ／ 動森 ／ Arc 三主題 Mockup）</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root, [data-theme="notion"] {
@@ -14,6 +14,10 @@
     [data-theme="acnh"] {
       --picker-accent: #4ab89e;
       --app-font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Zen Maru Gothic", "Quicksand", "Nunito", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+    [data-theme="arc"] {
+      --picker-accent: #7c3aed;
+      --app-font: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
     }
     html, body {
       background-color: #ffffff !important;
@@ -159,6 +163,104 @@
     html[data-theme="acnh"] .text-\[\#37352F\] { color: #5a4636 !important; }
     html[data-theme="acnh"] .text-\[\#787774\],
     html[data-theme="acnh"] .text-\[\#5A5955\] { color: #84705e !important; }
+
+    /* ==================== ARC BROWSER GLASSMORPHISM THEME ==================== */
+    html[data-theme="arc"],
+    html[data-theme="arc"] body {
+      background-color: #f3e8ff !important;
+      background-image:
+        radial-gradient(at 8% 12%, rgba(251, 182, 206, 0.65) 0px, transparent 52%),
+        radial-gradient(at 88% 14%, rgba(165, 180, 252, 0.68) 0px, transparent 54%),
+        radial-gradient(at 76% 88%, rgba(196, 181, 253, 0.62) 0px, transparent 54%),
+        radial-gradient(at 18% 85%, rgba(253, 213, 229, 0.6) 0px, transparent 50%),
+        linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 48%, #e0e7ff 100%);
+      background-attachment: fixed;
+      color: #1e1b4b !important;
+    }
+    html[data-theme="arc"] .app-shell,
+    html[data-theme="arc"] .app-main-pane { background-color: transparent !important; }
+    html[data-theme="arc"] #sidebarDrawer {
+      background-color: rgba(255, 255, 255, 0.42) !important;
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border-right: 1px solid rgba(255, 255, 255, 0.48) !important;
+    }
+    html[data-theme="arc"] .app-brand-badge {
+      background-image: linear-gradient(135deg, #ec4899 0%, #8b5cf6 55%, #6366f1 100%) !important;
+      border-radius: 12px !important;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    }
+    html[data-theme="arc"] .sidebar-item { border-radius: 12px; color: #4c466d; }
+    html[data-theme="arc"] .sidebar-item:hover { background-color: rgba(255,255,255,0.55); color: #1e1b4b; }
+    html[data-theme="arc"] .sidebar-item.active {
+      background-color: rgba(255, 255, 255, 0.82);
+      color: #312e81;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.12);
+    }
+    html[data-theme="arc"] .app-topbar {
+      background-color: rgba(255, 255, 255, 0.35) !important;
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.45) !important;
+    }
+    html[data-theme="arc"] .kpi-strip {
+      background-color: rgba(255, 255, 255, 0.58) !important;
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.62) !important;
+      border-radius: 20px !important;
+      box-shadow: 0 10px 32px rgba(99, 102, 241, 0.08);
+    }
+    html[data-theme="arc"] .acnh-surface {
+      background-color: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.64);
+      border-radius: 24px;
+      padding: 1.5rem;
+      box-shadow: 0 14px 40px rgba(99, 102, 241, 0.09);
+    }
+    html[data-theme="arc"] .notion-input {
+      background-color: rgba(255, 255, 255, 0.72);
+      color: #1e1b4b;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: 12px;
+    }
+    html[data-theme="arc"] .notion-input:focus {
+      background-color: rgba(255, 255, 255, 0.96);
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+    html[data-theme="arc"] button.bg-\[\#2383E2\],
+    html[data-theme="arc"] button.bg-\[\#37352F\] {
+      background-image: linear-gradient(135deg, #ec4899 0%, #8b5cf6 52%, #6366f1 100%) !important;
+      color: #ffffff !important;
+      border-radius: 12px !important;
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.25);
+    }
+    html[data-theme="arc"] .bg-\[\#F1F1EF\] {
+      background-color: rgba(255, 255, 255, 0.68) !important;
+      color: #4338ca !important;
+      border-radius: 9999px !important;
+    }
+    html[data-theme="arc"] .bg-\[\#F7F7F5\],
+    html[data-theme="arc"] .bg-\[\#FBFBFA\] {
+      background-color: rgba(255, 255, 255, 0.48) !important;
+      border-color: rgba(255, 255, 255, 0.6) !important;
+      border-radius: 16px !important;
+    }
+    html[data-theme="arc"] .acnh-modal-card {
+      background-color: rgba(255, 255, 255, 0.82) !important;
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.78) !important;
+      border-radius: 24px !important;
+      box-shadow: 0 20px 50px rgba(49, 46, 129, 0.18) !important;
+    }
+    html[data-theme="arc"] .text-\[\#37352F\] { color: #1e1b4b !important; }
+    html[data-theme="arc"] .text-\[\#787774\],
+    html[data-theme="arc"] .text-\[\#5A5955\] { color: #5b557a !important; }
   </style>
 </head>
 <body class="bg-white text-[#37352F] antialiased m-0 p-0">
@@ -240,10 +342,11 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <!-- Theme Switcher: Notion / 動森 -->
+          <!-- Theme Switcher: Notion / 動森 / Arc -->
           <div id="themeToggleBox" role="group" aria-label="切換介面風格" class="inline-flex items-center p-0.5 rounded-md bg-[#F7F7F5] border border-[#E9E9E7] text-xs">
-            <button id="themeNotionBtn" type="button" class="px-2.5 py-1 rounded text-[11px] font-medium bg-white text-[#37352F] shadow-2xs transition">Notion</button>
-            <button id="themeAcnhBtn" type="button" class="px-2.5 py-1 rounded text-[11px] font-medium text-[#787774] hover:text-[#37352F] transition">🍃 動森</button>
+            <button id="themeNotionBtn" type="button" class="px-2 py-1 rounded text-[11px] font-medium bg-white text-[#37352F] shadow-2xs transition">Notion</button>
+            <button id="themeAcnhBtn" type="button" class="px-2 py-1 rounded text-[11px] font-medium text-[#787774] hover:text-[#37352F] transition">🍃 動森</button>
+            <button id="themeArcBtn" type="button" class="px-2 py-1 rounded text-[11px] font-medium text-[#787774] hover:text-[#37352F] transition">✨ Arc</button>
           </div>
           <select id="monthSelect" aria-label="選擇統計月份或整年份" class="text-xs bg-white text-[#37352F] border border-[#E9E9E7] hover:bg-[#F7F7F5] rounded-md px-2.5 py-1.5 focus:outline-none focus:border-[#2383E2] transition">
             <optgroup label="依月份統計">
@@ -1129,23 +1232,25 @@
     document.getElementById('detailModal').onclick = (e) => { if (e.target.id === 'detailModal') document.getElementById('detailModal').classList.add('hidden'); };
     ['exportBothBtn','saveExcelBtn','saveWordBtn'].forEach(id => document.getElementById(id).onclick = () => toast(`已匯出本機檔案：${getBaseName()}`));
 
-    // Theme Switcher (Notion / 動森)
+    // Theme Switcher (Notion / 動森 / Arc)
     function applyMockupTheme(nextTheme) {
       document.documentElement.dataset.theme = nextTheme;
       const isAcnh = nextTheme === 'acnh';
-      document.getElementById('brandIcon').textContent = isAcnh ? '🍃' : '📖';
+      const isArc = nextTheme === 'arc';
+      document.getElementById('brandIcon').textContent = isAcnh ? '🍃' : (isArc ? '✨' : '📖');
       document.getElementById('themeToggleBox').className = isAcnh
         ? 'inline-flex items-center p-0.5 rounded-full bg-[#F0F8EA] border border-[#CFE5C7] text-xs'
-        : 'inline-flex items-center p-0.5 rounded-md bg-[#F7F7F5] border border-[#E9E9E7] text-xs';
-      document.getElementById('themeNotionBtn').className = isAcnh
-        ? 'px-2.5 py-1 rounded-full text-[11px] font-medium text-[#84705E] transition'
-        : 'px-2.5 py-1 rounded text-[11px] font-medium bg-white text-[#37352F] shadow-2xs transition';
-      document.getElementById('themeAcnhBtn').className = isAcnh
-        ? 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#4AB89E] text-white shadow-2xs transition'
-        : 'px-2.5 py-1 rounded text-[11px] font-medium text-[#787774] hover:text-[#37352F] transition';
+        : isArc
+          ? 'inline-flex items-center p-0.5 rounded-xl bg-white/50 border border-white/70 backdrop-blur-md text-xs'
+          : 'inline-flex items-center p-0.5 rounded-md bg-[#F7F7F5] border border-[#E9E9E7] text-xs';
+      const radius = isAcnh ? 'rounded-full' : (isArc ? 'rounded-lg' : 'rounded');
+      document.getElementById('themeNotionBtn').className = `px-2 py-1 ${radius} text-[11px] font-medium transition ${nextTheme === 'notion' ? 'bg-white text-[#37352F] shadow-2xs' : 'text-[#787774] hover:text-[#37352F]'}`;
+      document.getElementById('themeAcnhBtn').className = `px-2 py-1 ${radius} text-[11px] font-medium transition ${isAcnh ? 'bg-[#4AB89E] text-white shadow-2xs' : 'text-[#787774] hover:text-[#37352F]'}`;
+      document.getElementById('themeArcBtn').className = `px-2 py-1 ${radius} text-[11px] font-medium transition ${isArc ? 'bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 text-white shadow-xs' : 'text-[#787774] hover:text-[#37352F]'}`;
     }
     document.getElementById('themeNotionBtn').onclick = () => { applyMockupTheme('notion'); toast('已切換為 Notion 極簡文件風格'); };
     document.getElementById('themeAcnhBtn').onclick = () => { applyMockupTheme('acnh'); toast('🍃 已切換為動森島嶼氣泡風格'); };
+    document.getElementById('themeArcBtn').onclick = () => { applyMockupTheme('arc'); toast('✨ 已切換為 Arc 玻璃擬態漸層風格'); };
 
     localApp.trips.forEach(t => { t.image = makeMapImg(t); });
     applyMockupTheme('notion');

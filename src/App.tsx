@@ -7,6 +7,7 @@ import {
   Leaf,
   Menu,
   SlidersHorizontal,
+  Sparkles,
   User,
   X
 } from 'lucide-react';
@@ -47,14 +48,14 @@ import { ExportTab } from './components/ExportTab';
 import { ProfileTab } from './components/ProfileTab';
 
 type TabKey = 'record' | 'history' | 'export' | 'profile';
-export type AppTheme = 'notion' | 'acnh';
+export type AppTheme = 'notion' | 'acnh' | 'arc';
 
 const THEME_STORAGE_KEY = 'milelog_ui_theme';
 
 function loadSavedTheme(): AppTheme {
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'acnh' || saved === 'notion') return saved;
+    if (saved === 'acnh' || saved === 'notion' || saved === 'arc') return saved;
   } catch {
     // Ignore storage errors under strict file:// settings
   }
@@ -466,6 +467,8 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
               <div className="app-brand-badge w-7 h-7 rounded-md bg-[#37352F] text-white flex items-center justify-center shrink-0 transition-all">
                 {theme === 'acnh' ? (
                   <Leaf className="w-3.5 h-3.5" strokeWidth={2} />
+                ) : theme === 'arc' ? (
+                  <Sparkles className="w-3.5 h-3.5" strokeWidth={1.9} />
                 ) : (
                   <BookOpen className="w-3.5 h-3.5" strokeWidth={1.75} />
                 )}
@@ -572,26 +575,28 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {/* Theme Switcher: Notion / 動森 */}
+            {/* Theme Switcher: Notion / 動森 / Arc */}
             <div
               role="group"
               aria-label="切換介面風格"
               className={`inline-flex items-center p-0.5 border text-xs transition ${
                 theme === 'acnh'
                   ? 'rounded-full bg-[#F0F8EA] border-[#CFE5C7]'
-                  : 'rounded-md bg-[#F7F7F5] border-[#E9E9E7]'
+                  : theme === 'arc'
+                    ? 'rounded-xl bg-white/50 border-white/70 backdrop-blur-md'
+                    : 'rounded-md bg-[#F7F7F5] border-[#E9E9E7]'
               }`}
             >
               <button
                 type="button"
                 aria-pressed={theme === 'notion'}
                 onClick={() => setTheme('notion')}
-                className={`px-2.5 py-1 text-[11px] font-medium inline-flex items-center gap-1 transition ${
-                  theme === 'acnh' ? 'rounded-full' : 'rounded'
+                className={`px-2 py-1 text-[11px] font-medium inline-flex items-center gap-1 transition ${
+                  theme === 'acnh' ? 'rounded-full' : theme === 'arc' ? 'rounded-lg' : 'rounded'
                 } ${
                   theme === 'notion'
                     ? 'bg-white text-[#37352F] shadow-2xs'
-                    : 'text-[#84705E] hover:text-[#5A4636]'
+                    : 'text-[#787774] hover:text-[#37352F]'
                 }`}
               >
                 <BookOpen className="w-3 h-3" strokeWidth={1.7} /> Notion
@@ -600,8 +605,8 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
                 type="button"
                 aria-pressed={theme === 'acnh'}
                 onClick={() => setTheme('acnh')}
-                className={`px-2.5 py-1 text-[11px] font-medium inline-flex items-center gap-1 transition ${
-                  theme === 'acnh' ? 'rounded-full' : 'rounded'
+                className={`px-2 py-1 text-[11px] font-medium inline-flex items-center gap-1 transition ${
+                  theme === 'acnh' ? 'rounded-full' : theme === 'arc' ? 'rounded-lg' : 'rounded'
                 } ${
                   theme === 'acnh'
                     ? 'bg-[#4AB89E] text-white shadow-2xs'
@@ -609,6 +614,20 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
                 }`}
               >
                 <Leaf className="w-3 h-3" strokeWidth={1.8} /> 動森
+              </button>
+              <button
+                type="button"
+                aria-pressed={theme === 'arc'}
+                onClick={() => setTheme('arc')}
+                className={`px-2 py-1 text-[11px] font-medium inline-flex items-center gap-1 transition ${
+                  theme === 'acnh' ? 'rounded-full' : theme === 'arc' ? 'rounded-lg' : 'rounded'
+                } ${
+                  theme === 'arc'
+                    ? 'bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 text-white shadow-xs'
+                    : 'text-[#787774] hover:text-[#37352F]'
+                }`}
+              >
+                <Sparkles className="w-3 h-3" strokeWidth={1.8} /> Arc
               </button>
             </div>
 
@@ -620,7 +639,9 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
               className={`text-xs bg-white text-[#37352F] border hover:bg-[#F7F7F5] px-2.5 py-1.5 focus:outline-none transition ${
                 theme === 'acnh'
                   ? 'rounded-full border-[#E3DBC4] focus:border-[#4AB89E]'
-                  : 'rounded-md border-[#E9E9E7] focus:border-[#2383E2]'
+                  : theme === 'arc'
+                    ? 'rounded-xl bg-white/70 border-white/75 focus:border-violet-500'
+                    : 'rounded-md border-[#E9E9E7] focus:border-[#2383E2]'
               }`}
             >
               <optgroup label="依月份統計">
