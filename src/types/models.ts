@@ -1,5 +1,29 @@
 export type VehicleType = 'car' | 'scooter';
 
+export type TripSortField =
+  | 'departureTime'
+  | 'arrivalTime'
+  | 'origin'
+  | 'destination'
+  | 'distanceKm'
+  | 'vehicleType';
+
+export type SortDirection = 'asc' | 'desc';
+
+export interface TripFilterOptions {
+  monthKey: string;
+  keyword?: string;
+  originFilter?: string;
+  destinationFilter?: string;
+  vehicleFilter?: 'all' | VehicleType;
+  minKm?: string | number;
+  maxKm?: string | number;
+  timeFrom?: string;
+  timeTo?: string;
+  sortBy?: TripSortField;
+  sortDir?: SortDirection;
+}
+
 export interface UserProfile {
   id: 'default';
   employeeName: string;
@@ -12,6 +36,8 @@ export interface UserProfile {
   carRatePerKm: number;
   scooterRatePerKm: number;
   defaultOriginAddress: string;
+  savedClients: string[];
+  savedPurposes: string[];
   updatedAt: string;
 }
 

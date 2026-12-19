@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ClipboardList, Download, Map, PlusCircle, User } from 'lucide-react';
-import type { ExportLogEntry, SavedPlace, TripRecord, UserProfile } from './types/models';
+import type { ExportLogEntry, SavedPlace, TripFilterOptions, TripRecord, UserProfile } from './types/models';
 import {
   addExportLog,
   addSavedPlace,
@@ -22,7 +22,7 @@ import {
 import { createDefaultProfile } from './domain/backupSchema';
 import { buildExportBaseFilename } from './domain/filename';
 import { summarizeTrips } from './domain/mileageCalc';
-import { filterTrips, getAvailableMonths } from './domain/tripFilter';
+import { filterTrips, getAvailableMonths, queryTrips } from './domain/tripFilter';
 import { generateExcelBuffer } from './exporters/excelExporter';
 import { generateWordBuffer } from './exporters/wordExporter';
 import {
@@ -54,7 +54,18 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
   const [allTrips, setAllTrips] = useState<TripRecord[]>([]);
   const [exportLogs, setExportLogs] = useState<ExportLogEntry[]>([]);
   const [monthScope, setMonthScope] = useState<string>(getCurrentMonthKey);
-  const [searchKeyword, setSearchKeyword] = useState('');
+  const [historyFilters, setHistoryFilters] = useState<Omit<TripFilterOptions, 'monthKey'>>({
+    keyword: '',
+    originFilter: '',
+    destinationFilter: '',
+    vehicleFilter: 'all',
+    minKm: '',
+    maxKm: '',
+    timeFrom: '',
+    timeTo: '',
+    sortBy: 'departureTime',
+    sortDir: 'desc'
+  });
   const [editingTrip, setEditingTrip] = useState<TripRecord | null>(null);
   const [unexportedChanges, setUnexportedChanges] = useState(0);
   const [excelHandle, setExcelHandle] = useState<LocalFileHandleLike | null>(null);
@@ -104,9 +115,28 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
   );
 
   const historyTrips = useMemo(
-    () => filterTrips(allTrips, monthScope, searchKeyword),
-    [allTrips, monthScope, searchKeyword]
+    () => queryTrips(allTrips, { ...historyFilters, monthKey: monthScope }),
+    [allTrips, monthScope, historyFilters]
   );
+
+  const handleHistoryFiltersChange = (patch: Partial<TripFilterOptions>) => {
+    setHistoryFilters((prev) => ({ ...prev, ...patch }));
+  };
+
+  const handleResetHistoryFilters = () => {
+    setHistoryFilters({
+      keyword: '',
+      originFilter: '',
+      destinationFilter: '',
+      vehicleFilter: 'all',
+      minKm: '',
+      maxKm: '',
+      timeFrom: '',
+      timeTo: '',
+      sortBy: 'departureTime',
+      sortDir: 'desc'
+    });
+  };
 
   const summary = useMemo(() => summarizeTrips(scopedTrips, profile), [scopedTrips, profile]);
 
@@ -148,6 +178,58 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
     await deleteSavedPlace(id, database);
     await reloadFromDb();
     notify('已刪除該常用地點');
+  };
+
+  const handleAddFavoriteClient = async (rawClient: string) => {
+    const clean = rawClient.trim();
+    if (!clean) {
+      notify('請先輸入客戶名稱再存為常用');
+      return;
+    }
+    if (profile.savedClients.some((c) => c.toLowerCase() === clean.toLowerCase())) {
+      notify('此客戶已在常用清單中');
+      return;
+    }
+    const { id: _id, updatedAt: _u, ...rest } = profile;
+    const saved = await saveUserProfile({ ...rest, savedClients: [...profile.savedClients, clean] }, database);
+    setProfile(saved);
+    notify(`已加入常用客戶「${clean}」`);
+  };
+
+  const handleDeleteFavoriteClient = async (client: string) => {
+    const { id: _id, updatedAt: _u, ...rest } = profile;
+    const saved = await saveUserProfile(
+      { ...rest, savedClients: profile.savedClients.filter((c) => c !== client) },
+      database
+    );
+    setProfile(saved);
+    notify(`已移除常用客戶「${client}」`);
+  };
+
+  const handleAddFavoritePurpose = async (rawPurpose: string) => {
+    const clean = rawPurpose.trim();
+    if (!clean) {
+      notify('請先輸入拜訪事由再存為常用');
+      return;
+    }
+    if (profile.savedPurposes.some((p) => p.toLowerCase() === clean.toLowerCase())) {
+      notify('此事由已在常用清單中');
+      return;
+    }
+    const { id: _id, updatedAt: _u, ...rest } = profile;
+    const saved = await saveUserProfile({ ...rest, savedPurposes: [...profile.savedPurposes, clean] }, database);
+    setProfile(saved);
+    notify(`已加入常用事由「${clean}」`);
+  };
+
+  const handleDeleteFavoritePurpose = async (purpose: string) => {
+    const { id: _id, updatedAt: _u, ...rest } = profile;
+    const saved = await saveUserProfile(
+      { ...rest, savedPurposes: profile.savedPurposes.filter((p) => p !== purpose) },
+      database
+    );
+    setProfile(saved);
+    notify(`已移除常用事由「${purpose}」`);
   };
 
   const handleExportExcel = async () => {
@@ -439,6 +521,8 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
             onCancelEdit={() => setEditingTrip(null)}
             onSaveTrip={handleSaveTrip}
             onAddFavoritePlace={handleAddPlace}
+            onAddFavoriteClient={handleAddFavoriteClient}
+            onAddFavoritePurpose={handleAddFavoritePurpose}
             onNotify={notify}
           />
         )}
@@ -447,8 +531,10 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
           <HistoryTab
             profile={profile}
             trips={historyTrips}
-            searchKeyword={searchKeyword}
-            onSearchChange={setSearchKeyword}
+            totalScopedCount={scopedTrips.length}
+            filters={{ ...historyFilters, monthKey: monthScope }}
+            onFiltersChange={handleHistoryFiltersChange}
+            onResetFilters={handleResetHistoryFilters}
             onEditTrip={(trip) => {
               setEditingTrip(trip);
               setActiveTab('record');
@@ -484,6 +570,10 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
             onSaveProfile={handleSaveProfile}
             onAddPlace={handleAddPlace}
             onDeletePlace={handleDeletePlace}
+            onAddClient={handleAddFavoriteClient}
+            onDeleteClient={handleDeleteFavoriteClient}
+            onAddPurpose={handleAddFavoritePurpose}
+            onDeletePurpose={handleDeleteFavoritePurpose}
             onClearAllData={handleClearAllData}
           />
         )}

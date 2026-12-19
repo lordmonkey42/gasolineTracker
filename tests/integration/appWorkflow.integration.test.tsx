@@ -130,7 +130,10 @@ describe('App UI + IndexedDB Integration Tests (IT-01 ~ IT-04)', () => {
     expect((destInput as HTMLInputElement).value).toBe('台北市信義區市府路1號');
 
     await user.type(screen.getByLabelText(/導航里程/), '15.2');
-    await user.type(screen.getByLabelText('拜訪客戶名稱'), '宏遠科技');
+    await user.type(screen.getByLabelText(/拜訪客戶名稱/), '宏遠科技');
+    await user.click(screen.getByRole('button', { name: /存為常用客戶/ }));
+    await user.click(screen.getByRole('button', { name: '合約簽署' }));
+    expect((screen.getByLabelText(/拜訪事由/) as HTMLInputElement).value).toBe('合約簽署');
 
     // Upload a valid PNG file as screenshot
     const pngBase64 = SAMPLE_PNG_DATA_URL.split(',')[1];
@@ -211,6 +214,55 @@ describe('App UI + IndexedDB Integration Tests (IT-01 ~ IT-04)', () => {
       expect(screen.getByTestId('kpi-trips').textContent).toBe('2');
       expect(screen.getByTestId('kpi-distance').textContent).toBe('42.0');
     });
+
+    await testDb.delete();
+  });
+
+  it('IT-04b: sorts and filters History list by mileage, vehicle type, and advanced origin/mileage range', async () => {
+    const testDb = createFreshTestDb('it04b');
+    await upsertTrip(
+      makeTestTrip({ tripId: 's1', date: '2026-12-18', origin: '台北總公司', destination: '板橋', clientName: '客戶甲', distanceKm: 12.0, vehicleType: 'car' }),
+      testDb
+    );
+    await upsertTrip(
+      makeTestTrip({ tripId: 's2', date: '2026-12-17', origin: '內湖園區', destination: '南港', clientName: '客戶乙', distanceKm: 5.5, vehicleType: 'scooter' }),
+      testDb
+    );
+    await upsertTrip(
+      makeTestTrip({ tripId: 's3', date: '2026-12-16', origin: '台北總公司', destination: '林口', clientName: '客戶丙', distanceKm: 26.0, vehicleType: 'car' }),
+      testDb
+    );
+
+    const user = userEvent.setup();
+    render(<App database={testDb} />);
+    await screen.findByText('MileLog 業務里程紀錄');
+    await user.click(screen.getByRole('tab', { name: /本機行程紀錄/ }));
+
+    // Sort by mileage descending -> 26.0, 12.0, 5.5
+    await user.selectOptions(screen.getByLabelText('排序依據'), 'distanceKm');
+    const getOrder = () =>
+      Array.from(screen.getByTestId('history-trip-list').querySelectorAll('[role="button"]')).map(
+        (el) => el.textContent || ''
+      );
+    expect(getOrder()[0]).toContain('客戶丙');
+    expect(getOrder()[2]).toContain('客戶乙');
+
+    // Toggle to ascending -> 5.5 first
+    await user.click(screen.getByLabelText('切換排序方向'));
+    expect(getOrder()[0]).toContain('客戶乙');
+
+    // Filter by scooter only
+    await user.selectOptions(screen.getByLabelText('篩選交通方式'), 'scooter');
+    expect(getOrder()).toHaveLength(1);
+    expect(getOrder()[0]).toContain('客戶乙');
+
+    // Reset and use advanced filter (origin + minKm)
+    await user.click(screen.getByRole('button', { name: /重設篩選/ }));
+    await user.click(screen.getByRole('button', { name: /進階篩選/ }));
+    await user.type(screen.getByLabelText('起點包含'), '總公司');
+    await user.type(screen.getByLabelText('最小里程 (km)'), '20');
+    expect(getOrder()).toHaveLength(1);
+    expect(getOrder()[0]).toContain('客戶丙');
 
     await testDb.delete();
   });

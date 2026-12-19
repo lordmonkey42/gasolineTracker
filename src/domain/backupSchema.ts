@@ -8,6 +8,8 @@ export interface BackupValidationResult {
   error?: string;
 }
 
+export const DEFAULT_PURPOSES = ['產品簡報', '報價洽談', '合約簽署', '例行拜訪', '現場勘查'];
+
 export function createDefaultProfile(): UserProfile {
   return {
     id: 'default',
@@ -21,8 +23,26 @@ export function createDefaultProfile(): UserProfile {
     carRatePerKm: 6,
     scooterRatePerKm: 3,
     defaultOriginAddress: '',
+    savedClients: [],
+    savedPurposes: [...DEFAULT_PURPOSES],
     updatedAt: new Date().toISOString()
   };
+}
+
+function normalizeStringList(raw: unknown, fallback: string[]): string[] {
+  if (!Array.isArray(raw)) return [...fallback];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of raw) {
+    if (typeof item === 'string') {
+      const clean = item.trim();
+      if (clean && !seen.has(clean.toLowerCase())) {
+        seen.add(clean.toLowerCase());
+        out.push(clean);
+      }
+    }
+  }
+  return out;
 }
 
 export function validateAndNormalizeBackup(rawInput: unknown): BackupValidationResult {
@@ -70,6 +90,8 @@ export function validateAndNormalizeBackup(rawInput: unknown): BackupValidationR
       typeof rawProfile.defaultOriginAddress === 'string'
         ? rawProfile.defaultOriginAddress
         : baseProfile.defaultOriginAddress,
+    savedClients: normalizeStringList(rawProfile.savedClients, baseProfile.savedClients),
+    savedPurposes: normalizeStringList(rawProfile.savedPurposes, baseProfile.savedPurposes),
     updatedAt: typeof rawProfile.updatedAt === 'string' ? rawProfile.updatedAt : new Date().toISOString()
   };
 

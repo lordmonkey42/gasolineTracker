@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatPlaceText, isDuplicatePlace, parsePlaceText } from '../../src/domain/placesParser';
-import { filterTrips, getAvailableMonths } from '../../src/domain/tripFilter';
+import { filterTrips, getAvailableMonths, queryTrips } from '../../src/domain/tripFilter';
 import { makeTestTrip } from '../helpers/samplePng';
 
 describe('placesParser & tripFilter (UT-07, UT-08)', () => {
@@ -40,5 +40,76 @@ describe('placesParser & tripFilter (UT-07, UT-08)', () => {
     expect(keywordAll.map((t) => t.tripId)).toEqual(['t1', 't3']);
 
     expect(getAvailableMonths(trips, '2026-12')).toEqual(['2026-12', '2026-11']);
+  });
+
+  it('UT-08b: supports multi-criteria filtering and sorting by origin, destination, departure/arrival time, mileage, and vehicle', () => {
+    const trips = [
+      makeTestTrip({
+        tripId: 'a',
+        date: '2026-12-18',
+        departureTime: '08:30',
+        arrivalTime: '09:10',
+        origin: '台北總公司',
+        destination: '板橋車站',
+        distanceKm: 12.5,
+        vehicleType: 'car'
+      }),
+      makeTestTrip({
+        tripId: 'b',
+        date: '2026-12-18',
+        departureTime: '14:00',
+        arrivalTime: '14:25',
+        origin: '內湖科技園區',
+        destination: '南港軟體園區',
+        distanceKm: 6.2,
+        vehicleType: 'scooter'
+      }),
+      makeTestTrip({
+        tripId: 'c',
+        date: '2026-12-19',
+        departureTime: '10:00',
+        arrivalTime: '11:05',
+        origin: '台北總公司',
+        destination: '林口物流中心',
+        distanceKm: 25.8,
+        vehicleType: 'car'
+      })
+    ];
+
+    // Sort by distance ascending & descending
+    expect(queryTrips(trips, { monthKey: '2026-12', sortBy: 'distanceKm', sortDir: 'asc' }).map((t) => t.tripId)).toEqual(['b', 'a', 'c']);
+    expect(queryTrips(trips, { monthKey: '2026-12', sortBy: 'distanceKm', sortDir: 'desc' }).map((t) => t.tripId)).toEqual(['c', 'a', 'b']);
+
+    // Sort by arrivalTime ascending
+    expect(queryTrips(trips, { monthKey: '2026-12', sortBy: 'arrivalTime', sortDir: 'asc' }).map((t) => t.tripId)).toEqual(['a', 'b', 'c']);
+
+    // Sort by vehicleType descending (scooter before car)
+    expect(queryTrips(trips, { monthKey: '2026-12', sortBy: 'vehicleType', sortDir: 'desc' })[0].tripId).toBe('b');
+
+    // Sort by origin & destination
+    expect(queryTrips(trips, { monthKey: '2026-12', sortBy: 'origin', sortDir: 'asc' })).toHaveLength(3);
+    expect(queryTrips(trips, { monthKey: '2026-12', sortBy: 'destination', sortDir: 'desc' })).toHaveLength(3);
+
+    // Filter by vehicleType
+    expect(queryTrips(trips, { monthKey: '2026-12', vehicleFilter: 'scooter' }).map((t) => t.tripId)).toEqual(['b']);
+
+    // Filter by origin, destination, mileage range, and time window
+    expect(
+      queryTrips(trips, {
+        monthKey: '2026-12',
+        originFilter: '總公司',
+        minKm: 15,
+        maxKm: 30
+      }).map((t) => t.tripId)
+    ).toEqual(['c']);
+
+    expect(
+      queryTrips(trips, {
+        monthKey: '2026-12',
+        destinationFilter: '板橋',
+        timeFrom: '08:00',
+        timeTo: '10:00'
+      }).map((t) => t.tripId)
+    ).toEqual(['a']);
   });
 });

@@ -108,18 +108,28 @@ async function withStorageFallback<T>(
   }
 }
 
+function ensureProfileDefaults(profile: UserProfile): UserProfile {
+  const defaults = createDefaultProfile();
+  return {
+    ...defaults,
+    ...profile,
+    savedClients: Array.isArray(profile.savedClients) ? profile.savedClients : defaults.savedClients,
+    savedPurposes: Array.isArray(profile.savedPurposes) ? profile.savedPurposes : defaults.savedPurposes
+  };
+}
+
 export async function getOrInitProfile(database: MileLogDatabase = db): Promise<UserProfile> {
   return withStorageFallback(
     database,
     async () => {
       const existing = await database.profile.get('default');
-      if (existing) return existing;
+      if (existing) return ensureProfileDefaults(existing);
       const fresh = createDefaultProfile();
       await database.profile.put(fresh);
       return fresh;
     },
     (store) => {
-      if (store.profile) return store.profile;
+      if (store.profile) return ensureProfileDefaults(store.profile);
       const fresh = createDefaultProfile();
       store.profile = fresh;
       return fresh;

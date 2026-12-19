@@ -1,23 +1,103 @@
-import type { TripRecord } from '../types/models';
+import type { SortDirection, TripFilterOptions, TripRecord, TripSortField } from '../types/models';
 
 export function sortTripsDesc(trips: readonly TripRecord[]): TripRecord[] {
+  return sortTrips(trips, 'departureTime', 'desc');
+}
+
+export function sortTripsAsc(trips: readonly TripRecord[]): TripRecord[] {
+  return sortTrips(trips, 'departureTime', 'asc');
+}
+
+export function sortTrips(
+  trips: readonly TripRecord[],
+  sortBy: TripSortField = 'departureTime',
+  sortDir: SortDirection = 'desc'
+): TripRecord[] {
+  const dir = sortDir === 'asc' ? 1 : -1;
   return [...trips].sort((a, b) => {
-    const cmpDate = b.date.localeCompare(a.date);
-    if (cmpDate !== 0) return cmpDate;
-    const cmpTime = b.departureTime.localeCompare(a.departureTime);
-    if (cmpTime !== 0) return cmpTime;
+    let cmp = 0;
+    switch (sortBy) {
+      case 'departureTime':
+        cmp = `${a.date} ${a.departureTime}`.localeCompare(`${b.date} ${b.departureTime}`);
+        break;
+      case 'arrivalTime':
+        cmp = `${a.date} ${a.arrivalTime}`.localeCompare(`${b.date} ${b.arrivalTime}`);
+        break;
+      case 'origin':
+        cmp = a.origin.localeCompare(b.origin, 'zh-Hant');
+        break;
+      case 'destination':
+        cmp = a.destination.localeCompare(b.destination, 'zh-Hant');
+        break;
+      case 'distanceKm':
+        cmp = a.distanceKm - b.distanceKm;
+        break;
+      case 'vehicleType':
+        cmp = a.vehicleType.localeCompare(b.vehicleType);
+        break;
+    }
+    if (cmp !== 0) return cmp * dir;
     return b.createdAt.localeCompare(a.createdAt);
   });
 }
 
-export function sortTripsAsc(trips: readonly TripRecord[]): TripRecord[] {
-  return [...trips].sort((a, b) => {
-    const cmpDate = a.date.localeCompare(b.date);
-    if (cmpDate !== 0) return cmpDate;
-    const cmpTime = a.departureTime.localeCompare(b.departureTime);
-    if (cmpTime !== 0) return cmpTime;
-    return a.createdAt.localeCompare(b.createdAt);
+export function queryTrips(
+  trips: readonly TripRecord[],
+  options: TripFilterOptions
+): TripRecord[] {
+  const {
+    monthKey,
+    keyword = '',
+    originFilter = '',
+    destinationFilter = '',
+    vehicleFilter = 'all',
+    minKm = '',
+    maxKm = '',
+    timeFrom = '',
+    timeTo = '',
+    sortBy = 'departureTime',
+    sortDir = 'desc'
+  } = options;
+
+  const q = keyword.trim().toLowerCase();
+  const originQ = originFilter.trim().toLowerCase();
+  const destQ = destinationFilter.trim().toLowerCase();
+  const minVal = minKm !== '' && minKm !== undefined ? Number(minKm) : Number.NaN;
+  const maxVal = maxKm !== '' && maxKm !== undefined ? Number(maxKm) : Number.NaN;
+
+  const filtered = trips.filter((trip) => {
+    const monthMatch = !monthKey || monthKey === 'all' || trip.monthKey === monthKey;
+    if (!monthMatch) return false;
+
+    if (vehicleFilter !== 'all' && trip.vehicleType !== vehicleFilter) return false;
+
+    if (originQ && !trip.origin.toLowerCase().includes(originQ)) return false;
+    if (destQ && !trip.destination.toLowerCase().includes(destQ)) return false;
+
+    if (Number.isFinite(minVal) && trip.distanceKm < minVal) return false;
+    if (Number.isFinite(maxVal) && trip.distanceKm > maxVal) return false;
+
+    if (timeFrom && trip.departureTime < timeFrom) return false;
+    if (timeTo && trip.arrivalTime > timeTo) return false;
+
+    if (q) {
+      const haystack = [
+        trip.date,
+        trip.origin,
+        trip.destination,
+        trip.clientName,
+        trip.purpose,
+        trip.routeSummary
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+
+    return true;
   });
+
+  return sortTrips(filtered, sortBy, sortDir);
 }
 
 export function filterTrips(
@@ -25,25 +105,7 @@ export function filterTrips(
   monthKey: string,
   keyword = ''
 ): TripRecord[] {
-  const q = keyword.trim().toLowerCase();
-  const filtered = trips.filter((trip) => {
-    const monthMatch = !monthKey || monthKey === 'all' || trip.monthKey === monthKey;
-    if (!monthMatch) return false;
-    if (!q) return true;
-    const haystack = [
-      trip.date,
-      trip.origin,
-      trip.destination,
-      trip.clientName,
-      trip.purpose,
-      trip.routeSummary
-    ]
-      .join(' ')
-      .toLowerCase();
-    return haystack.includes(q);
-  });
-
-  return sortTripsDesc(filtered);
+  return queryTrips(trips, { monthKey, keyword, sortBy: 'departureTime', sortDir: 'desc' });
 }
 
 export function getAvailableMonths(trips: readonly TripRecord[], currentMonth: string): string[] {

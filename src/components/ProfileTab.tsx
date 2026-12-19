@@ -10,6 +10,10 @@ interface ProfileTabProps {
   onSaveProfile: (updates: Omit<UserProfile, 'id' | 'updatedAt'>) => Promise<void>;
   onAddPlace: (label: string, address: string) => Promise<void>;
   onDeletePlace: (id: string) => Promise<void>;
+  onAddClient: (client: string) => Promise<void>;
+  onDeleteClient: (client: string) => Promise<void>;
+  onAddPurpose: (purpose: string) => Promise<void>;
+  onDeletePurpose: (purpose: string) => Promise<void>;
   onClearAllData: () => Promise<void>;
 }
 
@@ -20,6 +24,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   onSaveProfile,
   onAddPlace,
   onDeletePlace,
+  onAddClient,
+  onDeleteClient,
+  onAddPurpose,
+  onDeletePurpose,
   onClearAllData
 }) => {
   const [employeeName, setEmployeeName] = useState(profile.employeeName);
@@ -35,6 +43,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
   const [newLabel, setNewLabel] = useState('');
   const [newAddress, setNewAddress] = useState('');
+  const [newClient, setNewClient] = useState('');
+  const [newPurpose, setNewPurpose] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
@@ -69,7 +79,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       defaultOriginAddress: defaultOriginAddress.trim(),
       defaultVehicle,
       carRatePerKm: carRate,
-      scooterRatePerKm: scooterRate
+      scooterRatePerKm: scooterRate,
+      savedClients: profile.savedClients,
+      savedPurposes: profile.savedPurposes
     });
   };
 
@@ -315,6 +327,109 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               ))}
             </div>
           )}
+        </div>
+
+        {/* Saved Clients & Purposes Manager */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
+            <div className="pb-2 border-b border-slate-200">
+              <h2 className="text-sm font-semibold text-slate-900">常用拜訪客戶管理</h2>
+              <p className="text-xs text-slate-500">新增後將出現在行程表單的客戶下拉與快捷標籤</p>
+            </div>
+            <div className="flex gap-2 text-xs">
+              <input
+                type="text"
+                value={newClient}
+                onChange={(e) => setNewClient(e.target.value)}
+                placeholder="輸入常用客戶名稱"
+                aria-label="新增常用客戶名稱"
+                className="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2"
+              />
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!newClient.trim()) return;
+                  await onAddClient(newClient.trim());
+                  setNewClient('');
+                }}
+                className="px-3 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 shrink-0"
+              >
+                ＋ 新增客戶
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {profile.savedClients.length === 0 ? (
+                <span className="text-xs text-slate-400">尚未新增常用客戶</span>
+              ) : (
+                profile.savedClients.map((c) => (
+                  <span
+                    key={c}
+                    className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700"
+                  >
+                    {c}
+                    <button
+                      type="button"
+                      onClick={() => void onDeleteClient(c)}
+                      aria-label={`刪除常用客戶 ${c}`}
+                      className="text-slate-400 hover:text-red-600"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
+            <div className="pb-2 border-b border-slate-200">
+              <h2 className="text-sm font-semibold text-slate-900">常用拜訪事由管理</h2>
+              <p className="text-xs text-slate-500">新增後將出現在行程表單的事由下拉與快捷標籤</p>
+            </div>
+            <div className="flex gap-2 text-xs">
+              <input
+                type="text"
+                value={newPurpose}
+                onChange={(e) => setNewPurpose(e.target.value)}
+                placeholder="輸入常用事由（例：售後維護）"
+                aria-label="新增常用事由"
+                className="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2"
+              />
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!newPurpose.trim()) return;
+                  await onAddPurpose(newPurpose.trim());
+                  setNewPurpose('');
+                }}
+                className="px-3 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 shrink-0"
+              >
+                ＋ 新增事由
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {profile.savedPurposes.length === 0 ? (
+                <span className="text-xs text-slate-400">尚未新增常用事由</span>
+              ) : (
+                profile.savedPurposes.map((p) => (
+                  <span
+                    key={p}
+                    className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700"
+                  >
+                    {p}
+                    <button
+                      type="button"
+                      onClick={() => void onDeletePurpose(p)}
+                      aria-label={`刪除常用事由 ${p}`}
+                      className="text-slate-400 hover:text-red-600"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))
+              )}
+            </div>
+          </div>
         </div>
       </div>
 

@@ -23,6 +23,8 @@ interface TripFormTabProps {
   onCancelEdit: () => void;
   onSaveTrip: (trip: TripRecord, isEdit: boolean) => Promise<void>;
   onAddFavoritePlace: (label: string, address: string) => Promise<void>;
+  onAddFavoriteClient: (client: string) => Promise<void>;
+  onAddFavoritePurpose: (purpose: string) => Promise<void>;
   onNotify: (message: string) => void;
 }
 
@@ -41,6 +43,8 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
   onCancelEdit,
   onSaveTrip,
   onAddFavoritePlace,
+  onAddFavoriteClient,
+  onAddFavoritePurpose,
   onNotify
 }) => {
   const [form, setForm] = useState<TripFormInput>(() => ({
@@ -365,48 +369,105 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
               ))}
             </datalist>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label htmlFor="trip-client" className="block text-xs font-medium text-slate-600 mb-1">
-                  拜訪客戶名稱
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="trip-client" className="text-xs font-medium text-slate-600">
+                  拜訪客戶名稱（自由輸入或選常用）
                 </label>
-                <input
-                  id="trip-client"
-                  type="text"
-                  value={form.clientName}
-                  onChange={(e) => setForm({ ...form, clientName: e.target.value })}
-                  placeholder="輸入客戶或單位"
-                  className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label htmlFor="trip-vehicle" className="block text-xs font-medium text-slate-600 mb-1">
-                  交通工具
-                </label>
-                <select
-                  id="trip-vehicle"
-                  value={form.vehicleType}
-                  onChange={(e) => setForm({ ...form, vehicleType: e.target.value as 'car' | 'scooter' })}
-                  className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                <button
+                  type="button"
+                  onClick={() => void onAddFavoriteClient(form.clientName)}
+                  className="text-xs text-blue-600 hover:underline inline-flex items-center gap-0.5"
                 >
-                  <option value="car">汽車（NT$ {profile.carRatePerKm}/km）</option>
-                  <option value="scooter">機車（NT$ {profile.scooterRatePerKm}/km）</option>
-                </select>
+                  <Plus className="w-3 h-3" /> 存為常用客戶
+                </button>
               </div>
+              <input
+                id="trip-client"
+                type="text"
+                list="saved-clients-datalist"
+                value={form.clientName}
+                onChange={(e) => setForm({ ...form, clientName: e.target.value })}
+                placeholder="輸入客戶或單位，或點選下方常用客戶..."
+                className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              {profile.savedClients.length > 0 && (
+                <div className="flex flex-wrap gap-1.5" aria-label="常用客戶快捷">
+                  {profile.savedClients.map((c) => (
+                    <button
+                      key={`client_${c}`}
+                      type="button"
+                      onClick={() => setForm({ ...form, clientName: c })}
+                      className="text-xs px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:border-blue-500 hover:text-blue-700 transition"
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <datalist id="saved-clients-datalist">
+                {profile.savedClients.map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
             </div>
 
             <div>
-              <label htmlFor="trip-purpose" className="block text-xs font-medium text-slate-600 mb-1">
-                拜訪事由／備註
+              <label htmlFor="trip-vehicle" className="block text-xs font-medium text-slate-600 mb-1">
+                交通工具
               </label>
+              <select
+                id="trip-vehicle"
+                value={form.vehicleType}
+                onChange={(e) => setForm({ ...form, vehicleType: e.target.value as 'car' | 'scooter' })}
+                className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="car">汽車（NT$ {profile.carRatePerKm}/km）</option>
+                <option value="scooter">機車（NT$ {profile.scooterRatePerKm}/km）</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="trip-purpose" className="text-xs font-medium text-slate-600">
+                  拜訪事由／備註（自由輸入或選常用）
+                </label>
+                <button
+                  type="button"
+                  onClick={() => void onAddFavoritePurpose(form.purpose)}
+                  className="text-xs text-blue-600 hover:underline inline-flex items-center gap-0.5"
+                >
+                  <Plus className="w-3 h-3" /> 存為常用事由
+                </button>
+              </div>
               <input
                 id="trip-purpose"
                 type="text"
+                list="saved-purposes-datalist"
                 value={form.purpose}
                 onChange={(e) => setForm({ ...form, purpose: e.target.value })}
-                placeholder="例：產品簡報、合約簽署、現場勘查"
+                placeholder="例：產品簡報、合約簽署、現場勘查..."
                 className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
+              {profile.savedPurposes.length > 0 && (
+                <div className="flex flex-wrap gap-1.5" aria-label="常用事由快捷">
+                  {profile.savedPurposes.map((p) => (
+                    <button
+                      key={`purpose_${p}`}
+                      type="button"
+                      onClick={() => setForm({ ...form, purpose: p })}
+                      className="text-xs px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:border-blue-500 hover:text-blue-700 transition"
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <datalist id="saved-purposes-datalist">
+                {profile.savedPurposes.map((p) => (
+                  <option key={p} value={p} />
+                ))}
+              </datalist>
             </div>
           </div>
         </div>
