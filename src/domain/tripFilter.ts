@@ -66,8 +66,11 @@ export function queryTrips(
   const maxVal = maxKm !== '' && maxKm !== undefined ? Number(maxKm) : Number.NaN;
 
   const filtered = trips.filter((trip) => {
-    const monthMatch = !monthKey || monthKey === 'all' || trip.monthKey === monthKey;
-    if (!monthMatch) return false;
+    const scopeMatch =
+      !monthKey ||
+      monthKey === 'all' ||
+      (/^\d{4}$/.test(monthKey) ? trip.date.startsWith(`${monthKey}-`) : trip.monthKey === monthKey);
+    if (!scopeMatch) return false;
 
     if (vehicleFilter !== 'all' && trip.vehicleType !== vehicleFilter) return false;
 
@@ -114,4 +117,21 @@ export function getAvailableMonths(trips: readonly TripRecord[], currentMonth: s
     if (trip.monthKey) set.add(trip.monthKey);
   }
   return Array.from(set).sort((a, b) => b.localeCompare(a));
+}
+
+export function getAvailableYears(trips: readonly TripRecord[], currentYear: string): string[] {
+  const set = new Set<string>([currentYear]);
+  for (const trip of trips) {
+    if (trip.date && /^\d{4}/.test(trip.date)) {
+      set.add(trip.date.slice(0, 4));
+    }
+  }
+  return Array.from(set).sort((a, b) => b.localeCompare(a));
+}
+
+export function formatPeriodLabel(periodScope: string): string {
+  if (!periodScope || periodScope === 'all') return '全部累計紀錄';
+  if (/^\d{4}$/.test(periodScope)) return `${periodScope} 年整年`;
+  if (/^\d{4}-\d{2}$/.test(periodScope)) return periodScope.replace('-', ' 年 ') + ' 月';
+  return periodScope;
 }

@@ -207,8 +207,20 @@ describe('App UI + IndexedDB Integration Tests (IT-01 ~ IT-04)', () => {
       expect(screen.getByTestId('kpi-distance').textContent).toBe('12.0');
     });
 
-    // Switch to all months and verify November trip is visible
+    // Switch to whole-year 2026 and verify both December and November 2026 trips are included
     await user.clear(searchInput);
+    await user.selectOptions(screen.getByLabelText('選擇統計月份'), '2026');
+    await waitFor(() => {
+      expect(screen.getByTestId('kpi-trips').textContent).toBe('2');
+      expect(screen.getByTestId('kpi-distance').textContent).toBe('42.0');
+    });
+
+    // Verify Export tab reflects whole-year filename & period label
+    await user.click(screen.getByRole('tab', { name: /本機匯出/ }));
+    expect(screen.getByTestId('excel-filename').textContent).toContain('2026年_');
+    expect(screen.getByText(/彙整目前區間（2026 年整年）/)).toBeInTheDocument();
+
+    // Switch to all months as well
     await user.selectOptions(screen.getByLabelText('選擇統計月份'), 'all');
     await waitFor(() => {
       expect(screen.getByTestId('kpi-trips').textContent).toBe('2');

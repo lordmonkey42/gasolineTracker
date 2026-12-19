@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatPlaceText, isDuplicatePlace, parsePlaceText } from '../../src/domain/placesParser';
-import { filterTrips, getAvailableMonths, queryTrips } from '../../src/domain/tripFilter';
+import { filterTrips, formatPeriodLabel, getAvailableMonths, getAvailableYears, queryTrips } from '../../src/domain/tripFilter';
 import { makeTestTrip } from '../helpers/samplePng';
 
 describe('placesParser & tripFilter (UT-07, UT-08)', () => {
@@ -111,5 +111,22 @@ describe('placesParser & tripFilter (UT-07, UT-08)', () => {
         timeTo: '10:00'
       }).map((t) => t.tripId)
     ).toEqual(['a']);
+  });
+
+  it('UT-08c: supports whole-year scope filtering, available year extraction, and period label formatting', () => {
+    const trips = [
+      makeTestTrip({ tripId: 'y26_12', date: '2026-12-18', monthKey: '2026-12' }),
+      makeTestTrip({ tripId: 'y26_05', date: '2026-05-10', monthKey: '2026-05' }),
+      makeTestTrip({ tripId: 'y25_11', date: '2025-11-02', monthKey: '2025-11' })
+    ];
+
+    expect(filterTrips(trips, '2026', '').map((t) => t.tripId)).toEqual(['y26_12', 'y26_05']);
+    expect(filterTrips(trips, '2025', '').map((t) => t.tripId)).toEqual(['y25_11']);
+    expect(getAvailableYears(trips, '2026')).toEqual(['2026', '2025']);
+
+    expect(formatPeriodLabel('2026')).toBe('2026 年整年');
+    expect(formatPeriodLabel('2026-12')).toBe('2026 年 12 月');
+    expect(formatPeriodLabel('all')).toBe('全部累計紀錄');
+    expect(formatPeriodLabel('自訂')).toBe('自訂');
   });
 });

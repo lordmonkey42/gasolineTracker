@@ -22,7 +22,7 @@ import {
 import { createDefaultProfile } from './domain/backupSchema';
 import { buildExportBaseFilename } from './domain/filename';
 import { summarizeTrips } from './domain/mileageCalc';
-import { filterTrips, getAvailableMonths, queryTrips } from './domain/tripFilter';
+import { filterTrips, formatPeriodLabel, getAvailableMonths, getAvailableYears, queryTrips } from './domain/tripFilter';
 import { generateExcelBuffer } from './exporters/excelExporter';
 import { generateWordBuffer } from './exporters/wordExporter';
 import {
@@ -109,6 +109,11 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
     [allTrips]
   );
 
+  const availableYears = useMemo(
+    () => getAvailableYears(allTrips, String(new Date().getFullYear())),
+    [allTrips]
+  );
+
   const scopedTrips = useMemo(
     () => filterTrips(allTrips, monthScope, ''),
     [allTrips, monthScope]
@@ -145,7 +150,11 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
     await reloadFromDb();
     setEditingTrip(null);
     setUnexportedChanges((c) => c + 1);
-    if (monthScope !== 'all' && trip.monthKey !== monthScope) {
+    const scopeMatchesTrip =
+      monthScope === 'all' ||
+      trip.monthKey === monthScope ||
+      (/^\d{4}$/.test(monthScope) && trip.date.startsWith(`${monthScope}-`));
+    if (!scopeMatchesTrip) {
       setMonthScope(trip.monthKey);
     }
     notify(isEdit ? `已更新行程：${trip.clientName || trip.destination}` : `已儲存行程（${trip.distanceKm.toFixed(1)} km）`);
@@ -233,7 +242,7 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
   };
 
   const handleExportExcel = async () => {
-    const periodLabel = monthScope === 'all' ? '全部累計紀錄' : monthScope;
+    const periodLabel = formatPeriodLabel(monthScope);
     const filename = `${buildExportBaseFilename(monthScope, profile)}.xlsx`;
     const bytes = await generateExcelBuffer({ periodLabel, profile, trips: scopedTrips });
     const mode = await writeBytesToHandleOrDownload(
@@ -258,7 +267,7 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
   };
 
   const handleExportWord = async () => {
-    const periodLabel = monthScope === 'all' ? '全部累計紀錄' : monthScope;
+    const periodLabel = formatPeriodLabel(monthScope);
     const filename = `${buildExportBaseFilename(monthScope, profile)}.docx`;
     const bytes = await generateWordBuffer({ periodLabel, profile, trips: scopedTrips });
     const mode = await writeBytesToHandleOrDownload(
@@ -382,16 +391,28 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
           <div className="flex items-center gap-2 flex-wrap">
             <select
               aria-label="選擇統計月份"
+              title="選擇統計月份或整年份"
               value={monthScope}
               onChange={(e) => setMonthScope(e.target.value)}
               className="text-xs bg-slate-50 text-slate-800 border border-slate-300 rounded-lg px-2.5 py-1.5"
             >
-              {availableMonths.map((m) => (
-                <option key={m} value={m}>
-                  {m.replace('-', ' 年 ')} 月
-                </option>
-              ))}
-              <option value="all">全部月份累計</option>
+              <optgroup label="依月份統計">
+                {availableMonths.map((m) => (
+                  <option key={m} value={m}>
+                    {m.replace('-', ' 年 ')} 月
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="依整年統計">
+                {availableYears.map((y) => (
+                  <option key={y} value={y}>
+                    {y} 年整年
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="全部">
+                <option value="all">全部紀錄累計</option>
+              </optgroup>
             </select>
             <button
               type="button"

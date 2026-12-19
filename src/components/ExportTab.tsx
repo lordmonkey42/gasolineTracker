@@ -3,7 +3,7 @@ import { Download, FileSpreadsheet, FileText, FolderSync, HardDriveDownload, Upl
 import type { ExportLogEntry, TripRecord, UserProfile } from '../types/models';
 import { buildExportBaseFilename } from '../domain/filename';
 import { calculateTripAllowance, getRateForVehicle, summarizeTrips } from '../domain/mileageCalc';
-import { sortTripsAsc } from '../domain/tripFilter';
+import { formatPeriodLabel, sortTripsAsc } from '../domain/tripFilter';
 import { supportsFileSystemAccess } from '../exporters/fileWriter';
 
 interface ExportTabProps {
@@ -46,7 +46,7 @@ export const ExportTab: React.FC<ExportTabProps> = ({
   const sortedTrips = sortTripsAsc(trips);
   const summary = summarizeTrips(sortedTrips, profile);
   const baseFilename = buildExportBaseFilename(monthScope, profile);
-  const periodLabel = monthScope === 'all' ? '全部累計紀錄' : monthScope;
+  const periodLabel = formatPeriodLabel(monthScope);
   const canBindLocal = supportsFileSystemAccess();
 
   const runAction = async (fn: () => Promise<void>) => {

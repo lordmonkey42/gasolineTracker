@@ -15,6 +15,7 @@ import { calculateTripAllowance, getRateForVehicle, roundKm } from '../domain/mi
 import { formatPlaceText, parsePlaceText } from '../domain/placesParser';
 import { validateTripInput } from '../domain/tripValidator';
 import { compressImageDataUrl, readFileAsDataUrl } from '../domain/imageUtils';
+import { ClockTimePicker } from './ClockTimePicker';
 
 interface TripFormTabProps {
   profile: UserProfile;
@@ -255,32 +256,20 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
                 />
                 {errors.date && <p className="text-xs text-red-600 mt-1">{errors.date}</p>}
               </div>
-              <div>
-                <label htmlFor="trip-start" className="block text-xs font-medium text-slate-600 mb-1">
-                  出發時間 *
-                </label>
-                <input
-                  id="trip-start"
-                  type="time"
-                  value={form.departureTime}
-                  onChange={(e) => setForm({ ...form, departureTime: e.target.value })}
-                  className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                {errors.departureTime && <p className="text-xs text-red-600 mt-1">{errors.departureTime}</p>}
-              </div>
-              <div>
-                <label htmlFor="trip-end" className="block text-xs font-medium text-slate-600 mb-1">
-                  結束時間 *
-                </label>
-                <input
-                  id="trip-end"
-                  type="time"
-                  value={form.arrivalTime}
-                  onChange={(e) => setForm({ ...form, arrivalTime: e.target.value })}
-                  className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                {errors.arrivalTime && <p className="text-xs text-red-600 mt-1">{errors.arrivalTime}</p>}
-              </div>
+              <ClockTimePicker
+                id="trip-start"
+                label="出發時間 *"
+                value={form.departureTime}
+                onChange={(next) => setForm((prev) => ({ ...prev, departureTime: next }))}
+                error={errors.departureTime}
+              />
+              <ClockTimePicker
+                id="trip-end"
+                label="結束時間 *"
+                value={form.arrivalTime}
+                onChange={(next) => setForm((prev) => ({ ...prev, arrivalTime: next }))}
+                error={errors.arrivalTime}
+              />
             </div>
 
             {/* Origin */}

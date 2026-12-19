@@ -9,10 +9,16 @@ export function sanitizeFilenamePart(part: string): string {
 }
 
 export function buildExportBaseFilename(
-  monthScope: string,
+  periodScope: string,
   profile: Pick<UserProfile, 'employeeName' | 'employeeId'>
 ): string {
-  const scopePart = sanitizeFilenamePart(monthScope === 'all' ? '全部紀錄' : monthScope) || '紀錄';
+  const rawScope =
+    periodScope === 'all'
+      ? '全部紀錄'
+      : /^\d{4}$/.test(periodScope)
+        ? `${periodScope}年`
+        : periodScope;
+  const scopePart = sanitizeFilenamePart(rawScope) || '紀錄';
   const namePart = sanitizeFilenamePart(profile.employeeName) || '業務人員';
   const idPart = sanitizeFilenamePart(profile.employeeId);
   return idPart

@@ -10,6 +10,9 @@ describe('filename & imageUtils (UT-09, UT-10, UT-11)', () => {
       buildExportBaseFilename('2026-12', { employeeName: '陳小明', employeeId: 'EMP-2048' })
     ).toBe('2026-12_陳小明_EMP-2048_交通里程紀錄');
     expect(
+      buildExportBaseFilename('2026', { employeeName: '陳小明', employeeId: 'EMP-2048' })
+    ).toBe('2026年_陳小明_EMP-2048_交通里程紀錄');
+    expect(
       buildExportBaseFilename('all', { employeeName: '林佳穎', employeeId: '' })
     ).toBe('全部紀錄_林佳穎_交通里程紀錄');
   });
