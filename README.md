@@ -20,7 +20,7 @@
 ## 文件導覽
 
 - [更新紀錄 (CHANGELOG.md)](CHANGELOG.md)
-- [圖文操作手冊 (docs/manual.html)](docs/manual.html)
+- [圖文操作手冊 (docs/manual.html)](docs/manual.html)（手動維護；打包 ZIP 時自動將圖片內嵌並隨附為 `操作手冊.html`）
 - [互動式原型 (docs/mockup.html)](docs/mockup.html)
 - [專案規劃書 (docs/project_plan.html)](docs/project_plan.html) · [測試計畫 (docs/test_plan.html)](docs/test_plan.html) · [未來擴充藍圖 (docs/future_enhancements.html)](docs/future_enhancements.html)
 

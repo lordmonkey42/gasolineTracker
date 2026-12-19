@@ -1,16 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import JSZip from 'jszip';
-import { generateManualHtml } from './build-manual.mjs';
 
 const rootDir = process.cwd();
 const distHtmlPath = path.join(rootDir, 'dist', 'index.html');
+const docsDir = path.join(rootDir, 'docs');
+const docsManualPath = path.join(docsDir, 'manual.html');
 const releaseDir = path.join(rootDir, 'release');
 const zipOutputPath = path.join(releaseDir, 'GasolineTracker_MVP.zip');
-const docsManualPath = path.join(rootDir, 'docs', 'manual.html');
 
 if (!fs.existsSync(distHtmlPath)) {
   console.error('找不到 dist/index.html，請先執行 npm run build');
+  process.exit(1);
+}
+
+if (!fs.existsSync(docsManualPath)) {
+  console.error('找不到 docs/manual.html，請先準備手動維護的操作手冊');
   process.exit(1);
 }
 
@@ -18,10 +23,36 @@ const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf-
 const releaseVersion = (process.env.RELEASE_TAG || pkg.version || '0.0.3').trim();
 const displayVersion = /^v/i.test(releaseVersion) ? releaseVersion : `v${releaseVersion}`;
 
-// Build self-contained offline HTML user manual with embedded screenshots & matching Change Note
-const manualHtml = generateManualHtml({ rootDir, version: releaseVersion });
-fs.mkdirSync(path.dirname(docsManualPath), { recursive: true });
-fs.writeFileSync(docsManualPath, manualHtml, 'utf-8');
+/**
+ * Reads the manually maintained docs/manual.html (without modifying it on disk)
+ * and inlines any local image references (e.g. manual-assets/*.png) into Base64
+ * for the bundled ZIP copy so 操作手冊.html works as a single offline file.
+ */
+function buildOfflineManualForZip(manualPath) {
+  const rawHtml = fs.readFileSync(manualPath, 'utf-8');
+  const baseDir = path.dirname(manualPath);
+  return rawHtml.replace(
+    /(<img\b[^>]*\bsrc=["'])([^"']+)(["'][^>]*>)/gi,
+    (full, prefix, src, suffix) => {
+      if (/^(data:|https?:|\/\/)/i.test(src)) return full;
+      const imgFile = path.resolve(baseDir, src);
+      if (!fs.existsSync(imgFile)) return full;
+      const ext = path.extname(imgFile).toLowerCase();
+      const mime =
+        ext === '.jpg' || ext === '.jpeg'
+          ? 'image/jpeg'
+          : ext === '.webp'
+            ? 'image/webp'
+            : ext === '.svg'
+              ? 'image/svg+xml'
+              : 'image/png';
+      const b64 = fs.readFileSync(imgFile).toString('base64');
+      return `${prefix}data:${mime};base64,${b64}${suffix}`;
+    }
+  );
+}
+
+const bundledManualHtml = buildOfflineManualForZip(docsManualPath);
 
 const readmeContent = `MileLog — 業務外出交通里程紀錄工具（${displayVersion} 本機靜態版）
 ========================================================
@@ -50,7 +81,7 @@ const htmlContent = fs.readFileSync(distHtmlPath);
 const zip = new JSZip();
 const folder = zip.folder('GasolineTracker_MVP');
 folder.file('index.html', htmlContent);
-folder.file('操作手冊.html', manualHtml);
+folder.file('操作手冊.html', bundledManualHtml);
 folder.file('使用說明.txt', readmeContent);
 
 fs.mkdirSync(releaseDir, { recursive: true });
@@ -62,4 +93,4 @@ const zipBuffer = await zip.generateAsync({
 
 fs.writeFileSync(zipOutputPath, zipBuffer);
 const sizeKb = (zipBuffer.length / 1024).toFixed(1);
-console.log(`✅ 已成功打包 (${displayVersion})：${zipOutputPath} (${sizeKb} KB，內含操作手冊.html)`);
+console.log(`✅ 已成功打包 (${displayVersion})：${zipOutputPath} (${sizeKb} KB，已隨附 docs/manual.html)`);
