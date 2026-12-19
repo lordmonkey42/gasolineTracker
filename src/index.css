@@ -61,6 +61,22 @@
   background-color: #efefed;
 }
 
+.step-badge {
+  background-color: #37352f;
+  color: #ffffff;
+}
+
+.step-badge-done {
+  background-color: #2f6f4e;
+  color: #ffffff;
+}
+
+.step-card {
+  background-color: #f7f7f5;
+  border: 1px solid #e9e9e7;
+  border-radius: 10px;
+}
+
 /* ==================== ANIMAL CROSSING: NEW HORIZONS (動森) THEME ==================== */
 [data-theme="acnh"],
 [data-theme="acnh"] body {
@@ -258,6 +274,24 @@
   border: 2px solid #faf6ea;
   border-radius: 9999px;
   box-shadow: 0 6px 18px rgba(90, 70, 54, 0.22);
+}
+
+[data-theme="acnh"] .step-badge {
+  background-color: #4ab89e;
+  color: #ffffff;
+  box-shadow: 0 2px 0 #31917a;
+}
+
+[data-theme="acnh"] .step-badge-done {
+  background-color: #3d9a72;
+  color: #ffffff;
+  box-shadow: 0 2px 0 #2b7a58;
+}
+
+[data-theme="acnh"] .step-card {
+  background-color: #f3faf1;
+  border: 2px solid #d6ead4;
+  border-radius: 22px;
 }
 
 /* ==================== ARC BROWSER GLASSMORPHISM THEME ==================== */
@@ -478,4 +512,21 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 14px;
   box-shadow: 0 10px 28px rgba(30, 27, 75, 0.24);
+}
+
+[data-theme="arc"] .step-badge {
+  background-image: linear-gradient(135deg, #ec4899 0%, #8b5cf6 55%, #6366f1 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);
+}
+
+[data-theme="arc"] .step-badge-done {
+  background-image: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
+  color: #ffffff;
+}
+
+[data-theme="arc"] .step-card {
+  background-color: rgba(255, 255, 255, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 18px;
 }

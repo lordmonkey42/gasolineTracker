@@ -471,139 +471,189 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
           </span>
         </div>
 
-        {/* Step 1: Notion Callout Block */}
-        <div className="rounded-lg bg-[#F7F7F5] border border-[#EDEDEB] p-4 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#37352F]">步驟 1 · 開啟原版 Google 地圖確認導航路線與里程</span>
-            <span className="text-[11px] text-[#787774]">免費官方連結 · 免設定</span>
-          </div>
-          <a
-            href={mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium py-2 px-4 rounded-md bg-white border border-[#DFDFDC] text-[#37352F] hover:bg-[#EFEFED] transition"
-          >
-            在原版 Google 地圖開啟導航路線 <ExternalLink className="w-3.5 h-3.5 text-[#787774]" />
-          </a>
-          <p className="text-xs text-[#787774] leading-relaxed">
-            點擊後直接帶入起終點與交通方式；選好實際路線後，於電腦按{' '}
-            <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#DFDFDC] font-mono text-[#37352F]">Win+Shift+S</kbd>
-            （Mac 按{' '}
-            <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#DFDFDC] font-mono text-[#37352F]">Cmd+Shift+4</kbd>
-            ）截下 Google 地圖畫面。
-          </p>
-        </div>
-
-        {/* Step 2: Distance & Route */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div>
-            <label htmlFor="trip-km" className="block font-medium text-[#787774] mb-1">
-              步驟 2 · Google 地圖導航里程（km）*
-            </label>
-            <input
-              id="trip-km"
-              type="number"
-              min="0"
-              step="0.1"
-              value={form.distanceKm}
-              onChange={(e) => setForm({ ...form, distanceKm: e.target.value })}
-              placeholder="例如：12.5"
-              className="notion-input w-full px-3 py-2 font-semibold tabular-nums"
-            />
-            {errors.distanceKm && <p className="text-xs text-[#EB5757] mt-1">{errors.distanceKm}</p>}
-          </div>
-          <div>
-            <label htmlFor="trip-route" className="block font-medium text-[#787774] mb-1">
-              主要行駛路線（選填）
-            </label>
-            <input
-              id="trip-route"
-              type="text"
-              value={form.routeSummary}
-              onChange={(e) => setForm({ ...form, routeSummary: e.target.value })}
-              placeholder="例：市民大道高架、國道一號"
-              className="notion-input w-full px-3 py-2"
-            />
-          </div>
-        </div>
-
-        {/* Step 3: Notion Image Block */}
-        <div className="space-y-2.5">
-          <div className="text-xs font-semibold text-[#37352F]">步驟 3 · 貼上或上傳原版 Google 地圖截圖</div>
-
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setIsDragging(false);
-              const file = e.dataTransfer.files?.[0];
-              if (file && file.type.startsWith('image/')) {
-                void handleImageBlob(file, '拖曳上傳');
-              }
-            }}
-            className={`rounded-lg border border-dashed p-6 text-center space-y-2.5 transition ${
-              isDragging
-                ? 'border-[#2383E2] bg-[#2383E2]/5'
-                : 'border-[#D3D1CB] bg-[#FBFBFA] hover:bg-[#F7F7F5]'
-            }`}
-          >
-            <div className="text-xs font-medium text-[#37352F]">
-              直接按{' '}
-              <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#DFDFDC] font-mono">Ctrl + V</kbd>{' '}
-              貼上截圖，或拖曳圖片至此區
-            </div>
-            <p className="text-xs text-[#787774]">
-              支援電腦剪貼簿貼圖，以及手機／平板直接從相簿選取 Google 地圖截圖
-            </p>
-            <div className="pt-1">
-              <label className="inline-flex items-center gap-1.5 text-xs font-medium py-1.5 px-3.5 rounded-md border border-[#DFDFDC] bg-white text-[#37352F] hover:bg-[#EFEFED] transition cursor-pointer">
-                <ImagePlus className="w-3.5 h-3.5 text-[#787774]" strokeWidth={1.6} /> 從本機或手機相簿選取圖片
-                <input
-                  type="file"
-                  accept="image/*"
-                  aria-label="上傳地圖截圖"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void handleImageBlob(file, '相簿／檔案選取');
-                    e.target.value = '';
-                  }}
-                />
-              </label>
-            </div>
-          </div>
-
-          {screenshotDataUrl && (
-            <div className="rounded-lg border border-[#E9E9E7] bg-[#FBFBFA] p-3 space-y-2">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span className="text-xs font-medium text-[#37352F]">
-                    已附加路線截圖（{screenshotSource} · 匯出 Word / Excel 自動內嵌）
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setScreenshotDataUrl(null);
-                    setScreenshotSource('');
-                  }}
-                  className="text-xs text-[#EB5757] hover:underline inline-flex items-center gap-1"
-                >
-                  <Trash2 className="w-3.5 h-3.5" /> 移除截圖
-                </button>
+        {/* Vertical 3-Step Visual Stepper */}
+        <div className="space-y-3.5">
+          {/* Step 1 Card */}
+          <div className="step-card p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="step-badge w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center shrink-0">
+                  1
+                </span>
+                <span className="text-sm font-semibold text-[#37352F]">
+                  步驟 1 · 開啟原版 Google 地圖確認導航路線與里程
+                </span>
               </div>
-              <img
-                src={screenshotDataUrl}
-                alt="Google 地圖路線截圖預覽"
-                className="w-full max-h-56 object-contain rounded border border-[#E9E9E7] bg-white"
-              />
+              <span className="text-[11px] px-2 py-0.5 rounded bg-[#F1F1EF] text-[#787774]">
+                免費官方連結 · 免設定
+              </span>
             </div>
-          )}
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium py-2.5 px-4 rounded-md bg-white border border-[#DFDFDC] text-[#37352F] hover:bg-[#EFEFED] transition"
+            >
+              在原版 Google 地圖開啟導航路線 <ExternalLink className="w-3.5 h-3.5 text-[#787774]" />
+            </a>
+            <p className="text-xs text-[#787774] leading-relaxed">
+              點擊後直接帶入起終點與交通方式；選好實際路線後，於電腦按{' '}
+              <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#DFDFDC] font-mono text-[#37352F]">Win+Shift+S</kbd>
+              （Mac 按{' '}
+              <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#DFDFDC] font-mono text-[#37352F]">Cmd+Shift+4</kbd>
+              ）截下 Google 地圖畫面。
+            </p>
+          </div>
+
+          {/* Step 2 Card */}
+          <div className="step-card p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={`${safeKm > 0 ? 'step-badge-done' : 'step-badge'} w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center shrink-0 transition`}
+                >
+                  {safeKm > 0 ? '✓' : '2'}
+                </span>
+                <span className="text-sm font-semibold text-[#37352F]">
+                  步驟 2 · 填入導航里程與主要路線
+                </span>
+              </div>
+              {safeKm > 0 && (
+                <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium tabular-nums">
+                  已填 {safeKm.toFixed(1)} km
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label htmlFor="trip-km" className="block font-medium text-[#787774] mb-1">
+                  Google 地圖導航里程（km）*
+                </label>
+                <input
+                  id="trip-km"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  value={form.distanceKm}
+                  onChange={(e) => setForm({ ...form, distanceKm: e.target.value })}
+                  placeholder="例如：12.5"
+                  className="notion-input w-full px-3 py-2 font-semibold tabular-nums"
+                />
+                {errors.distanceKm && <p className="text-xs text-[#EB5757] mt-1">{errors.distanceKm}</p>}
+              </div>
+              <div>
+                <label htmlFor="trip-route" className="block font-medium text-[#787774] mb-1">
+                  主要行駛路線（選填）
+                </label>
+                <input
+                  id="trip-route"
+                  type="text"
+                  value={form.routeSummary}
+                  onChange={(e) => setForm({ ...form, routeSummary: e.target.value })}
+                  placeholder="例：市民大道高架、國道一號"
+                  className="notion-input w-full px-3 py-2"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Step 3 Card */}
+          <div className="step-card p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={`${screenshotDataUrl ? 'step-badge-done' : 'step-badge'} w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center shrink-0 transition`}
+                >
+                  {screenshotDataUrl ? '✓' : '3'}
+                </span>
+                <span className="text-sm font-semibold text-[#37352F]">
+                  步驟 3 · 貼上或上傳原版 Google 地圖截圖
+                </span>
+              </div>
+              {screenshotDataUrl ? (
+                <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">
+                  已附截圖
+                </span>
+              ) : (
+                <span className="text-[11px] text-[#9B9A97]">支援 Ctrl+V ／ 拖曳 ／ 相簿</span>
+              )}
+            </div>
+
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                const file = e.dataTransfer.files?.[0];
+                if (file && file.type.startsWith('image/')) {
+                  void handleImageBlob(file, '拖曳上傳');
+                }
+              }}
+              className={`rounded-lg border border-dashed p-5 text-center space-y-2.5 transition ${
+                isDragging
+                  ? 'border-[#2383E2] bg-[#2383E2]/5'
+                  : 'border-[#D3D1CB] bg-white/80 hover:bg-white'
+              }`}
+            >
+              <div className="text-xs font-medium text-[#37352F]">
+                直接按{' '}
+                <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#DFDFDC] font-mono">Ctrl + V</kbd>{' '}
+                貼上截圖，或拖曳圖片至此區
+              </div>
+              <p className="text-xs text-[#787774]">
+                支援電腦剪貼簿貼圖，以及手機／平板直接從相簿選取 Google 地圖截圖
+              </p>
+              <div className="pt-1">
+                <label className="inline-flex items-center gap-1.5 text-xs font-medium py-1.5 px-3.5 rounded-md border border-[#DFDFDC] bg-white text-[#37352F] hover:bg-[#EFEFED] transition cursor-pointer">
+                  <ImagePlus className="w-3.5 h-3.5 text-[#787774]" strokeWidth={1.6} /> 從本機或手機相簿選取圖片
+                  <input
+                    type="file"
+                    accept="image/*"
+                    aria-label="上傳地圖截圖"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void handleImageBlob(file, '相簿／檔案選取');
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+
+            {screenshotDataUrl && (
+              <div className="rounded-lg border border-[#E9E9E7] bg-white p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span className="text-xs font-medium text-[#37352F]">
+                      已附加路線截圖（{screenshotSource} · 匯出 Word / Excel 自動內嵌）
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setScreenshotDataUrl(null);
+                      setScreenshotSource('');
+                    }}
+                    className="text-xs text-[#EB5757] hover:underline inline-flex items-center gap-1"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> 移除截圖
+                  </button>
+                </div>
+                <img
+                  src={screenshotDataUrl}
+                  alt="Google 地圖路線截圖預覽"
+                  className="w-full max-h-56 object-contain rounded border border-[#E9E9E7] bg-white"
+                />
+              </div>
+            )}
+          </div>
         </div>
 
         <button
