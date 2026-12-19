@@ -4,6 +4,7 @@ import {
   ClipboardList,
   Download,
   FilePlus2,
+  Leaf,
   Menu,
   SlidersHorizontal,
   User,
@@ -46,6 +47,19 @@ import { ExportTab } from './components/ExportTab';
 import { ProfileTab } from './components/ProfileTab';
 
 type TabKey = 'record' | 'history' | 'export' | 'profile';
+export type AppTheme = 'notion' | 'acnh';
+
+const THEME_STORAGE_KEY = 'milelog_ui_theme';
+
+function loadSavedTheme(): AppTheme {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'acnh' || saved === 'notion') return saved;
+  } catch {
+    // Ignore storage errors under strict file:// settings
+  }
+  return 'notion';
+}
 
 interface AppProps {
   database?: MileLogDatabase;
@@ -83,6 +97,16 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
   const [loaded, setLoaded] = useState(false);
   const [fallbackStorageActive, setFallbackStorageActive] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<AppTheme>(loadSavedTheme);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
 
   const notify = useCallback((message: string) => {
     const id = Date.now() + Math.random();
@@ -420,7 +444,7 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#37352F] flex">
+    <div className="app-shell min-h-screen bg-white text-[#37352F] flex">
       {/* Mobile Sidebar Backdrop */}
       {mobileMenuOpen && (
         <div
@@ -429,9 +453,9 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
         />
       )}
 
-      {/* Notion-Style Left Workspace Sidebar */}
+      {/* Workspace Sidebar */}
       <aside
-        className={`fixed md:sticky top-0 left-0 z-50 md:z-auto h-screen w-64 shrink-0 bg-[#F7F7F5] border-r border-[#EDEDEB] flex flex-col justify-between transition-transform duration-200 ${
+        className={`app-sidebar fixed md:sticky top-0 left-0 z-50 md:z-auto h-screen w-64 shrink-0 bg-[#F7F7F5] border-r border-[#EDEDEB] flex flex-col justify-between transition-transform duration-200 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
@@ -439,8 +463,12 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
           {/* Workspace Header */}
           <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-md hover:bg-[#EFEFED] transition">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-md bg-[#37352F] text-white flex items-center justify-center shrink-0">
-                <BookOpen className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <div className="app-brand-badge w-7 h-7 rounded-md bg-[#37352F] text-white flex items-center justify-center shrink-0 transition-all">
+                {theme === 'acnh' ? (
+                  <Leaf className="w-3.5 h-3.5" strokeWidth={2} />
+                ) : (
+                  <BookOpen className="w-3.5 h-3.5" strokeWidth={1.75} />
+                )}
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-[#37352F] truncate">
@@ -464,7 +492,7 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
           {/* Primary Navigation */}
           <div className="space-y-1">
             <div className="px-2.5 pb-1 text-[11px] font-medium text-[#9B9A97]">工作區頁面</div>
-            <nav className="space-y-0.5" role="tablist" aria-orientation="vertical">
+            <nav className="space-y-1" role="tablist" aria-orientation="vertical">
               {navItems.map((item) => {
                 const isActive = activeTab === item.key;
                 return (
@@ -474,7 +502,7 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => handleSelectTab(item.key)}
-                    className={`w-full text-left text-[13px] px-2.5 py-1.5 rounded-md flex items-center justify-between gap-2 transition ${
+                    className={`app-sidebar-tab w-full text-left text-[13px] px-3 py-1.5 rounded-md flex items-center justify-between gap-2 transition ${
                       isActive
                         ? 'bg-[#EFEFED] text-[#37352F] font-medium'
                         : 'text-[#5A5955] hover:bg-[#EFEFED] hover:text-[#37352F]'
@@ -485,7 +513,7 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
                       <span className="truncate">{item.label}</span>
                     </span>
                     {item.badge !== undefined && (
-                      <span className="text-[11px] px-1.5 py-0.2 rounded text-[#787774] bg-[#E8E7E4]/80 tabular-nums shrink-0">
+                      <span className="tab-count-badge text-[11px] px-1.5 py-0.2 rounded text-[#787774] bg-[#E8E7E4]/80 tabular-nums shrink-0">
                         {item.badge}
                       </span>
                     )}
@@ -523,10 +551,10 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
         </div>
       </aside>
 
-      {/* Main Document Column (Stark White Canvas) */}
-      <div className="flex-1 min-w-0 flex flex-col bg-white">
-        {/* Minimal Notion Top Breadcrumb Bar */}
-        <header className="sticky top-0 z-30 h-12 bg-white/95 backdrop-blur-xs border-b border-[#F1F1EF] px-4 sm:px-8 flex items-center justify-between gap-3">
+      {/* Main Document Column */}
+      <div className="app-main-pane flex-1 min-w-0 flex flex-col bg-white">
+        {/* Top Breadcrumb & Controls Bar */}
+        <header className="app-topbar sticky top-0 z-30 h-12 bg-white/95 backdrop-blur-xs border-b border-[#F1F1EF] px-4 sm:px-8 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0 text-xs">
             <button
               type="button"
@@ -544,12 +572,56 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {/* Theme Switcher: Notion / 動森 */}
+            <div
+              role="group"
+              aria-label="切換介面風格"
+              className={`inline-flex items-center p-0.5 border text-xs transition ${
+                theme === 'acnh'
+                  ? 'rounded-full bg-[#F0F8EA] border-[#CFE5C7]'
+                  : 'rounded-md bg-[#F7F7F5] border-[#E9E9E7]'
+              }`}
+            >
+              <button
+                type="button"
+                aria-pressed={theme === 'notion'}
+                onClick={() => setTheme('notion')}
+                className={`px-2.5 py-1 text-[11px] font-medium inline-flex items-center gap-1 transition ${
+                  theme === 'acnh' ? 'rounded-full' : 'rounded'
+                } ${
+                  theme === 'notion'
+                    ? 'bg-white text-[#37352F] shadow-2xs'
+                    : 'text-[#84705E] hover:text-[#5A4636]'
+                }`}
+              >
+                <BookOpen className="w-3 h-3" strokeWidth={1.7} /> Notion
+              </button>
+              <button
+                type="button"
+                aria-pressed={theme === 'acnh'}
+                onClick={() => setTheme('acnh')}
+                className={`px-2.5 py-1 text-[11px] font-medium inline-flex items-center gap-1 transition ${
+                  theme === 'acnh' ? 'rounded-full' : 'rounded'
+                } ${
+                  theme === 'acnh'
+                    ? 'bg-[#4AB89E] text-white shadow-2xs'
+                    : 'text-[#787774] hover:text-[#37352F]'
+                }`}
+              >
+                <Leaf className="w-3 h-3" strokeWidth={1.8} /> 動森
+              </button>
+            </div>
+
             <select
               aria-label="選擇統計月份"
               title="選擇統計月份或整年份"
               value={monthScope}
               onChange={(e) => setMonthScope(e.target.value)}
-              className="text-xs bg-white text-[#37352F] border border-[#E9E9E7] hover:bg-[#F7F7F5] rounded-md px-2.5 py-1.5 focus:outline-none focus:border-[#2383E2] transition"
+              className={`text-xs bg-white text-[#37352F] border hover:bg-[#F7F7F5] px-2.5 py-1.5 focus:outline-none transition ${
+                theme === 'acnh'
+                  ? 'rounded-full border-[#E3DBC4] focus:border-[#4AB89E]'
+                  : 'rounded-md border-[#E9E9E7] focus:border-[#2383E2]'
+              }`}
             >
               <optgroup label="依月份統計">
                 {availableMonths.map((m) => (
@@ -576,21 +648,21 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
               className="notion-ghost-btn text-xs px-2.5 py-1.5 inline-flex items-center gap-1.5 text-[#5A5955]"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.6} />
-              <span className="hidden sm:inline">編輯使用者資料</span>
+              <span className="hidden lg:inline">編輯使用者資料</span>
             </button>
           </div>
         </header>
 
         {/* Spacious Document-Focused Page Canvas */}
         <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-10 py-6 sm:py-9 space-y-7 min-w-0">
-          {/* Notion Document Title & Property Summary Strip */}
+          {/* Document Title & Summary Strip */}
           <div className="space-y-5">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-2.5 flex-wrap">
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#37352F]">
                   {activePageMeta[activeTab].title}
                 </h1>
-                <span className="text-[11px] px-2 py-0.5 rounded bg-[#F1F1EF] text-[#787774]">
+                <span className="text-[11px] px-2.5 py-0.5 rounded bg-[#F1F1EF] text-[#787774]">
                   {formatPeriodLabel(monthScope)}
                 </span>
               </div>
@@ -599,8 +671,8 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
               </p>
             </div>
 
-            {/* Clean Notion Summary Strip (Flat, Minimal, Generous Whitespace) */}
-            <section className="grid grid-cols-2 lg:grid-cols-4 border border-[#E9E9E7] rounded-lg divide-y lg:divide-y-0 divide-x divide-[#E9E9E7] bg-white overflow-hidden">
+            {/* Summary Strip */}
+            <section className="kpi-strip grid grid-cols-2 lg:grid-cols-4 border border-[#E9E9E7] rounded-lg divide-y lg:divide-y-0 divide-x divide-[#E9E9E7] bg-white overflow-hidden transition-all">
               <div className="p-3.5 sm:p-4 hover:bg-[#FBFBFA] transition">
                 <div className="text-[11px] text-[#787774]">區間累計里程</div>
                 <div className="mt-1 flex items-baseline gap-1">
@@ -648,80 +720,82 @@ export const App: React.FC<AppProps> = ({ database = defaultDb }) => {
             </section>
           </div>
 
-          {/* Active Tab Content */}
-          {activeTab === 'record' && (
-            <TripFormTab
-              profile={profile}
-              savedPlaces={savedPlaces}
-              editingTrip={editingTrip}
-              onCancelEdit={() => setEditingTrip(null)}
-              onSaveTrip={handleSaveTrip}
-              onAddFavoritePlace={handleAddPlace}
-              onAddFavoriteClient={handleAddFavoriteClient}
-              onAddFavoritePurpose={handleAddFavoritePurpose}
-              onNotify={notify}
-            />
-          )}
+          {/* Active Tab Content Surface (Flat in Notion, Bubbly White Card in 動森) */}
+          <div className="acnh-surface transition-all">
+            {activeTab === 'record' && (
+              <TripFormTab
+                profile={profile}
+                savedPlaces={savedPlaces}
+                editingTrip={editingTrip}
+                onCancelEdit={() => setEditingTrip(null)}
+                onSaveTrip={handleSaveTrip}
+                onAddFavoritePlace={handleAddPlace}
+                onAddFavoriteClient={handleAddFavoriteClient}
+                onAddFavoritePurpose={handleAddFavoritePurpose}
+                onNotify={notify}
+              />
+            )}
 
-          {activeTab === 'history' && (
-            <HistoryTab
-              profile={profile}
-              trips={historyTrips}
-              totalScopedCount={scopedTrips.length}
-              filters={{ ...historyFilters, monthKey: monthScope }}
-              onFiltersChange={handleHistoryFiltersChange}
-              onResetFilters={handleResetHistoryFilters}
-              onEditTrip={(trip) => {
-                setEditingTrip(trip);
-                setActiveTab('record');
-              }}
-              onDeleteTrip={handleDeleteTrip}
-            />
-          )}
+            {activeTab === 'history' && (
+              <HistoryTab
+                profile={profile}
+                trips={historyTrips}
+                totalScopedCount={scopedTrips.length}
+                filters={{ ...historyFilters, monthKey: monthScope }}
+                onFiltersChange={handleHistoryFiltersChange}
+                onResetFilters={handleResetHistoryFilters}
+                onEditTrip={(trip) => {
+                  setEditingTrip(trip);
+                  setActiveTab('record');
+                }}
+                onDeleteTrip={handleDeleteTrip}
+              />
+            )}
 
-          {activeTab === 'export' && (
-            <ExportTab
-              profile={profile}
-              monthScope={monthScope}
-              trips={scopedTrips}
-              exportLogs={exportLogs}
-              unexportedChanges={unexportedChanges}
-              boundExcelName={excelHandle?.name ?? null}
-              boundWordName={wordHandle?.name ?? null}
-              onExportExcel={handleExportExcel}
-              onExportWord={handleExportWord}
-              onExportBoth={handleExportBoth}
-              onBindExcelFile={handleBindExcel}
-              onBindWordFile={handleBindWord}
-              onExportJsonBackup={handleExportJsonBackup}
-              onImportJsonBackup={handleImportJsonBackup}
-            />
-          )}
+            {activeTab === 'export' && (
+              <ExportTab
+                profile={profile}
+                monthScope={monthScope}
+                trips={scopedTrips}
+                exportLogs={exportLogs}
+                unexportedChanges={unexportedChanges}
+                boundExcelName={excelHandle?.name ?? null}
+                boundWordName={wordHandle?.name ?? null}
+                onExportExcel={handleExportExcel}
+                onExportWord={handleExportWord}
+                onExportBoth={handleExportBoth}
+                onBindExcelFile={handleBindExcel}
+                onBindWordFile={handleBindWord}
+                onExportJsonBackup={handleExportJsonBackup}
+                onImportJsonBackup={handleImportJsonBackup}
+              />
+            )}
 
-          {activeTab === 'profile' && (
-            <ProfileTab
-              profile={profile}
-              savedPlaces={savedPlaces}
-              monthScope={monthScope}
-              onSaveProfile={handleSaveProfile}
-              onAddPlace={handleAddPlace}
-              onDeletePlace={handleDeletePlace}
-              onAddClient={handleAddFavoriteClient}
-              onDeleteClient={handleDeleteFavoriteClient}
-              onAddPurpose={handleAddFavoritePurpose}
-              onDeletePurpose={handleDeleteFavoritePurpose}
-              onClearAllData={handleClearAllData}
-            />
-          )}
+            {activeTab === 'profile' && (
+              <ProfileTab
+                profile={profile}
+                savedPlaces={savedPlaces}
+                monthScope={monthScope}
+                onSaveProfile={handleSaveProfile}
+                onAddPlace={handleAddPlace}
+                onDeletePlace={handleDeletePlace}
+                onAddClient={handleAddFavoriteClient}
+                onDeleteClient={handleDeleteFavoriteClient}
+                onAddPurpose={handleAddFavoritePurpose}
+                onDeletePurpose={handleDeleteFavoritePurpose}
+                onClearAllData={handleClearAllData}
+              />
+            )}
+          </div>
         </main>
       </div>
 
-      {/* Notion-style Subtle Toasts */}
+      {/* Subtle Toasts */}
       <div className="fixed bottom-4 right-4 z-50 space-y-2 max-w-xs" aria-live="polite">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="text-xs px-3.5 py-2.5 rounded-lg bg-[#37352F] text-white shadow-lg"
+            className="app-toast text-xs px-3.5 py-2.5 rounded-lg bg-[#37352F] text-white shadow-lg"
           >
             {t.message}
           </div>

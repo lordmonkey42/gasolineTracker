@@ -356,11 +356,11 @@ export const ClockTimePicker: React.FC<ClockTimePickerProps> = ({
                       y1={DIAL_CENTER}
                       x2={handTip.x}
                       y2={handTip.y}
-                      stroke="#2383E2"
+                      stroke="var(--picker-accent, #2383E2)"
                       strokeWidth="1.8"
                     />
-                    <circle cx={DIAL_CENTER} cy={DIAL_CENTER} r="3.5" fill="#2383E2" />
-                    <circle cx={handTip.x} cy={handTip.y} r="17" fill="#2383E2" />
+                    <circle cx={DIAL_CENTER} cy={DIAL_CENTER} r="3.5" fill="var(--picker-accent, #2383E2)" />
+                    <circle cx={handTip.x} cy={handTip.y} r="17" fill="var(--picker-accent, #2383E2)" />
                     {dialMode === 'minute' && !isExactFiveMinute && (
                       <circle cx={handTip.x} cy={handTip.y} r="2.8" fill="#ffffff" />
                     )}

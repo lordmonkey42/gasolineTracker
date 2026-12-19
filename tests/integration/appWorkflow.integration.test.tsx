@@ -278,4 +278,30 @@ describe('App UI + IndexedDB Integration Tests (IT-01 ~ IT-04)', () => {
 
     await testDb.delete();
   });
+
+  it('IT-04c: switches between Notion and Animal Crossing (動森) themes and persists selection', async () => {
+    window.localStorage.removeItem('milelog_ui_theme');
+    const testDb = createFreshTestDb('it04c');
+    const user = userEvent.setup();
+    const { unmount } = render(<App database={testDb} />);
+
+    await screen.findByText('MileLog 業務里程紀錄');
+    expect(document.documentElement.dataset.theme).toBe('notion');
+
+    const acnhBtn = screen.getByRole('button', { name: /動森/ });
+    await user.click(acnhBtn);
+    expect(document.documentElement.dataset.theme).toBe('acnh');
+    expect(acnhBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Persists across remount
+    unmount();
+    render(<App database={testDb} />);
+    await screen.findByText('MileLog 業務里程紀錄');
+    expect(document.documentElement.dataset.theme).toBe('acnh');
+
+    // Switch back to Notion
+    await user.click(screen.getByRole('button', { name: /Notion/ }));
+    expect(document.documentElement.dataset.theme).toBe('notion');
+    await testDb.delete();
+  });
 });

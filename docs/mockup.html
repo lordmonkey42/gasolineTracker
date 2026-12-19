@@ -3,24 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MileLog — Notion 風格業務外出里程紀錄工具（Mockup）</title>
+  <title>MileLog — 業務外出里程紀錄工具（Notion ／ 動森雙主題 Mockup）</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
-    :root {
+    :root, [data-theme="notion"] {
       color-scheme: light;
+      --picker-accent: #2383e2;
+      --app-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+    [data-theme="acnh"] {
+      --picker-accent: #4ab89e;
+      --app-font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Zen Maru Gothic", "Quicksand", "Nunito", "PingFang TC", "Microsoft JhengHei", sans-serif;
     }
     html, body {
       background-color: #ffffff !important;
       color: #37352f !important;
-      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-family: var(--app-font);
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .notion-input {
       background-color: #ffffff;
       color: #37352f;
       border: 1px solid #e9e9e7;
       border-radius: 6px;
-      transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, border-radius 0.2s ease;
     }
     .notion-input:hover {
       background-color: #f7f7f5;
@@ -35,7 +42,7 @@
     .sidebar-item {
       color: #5a5955;
       border-radius: 6px;
-      transition: background-color 0.14s ease, color 0.14s ease;
+      transition: background-color 0.14s ease, color 0.14s ease, border-radius 0.2s ease;
     }
     .sidebar-item:hover {
       background-color: #efefed;
@@ -53,23 +60,120 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    /* ==================== 動森 (Animal Crossing: New Horizons) THEME ==================== */
+    html[data-theme="acnh"],
+    html[data-theme="acnh"] body {
+      background-color: #faf6ea !important;
+      background-image: radial-gradient(#d8ecd5 1.35px, transparent 1.35px);
+      background-size: 22px 22px;
+      color: #5a4636 !important;
+    }
+    html[data-theme="acnh"] .app-shell,
+    html[data-theme="acnh"] .app-main-pane {
+      background-color: transparent !important;
+    }
+    html[data-theme="acnh"] #sidebarDrawer {
+      background-color: #f0f8ea !important;
+      border-right: 2px dashed #cfe5c7 !important;
+    }
+    html[data-theme="acnh"] .app-brand-badge {
+      background-color: #4ab89e !important;
+      border-radius: 9999px !important;
+      box-shadow: 0 2px 0 #34967f;
+    }
+    html[data-theme="acnh"] .sidebar-item {
+      border-radius: 9999px;
+      color: #6b5848;
+      padding-top: 0.45rem;
+      padding-bottom: 0.45rem;
+    }
+    html[data-theme="acnh"] .sidebar-item:hover {
+      background-color: #dff2dd;
+      color: #4a3728;
+    }
+    html[data-theme="acnh"] .sidebar-item.active {
+      background-color: #4ab89e;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 3px 0 #34967f;
+    }
+    html[data-theme="acnh"] .sidebar-item.active svg {
+      color: #ffffff !important;
+    }
+    html[data-theme="acnh"] .sidebar-item.active #tabHistoryCount {
+      background-color: rgba(255,255,255,0.28);
+      color: #ffffff;
+    }
+    html[data-theme="acnh"] .app-topbar {
+      background-color: rgba(250, 246, 234, 0.92) !important;
+      border-bottom: 2px solid #e7dfc7 !important;
+    }
+    html[data-theme="acnh"] .kpi-strip {
+      background-color: #fffef9 !important;
+      border: 2px solid #e7dfc7 !important;
+      border-radius: 26px !important;
+      box-shadow: 0 5px 0 #e6dec6;
+    }
+    html[data-theme="acnh"] .acnh-surface {
+      background-color: #fffef9;
+      border: 2px solid #e7dfc7;
+      border-radius: 28px;
+      padding: 1.5rem;
+      box-shadow: 0 6px 0 #e6dec6;
+    }
+    html[data-theme="acnh"] .notion-input {
+      background-color: #ffffff;
+      color: #5a4636;
+      border: 2px solid #e5ddc4;
+      border-radius: 16px;
+    }
+    html[data-theme="acnh"] .notion-input:focus {
+      border-color: #4ab89e;
+      box-shadow: 0 0 0 3px rgba(74, 184, 158, 0.22);
+    }
+    html[data-theme="acnh"] button.bg-\[\#2383E2\],
+    html[data-theme="acnh"] button.bg-\[\#37352F\] {
+      background-color: #4ab89e !important;
+      color: #ffffff !important;
+      border-radius: 9999px !important;
+      box-shadow: 0 3px 0 #31917a;
+    }
+    html[data-theme="acnh"] .bg-\[\#F1F1EF\] {
+      background-color: #e7f6ea !important;
+      color: #3d6b56 !important;
+      border-radius: 9999px !important;
+    }
+    html[data-theme="acnh"] .bg-\[\#F7F7F5\],
+    html[data-theme="acnh"] .bg-\[\#FBFBFA\] {
+      background-color: #f3faf1 !important;
+      border-color: #d6ead4 !important;
+      border-radius: 22px !important;
+    }
+    html[data-theme="acnh"] .acnh-modal-card {
+      background-color: #fffef9 !important;
+      border: 2.5px solid #e3dac0 !important;
+      border-radius: 30px !important;
+      box-shadow: 0 10px 30px rgba(90, 70, 54, 0.16), 0 6px 0 #e5ddc4 !important;
+    }
+    html[data-theme="acnh"] .text-\[\#37352F\] { color: #5a4636 !important; }
+    html[data-theme="acnh"] .text-\[\#787774\],
+    html[data-theme="acnh"] .text-\[\#5A5955\] { color: #84705e !important; }
   </style>
 </head>
 <body class="bg-white text-[#37352F] antialiased m-0 p-0">
-  <div class="min-h-screen flex bg-white">
+  <div class="app-shell min-h-screen flex bg-white">
     <!-- Mobile Drawer Backdrop -->
     <div id="mobileBackdrop" class="hidden fixed inset-0 z-40 bg-black/25 md:hidden"></div>
 
-    <!-- Notion-Style Left Sidebar -->
+    <!-- Workspace Sidebar -->
     <aside id="sidebarDrawer" class="fixed md:sticky top-0 left-0 z-50 md:z-auto h-screen w-64 shrink-0 bg-[#F7F7F5] border-r border-[#EDEDEB] flex flex-col justify-between -translate-x-full md:translate-x-0 transition-transform duration-200">
       <div class="p-3 space-y-5 overflow-y-auto">
         <!-- Workspace Switcher Header -->
         <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-md hover:bg-[#EFEFED] transition">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-7 h-7 rounded-md bg-[#37352F] text-white flex items-center justify-center shrink-0">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.5c-2.2-1.4-5.2-1.7-8-1v12c2.8-.7 5.8-.4 8 1m0-12c2.2-1.4 5.2-1.7 8-1v12c-2.8-.7-5.8-.4-8 1m0-12v12"/>
-              </svg>
+            <div class="app-brand-badge w-7 h-7 rounded-md bg-[#37352F] text-white flex items-center justify-center shrink-0">
+              <span id="brandIcon" class="text-xs leading-none">📖</span>
             </div>
             <div class="min-w-0">
               <div class="text-xs font-semibold text-[#37352F] truncate">MileLog 業務里程紀錄</div>
@@ -124,10 +228,10 @@
       </div>
     </aside>
 
-    <!-- Main Document Pane (Stark White) -->
-    <div class="flex-1 min-w-0 flex flex-col bg-white">
-      <!-- Minimal Top Breadcrumb Bar -->
-      <header class="sticky top-0 z-30 h-12 bg-white/95 backdrop-blur-xs border-b border-[#F1F1EF] px-4 sm:px-8 flex items-center justify-between gap-3">
+    <!-- Main Document Pane -->
+    <div class="app-main-pane flex-1 min-w-0 flex flex-col bg-white">
+      <!-- Top Breadcrumb Bar + Theme Switcher -->
+      <header class="app-topbar sticky top-0 z-30 h-12 bg-white/95 backdrop-blur-xs border-b border-[#F1F1EF] px-4 sm:px-8 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 text-xs">
           <button id="openSidebarBtn" type="button" class="md:hidden p-1.5 -ml-1.5 rounded-md hover:bg-[#EFEFED] text-[#37352F]">☰</button>
           <span class="text-[#9B9A97] hidden sm:inline">MileLog</span>
@@ -136,6 +240,11 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
+          <!-- Theme Switcher: Notion / 動森 -->
+          <div id="themeToggleBox" role="group" aria-label="切換介面風格" class="inline-flex items-center p-0.5 rounded-md bg-[#F7F7F5] border border-[#E9E9E7] text-xs">
+            <button id="themeNotionBtn" type="button" class="px-2.5 py-1 rounded text-[11px] font-medium bg-white text-[#37352F] shadow-2xs transition">Notion</button>
+            <button id="themeAcnhBtn" type="button" class="px-2.5 py-1 rounded text-[11px] font-medium text-[#787774] hover:text-[#37352F] transition">🍃 動森</button>
+          </div>
           <select id="monthSelect" aria-label="選擇統計月份或整年份" class="text-xs bg-white text-[#37352F] border border-[#E9E9E7] hover:bg-[#F7F7F5] rounded-md px-2.5 py-1.5 focus:outline-none focus:border-[#2383E2] transition">
             <optgroup label="依月份統計">
               <option value="2026-12" selected>2026 年 12 月</option>
@@ -168,8 +277,8 @@
             <p id="pageSubtitle" class="text-xs sm:text-sm text-[#787774]">以文件化方式登記每次外出路線、導航公里數與 Google 地圖截圖憑證。</p>
           </div>
 
-          <!-- Notion Flat Summary Strip -->
-          <section class="grid grid-cols-2 lg:grid-cols-4 border border-[#E9E9E7] rounded-lg divide-y lg:divide-y-0 divide-x divide-[#E9E9E7] bg-white overflow-hidden">
+          <!-- Summary Strip -->
+          <section class="kpi-strip grid grid-cols-2 lg:grid-cols-4 border border-[#E9E9E7] rounded-lg divide-y lg:divide-y-0 divide-x divide-[#E9E9E7] bg-white overflow-hidden transition-all">
             <div class="p-3.5 sm:p-4 hover:bg-[#FBFBFA] transition">
               <div class="text-[11px] text-[#787774]">區間累計里程</div>
               <div class="mt-1 flex items-baseline gap-1">
@@ -202,6 +311,7 @@
           </section>
         </div>
 
+        <div class="acnh-surface transition-all">
         <!-- ==================== TAB 1: RECORD ==================== -->
         <section id="panel-record" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div class="lg:col-span-5 space-y-4 min-w-0">
@@ -521,13 +631,14 @@
             </div>
           </div>
         </section>
+        </div>
       </main>
     </div>
   </div>
 
-  <!-- ==================== NOTION-STYLED CALENDAR DATE PICKER ==================== -->
+  <!-- ==================== CALENDAR DATE PICKER ==================== -->
   <div id="datePickerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/25 backdrop-blur-[1px]">
-    <div class="w-full max-w-[328px] bg-white rounded-xl shadow-[0_8px_32px_rgba(15,15,15,0.14)] border border-[#E9E9E7] p-5 space-y-4 select-none">
+    <div class="acnh-modal-card w-full max-w-[328px] bg-white rounded-xl shadow-[0_8px_32px_rgba(15,15,15,0.14)] border border-[#E9E9E7] p-5 space-y-4 select-none">
       <div class="space-y-1.5 border-b border-[#EDEDEB] pb-3">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-medium tracking-wider text-[#9B9A97] uppercase">選擇日期</span>
@@ -565,9 +676,9 @@
     </div>
   </div>
 
-  <!-- ==================== NOTION-STYLED CIRCULAR CLOCK TIME PICKER ==================== -->
+  <!-- ==================== CIRCULAR CLOCK TIME PICKER ==================== -->
   <div id="clockPickerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/25 backdrop-blur-[1px]">
-    <div class="w-full max-w-[328px] bg-white rounded-xl shadow-[0_8px_32px_rgba(15,15,15,0.14)] border border-[#E9E9E7] p-5 space-y-5 select-none">
+    <div class="acnh-modal-card w-full max-w-[328px] bg-white rounded-xl shadow-[0_8px_32px_rgba(15,15,15,0.14)] border border-[#E9E9E7] p-5 space-y-5 select-none">
       <div class="flex items-center justify-between border-b border-[#EDEDEB] pb-2.5">
         <span id="clockPickerTitle" class="text-[11px] font-medium tracking-wider text-[#9B9A97] uppercase">選擇時間</span>
         <span id="clockPicker24Preview" class="text-[11px] font-mono text-[#787774] bg-[#F7F7F5] px-2 py-0.5 rounded tabular-nums">24H · 09:15</span>
@@ -597,9 +708,9 @@
       <div id="clockDialWrapper" class="flex flex-col items-center gap-2">
         <div id="clockDialFace" style="width: 240px; height: 240px;" class="relative rounded-full bg-[#F7F7F5] border border-[#EDEDEB] touch-none cursor-pointer">
           <svg width="240" height="240" viewBox="0 0 240 240" class="absolute inset-0 pointer-events-none">
-            <line id="clockHandLine" x1="120" y1="120" x2="28" y2="120" stroke="#2383E2" stroke-width="1.8" />
-            <circle cx="120" cy="120" r="3.5" fill="#2383E2" />
-            <circle id="clockHandTip" cx="28" cy="120" r="17" fill="#2383E2" />
+            <line id="clockHandLine" x1="120" y1="120" x2="28" y2="120" stroke="var(--picker-accent, #2383E2)" stroke-width="1.8" />
+            <circle cx="120" cy="120" r="3.5" fill="var(--picker-accent, #2383E2)" />
+            <circle id="clockHandTip" cx="28" cy="120" r="17" fill="var(--picker-accent, #2383E2)" />
           </svg>
           <div id="clockDialNumbers" class="absolute inset-0"></div>
         </div>
@@ -1018,7 +1129,26 @@
     document.getElementById('detailModal').onclick = (e) => { if (e.target.id === 'detailModal') document.getElementById('detailModal').classList.add('hidden'); };
     ['exportBothBtn','saveExcelBtn','saveWordBtn'].forEach(id => document.getElementById(id).onclick = () => toast(`已匯出本機檔案：${getBaseName()}`));
 
+    // Theme Switcher (Notion / 動森)
+    function applyMockupTheme(nextTheme) {
+      document.documentElement.dataset.theme = nextTheme;
+      const isAcnh = nextTheme === 'acnh';
+      document.getElementById('brandIcon').textContent = isAcnh ? '🍃' : '📖';
+      document.getElementById('themeToggleBox').className = isAcnh
+        ? 'inline-flex items-center p-0.5 rounded-full bg-[#F0F8EA] border border-[#CFE5C7] text-xs'
+        : 'inline-flex items-center p-0.5 rounded-md bg-[#F7F7F5] border border-[#E9E9E7] text-xs';
+      document.getElementById('themeNotionBtn').className = isAcnh
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-medium text-[#84705E] transition'
+        : 'px-2.5 py-1 rounded text-[11px] font-medium bg-white text-[#37352F] shadow-2xs transition';
+      document.getElementById('themeAcnhBtn').className = isAcnh
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#4AB89E] text-white shadow-2xs transition'
+        : 'px-2.5 py-1 rounded text-[11px] font-medium text-[#787774] hover:text-[#37352F] transition';
+    }
+    document.getElementById('themeNotionBtn').onclick = () => { applyMockupTheme('notion'); toast('已切換為 Notion 極簡文件風格'); };
+    document.getElementById('themeAcnhBtn').onclick = () => { applyMockupTheme('acnh'); toast('🍃 已切換為動森島嶼氣泡風格'); };
+
     localApp.trips.forEach(t => { t.image = makeMapImg(t); });
+    applyMockupTheme('notion');
     syncDateBtn(); syncTimeBtn('start'); syncTimeBtn('end'); renderAll();
   </script>
 </body>
