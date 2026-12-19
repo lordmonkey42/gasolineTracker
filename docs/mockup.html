@@ -3,27 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MileLog — 業務外出交通里程紀錄工具（本機靜態版 MVP Mockup）</title>
+  <title>MileLog — 業務外出交通里程紀錄工具（最新功能同步版 Mockup）</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
+    :root {
+      --fallback-bg: #f8fafc;
+      --fallback-fg: #0f172a;
+      --fallback-card: #ffffff;
+      --fallback-content: #f1f5f9;
+      --fallback-border: #e2e8f0;
+      --fallback-primary: #0f172a;
+      --fallback-primary-fg: #ffffff;
+      --fallback-secondary: #e2e8f0;
+      --fallback-muted: #64748b;
+      --fallback-link: #2563eb;
+      --fallback-success: #059669;
+      --fallback-warning: #d97706;
+      --fallback-error: #dc2626;
+      --fallback-accent: #4f46e5;
+    }
+    body {
+      background-color: var(--background, var(--fallback-bg));
+      color: var(--foreground, var(--fallback-fg));
+    }
     .tab-active {
-      background-color: var(--primary);
-      color: var(--primary-foreground);
+      background-color: var(--primary, var(--fallback-primary));
+      color: var(--primary-foreground, var(--fallback-primary-fg));
     }
     .tab-inactive {
-      color: var(--muted-foreground);
+      color: var(--muted-foreground, var(--fallback-muted));
     }
     .tab-inactive:hover {
-      background-color: var(--secondary);
-      color: var(--foreground);
-    }
-    .pulse-dot {
-      animation: pulseRing 1.8s infinite;
-    }
-    @keyframes pulseRing {
-      0% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(1.25); }
-      100% { opacity: 1; transform: scale(1); }
+      background-color: var(--secondary, var(--fallback-secondary));
+      color: var(--foreground, var(--fallback-fg));
     }
     .toast-enter {
       animation: slideUp 0.22s ease-out;
@@ -34,13 +46,13 @@
     }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+<body class="antialiased m-0 p-0">
   <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 min-w-0">
 
     <!-- Top Header -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <header class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-[var(--primary,var(--fallback-primary))] text-[var(--primary-foreground,var(--fallback-primary-fg))] flex items-center justify-center shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
           </svg>
@@ -48,18 +60,28 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-semibold tracking-tight truncate">MileLog 業務里程紀錄</h1>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)]">💻 本機靜態版 MVP（免 API Key）</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary,var(--fallback-secondary))] text-[var(--success,var(--fallback-success))] border border-[var(--border,var(--fallback-border))]">跨平台本機靜態版</span>
           </div>
-          <p id="headerUserSubtitle" class="text-xs text-[var(--muted-foreground)] truncate">陳小明 · 北區業務一部 · 資料僅存個人本機（免登入、不互擾）</p>
+          <p id="headerUserSubtitle" class="text-xs text-[var(--muted-foreground,var(--fallback-muted))] truncate">陳小明 (EMP-2048) · 北區業務一部 · 車牌 ABC-1234 · 資料僅存個人本機</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <select id="monthSelect" aria-label="選擇月份" class="text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 focus:outline-none">
-          <option value="2026-12" selected>2026 年 12 月</option>
-          <option value="2026-11">2026 年 11 月</option>
+        <select id="monthSelect" aria-label="選擇統計月份或整年份" title="選擇統計月份或整年份" class="text-xs bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-1.5 focus:outline-none">
+          <optgroup label="依月份統計">
+            <option value="2026-12" selected>2026 年 12 月</option>
+            <option value="2026-11">2026 年 11 月</option>
+            <option value="2025-12">2025 年 12 月</option>
+          </optgroup>
+          <optgroup label="依整年統計">
+            <option value="2026">2026 年整年</option>
+            <option value="2025">2025 年整年</option>
+          </optgroup>
+          <optgroup label="全部">
+            <option value="all">全部紀錄累計</option>
+          </optgroup>
         </select>
-        <button id="openProfileBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 flex items-center gap-1.5 transition">
+        <button id="openProfileBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border,var(--fallback-border))] bg-[var(--secondary,var(--fallback-secondary))] text-[var(--foreground,var(--fallback-fg))] hover:opacity-90 flex items-center gap-1.5 transition">
           👤 編輯使用者資料
         </button>
       </div>
@@ -67,52 +89,52 @@
 
     <!-- KPI Summary Cards -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
-        <div class="text-xs text-[var(--muted-foreground)]">本月累計里程</div>
+      <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">區間累計里程</div>
         <div class="mt-1 flex items-baseline gap-1.5">
           <span id="kpiDistance" class="text-xl sm:text-2xl font-bold tabular-nums">64.3</span>
-          <span class="text-xs text-[var(--muted-foreground)]">km</span>
+          <span class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">km</span>
         </div>
-        <div class="mt-1 text-xs text-[var(--muted-foreground)]">Google Maps 實測路徑</div>
+        <div class="mt-1 text-xs text-[var(--muted-foreground,var(--fallback-muted))]">依 Google 地圖導航里程</div>
       </div>
 
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
-        <div class="text-xs text-[var(--muted-foreground)]">本月外出趟數</div>
+      <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">區間外出趟數</div>
         <div class="mt-1 flex items-baseline gap-1.5">
           <span id="kpiTrips" class="text-xl sm:text-2xl font-bold tabular-nums">4</span>
-          <span class="text-xs text-[var(--muted-foreground)]">趟</span>
+          <span class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">趟</span>
         </div>
-        <div class="mt-1 text-xs text-[var(--muted-foreground)]">皆已附路線截圖憑證</div>
+        <div id="kpiScreenshotCount" class="mt-1 text-xs text-[var(--muted-foreground,var(--fallback-muted))]">附截圖 4 趟</div>
       </div>
 
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
-        <div class="text-xs text-[var(--muted-foreground)]">預估交通補助</div>
+      <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">預估交通補助</div>
         <div class="mt-1 flex items-baseline gap-1.5">
-          <span class="text-xs text-[var(--muted-foreground)]">NT$</span>
+          <span class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">NT$</span>
           <span id="kpiAllowance" class="text-xl sm:text-2xl font-bold tabular-nums">386</span>
         </div>
-        <div id="kpiRateLabel" class="mt-1 text-xs text-[var(--muted-foreground)]">汽車 NT$ 6 / 機車 NT$ 3</div>
+        <div id="kpiRateLabel" class="mt-1 text-xs text-[var(--muted-foreground,var(--fallback-muted))]">汽車 NT$ 6 / 機車 NT$ 3</div>
       </div>
 
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
-        <div class="text-xs text-[var(--muted-foreground)]">本機儲存狀態</div>
+      <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">本機儲存狀態</div>
         <div class="mt-1 flex items-baseline gap-1.5">
           <span id="kpiLocalState" class="text-base sm:text-lg font-bold">已自動保存</span>
         </div>
-        <div id="kpiExportStatus" class="mt-1 text-xs text-[var(--success)]">本機報表已為最新版本</div>
+        <div id="kpiExportStatus" class="mt-1 text-xs text-[var(--success,var(--fallback-success))]">本機報表已為最新版本</div>
       </div>
     </section>
 
     <!-- Main Navigation Tabs -->
-    <nav class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-1.5 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap" role="tablist">
+    <nav class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-1.5 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap" role="tablist">
       <button type="button" data-tab="record" class="nav-tab tab-active text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-2 shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-        新增行程與路線截圖
+        <span id="recordTabLabel">新增行程與路線截圖</span>
       </button>
       <button type="button" data-tab="history" class="nav-tab tab-inactive text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-2 shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
         本機行程紀錄
-        <span id="tabHistoryCount" class="text-xs px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--foreground)] tabular-nums">4</span>
+        <span id="tabHistoryCount" class="text-xs px-1.5 py-0.5 rounded-full bg-[var(--secondary,var(--fallback-secondary))] text-[var(--foreground,var(--fallback-fg))] tabular-nums">4</span>
       </button>
       <button type="button" data-tab="export" class="nav-tab tab-inactive text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-2 shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -127,169 +149,257 @@
     <!-- ==================== TAB 1: RECORD & MAP ==================== -->
     <main id="panel-record" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-      <!-- Left Column: Trip Entry Form (Desktop / Laptop First) -->
+      <!-- Left Column: Trip Entry Form -->
       <div class="lg:col-span-5 space-y-4 min-w-0">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-          <div class="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-[var(--border)]">
+        <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-4 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-[var(--border,var(--fallback-border))]">
             <div>
-              <h2 class="text-sm font-semibold">登記外出行程</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">可自由輸入任意地址或公司名稱，亦可點選常用地點快速帶入</p>
+              <h2 id="formHeading" class="text-sm font-semibold">登記外出行程</h2>
+              <p class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">起終點、客戶、事由皆支援自由輸入、下拉選單與常用快捷</p>
             </div>
-            <button id="swapLocationsBtn" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition shrink-0" title="一鍵互換起點與終點（去程變回程）">
-              ⇅ 互換起終點
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button id="cancelEditBtn" type="button" class="hidden text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border,var(--fallback-border))] bg-[var(--secondary,var(--fallback-secondary))] text-[var(--foreground,var(--fallback-fg))] hover:opacity-90 transition">
+                ✕ 取消編輯
+              </button>
+              <button id="swapLocationsBtn" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border,var(--fallback-border))] bg-[var(--secondary,var(--fallback-secondary))] text-[var(--foreground,var(--fallback-fg))] hover:opacity-90 transition shrink-0" title="一鍵互換起點與終點（去程變回程）">
+                ⇅ 互換起終點
+              </button>
+            </div>
           </div>
 
-          <!-- Trip Form Fields -->
           <div class="space-y-3">
+            <!-- Date + Material Clock Time Pickers -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label class="block text-xs text-[var(--muted-foreground)] mb-1">日期</label>
-                <input id="inputDate" type="date" value="2026-12-19" class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2" />
+                <label class="block text-xs text-[var(--muted-foreground,var(--fallback-muted))] mb-1">日期 *</label>
+                <input id="inputDate" type="date" value="2026-12-19" class="w-full text-xs bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-2" />
               </div>
               <div>
-                <label class="block text-xs text-[var(--muted-foreground)] mb-1">出發時間</label>
-                <input id="inputStartTime" type="time" value="09:15" class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2" />
+                <label class="block text-xs text-[var(--muted-foreground,var(--fallback-muted))] mb-1">出發時間 *</label>
+                <input id="inputStartTime" type="hidden" value="09:15" />
+                <button id="startTimeTrigger" type="button" class="w-full text-xs bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-2 flex items-center justify-between gap-1 hover:border-indigo-500 transition">
+                  <span class="flex items-center gap-1">
+                    <span id="startTimeDisplay" class="font-semibold tabular-nums">09:15</span>
+                    <span id="startTimePeriod" class="text-[10px] text-[var(--muted-foreground,var(--fallback-muted))]">上午</span>
+                  </span>
+                  <svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+                </button>
               </div>
               <div>
-                <label class="block text-xs text-[var(--muted-foreground)] mb-1">結束時間</label>
-                <input id="inputEndTime" type="time" value="09:42" class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2" />
+                <label class="block text-xs text-[var(--muted-foreground,var(--fallback-muted))] mb-1">結束時間 *</label>
+                <input id="inputEndTime" type="hidden" value="09:42" />
+                <button id="endTimeTrigger" type="button" class="w-full text-xs bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-2 flex items-center justify-between gap-1 hover:border-indigo-500 transition">
+                  <span class="flex items-center gap-1">
+                    <span id="endTimeDisplay" class="font-semibold tabular-nums">09:42</span>
+                    <span id="endTimePeriod" class="text-[10px] text-[var(--muted-foreground,var(--fallback-muted))]">上午</span>
+                  </span>
+                  <svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+                </button>
               </div>
             </div>
 
-            <!-- Editable Origin Input + Save Favorite + Quick Chips -->
+            <!-- Origin -->
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <label class="text-xs text-[var(--muted-foreground)]">起點（可自由輸入地址或地標）</label>
-                <button id="saveOriginFavBtn" type="button" class="text-xs text-[var(--link)] hover:underline">＋ 存為常用地點</button>
+                <label class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">起點（出發地點）*</label>
+                <button id="saveOriginFavBtn" type="button" class="text-xs text-[var(--link,var(--fallback-link))] hover:underline">＋ 存為常用地點</button>
               </div>
-              <input id="inputOrigin" type="text" list="savedPlacesDatalist" value="台北市信義區市府路1號（台北總公司）" placeholder="輸入出發地址、地標或公司名稱..." class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2" />
+              <input id="inputOrigin" type="text" list="savedPlacesDatalist" value="台北市信義區市府路1號（台北總公司）" placeholder="輸入出發地址、地標或公司名稱..." class="w-full text-xs bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-2" />
               <div id="originQuickChips" class="flex flex-wrap gap-1.5"></div>
             </div>
 
-            <!-- Editable Destination Input + Save Favorite + Quick Chips -->
+            <!-- Destination -->
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <label class="text-xs text-[var(--muted-foreground)]">終點（可自由輸入地址或地標）</label>
-                <button id="saveDestFavBtn" type="button" class="text-xs text-[var(--link)] hover:underline">＋ 存為常用地點</button>
+                <label class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">終點（抵達地點）*</label>
+                <button id="saveDestFavBtn" type="button" class="text-xs text-[var(--link,var(--fallback-link))] hover:underline">＋ 存為常用地點</button>
               </div>
-              <input id="inputDest" type="text" list="savedPlacesDatalist" value="新北市板橋區縣民大道二段7號（宏遠科技）" placeholder="輸入抵達地址、客戶公司或地標..." class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2" />
+              <input id="inputDest" type="text" list="savedPlacesDatalist" value="新北市板橋區縣民大道二段7號（宏遠科技）" placeholder="輸入抵達地址、客戶公司或地標..." class="w-full text-xs bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-2" />
               <div id="destQuickChips" class="flex flex-wrap gap-1.5"></div>
             </div>
 
             <datalist id="savedPlacesDatalist"></datalist>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs text-[var(--muted-foreground)] mb-1">拜訪客戶名稱</label>
-                <input id="inputClient" type="text" value="宏遠科技股份有限公司" placeholder="輸入客戶或單位" class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2" />
+            <!-- Client (Free Input + Datalist Dropdown + Quick Chips) -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">拜訪客戶名稱（自由輸入或選常用）</label>
+                <button id="saveClientFavBtn" type="button" class="text-xs text-[var(--link,var(--fallback-link))] hover:underline">＋ 存為常用客戶</button>
               </div>
-              <div>
-                <label class="block text-xs text-[var(--muted-foreground)] mb-1">交通工具</label>
-                <select id="inputVehicle" class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2">
-                  <option value="car" selected>汽車</option>
-                  <option value="scooter">機車</option>
-                </select>
-              </div>
+              <input id="inputClient" type="text" list="savedClientsDatalist" value="宏遠科技股份有限公司" placeholder="輸入客戶或單位，或點選下方常用客戶..." class="w-full text-xs bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-2" />
+              <div id="clientQuickChips" class="flex flex-wrap gap-1.5"></div>
+              <datalist id="savedClientsDatalist"></datalist>
             </div>
 
+            <!-- Vehicle -->
             <div>
-              <label class="block text-xs text-[var(--muted-foreground)] mb-1">拜訪事由／備註</label>
-              <input id="inputPurpose" type="text" value="Q1 系統續約報價與需求確認" placeholder="例：產品簡報、合約簽署" class="w-full text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2" />
+              <label class="block text-xs text-[var(--muted-foreground,var(--fallback-muted))] mb-1">交通工具</label>
+              <select id="inputVehicle" class="w-full text-xs bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-2">
+                <option value="car" selected>汽車（NT$ 6/km）</option>
+                <option value="scooter">機車（NT$ 3/km）</option>
+              </select>
+            </div>
+
+            <!-- Purpose (Free Input + Datalist Dropdown + Quick Chips) -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">拜訪事由／備註（自由輸入或選常用）</label>
+                <button id="savePurposeFavBtn" type="button" class="text-xs text-[var(--link,var(--fallback-link))] hover:underline">＋ 存為常用事由</button>
+              </div>
+              <input id="inputPurpose" type="text" list="savedPurposesDatalist" value="Q1 系統續約報價與需求確認" placeholder="例：產品簡報、合約簽署、現場勘查..." class="w-full text-xs bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-2" />
+              <div id="purposeQuickChips" class="flex flex-wrap gap-1.5"></div>
+              <datalist id="savedPurposesDatalist"></datalist>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Right Column: Option B (Zero API Key) Google Maps Link + Mileage Input + Screenshot Paste -->
+      <!-- Right Column: Free Google Maps Directions + Mileage + Screenshot Paste -->
       <div class="lg:col-span-7 space-y-4 min-w-0">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+        <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border,var(--fallback-border))]">
             <div>
               <h2 class="text-sm font-semibold">Google 地圖導航查詢與路線截圖（免 API Key）</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">一鍵開啟原版 Google 地圖確認導航公里數，截圖後直接 Ctrl+V 貼上即完成憑證</p>
+              <p class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">開啟原版 Google 地圖確認公里數，截圖後直接 Ctrl+V 貼上或從相簿選圖</p>
             </div>
-            <span id="tripFeePreviewBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] tabular-nums">預估補助 NT$ 75</span>
+            <span id="tripFeePreviewBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--secondary,var(--fallback-secondary))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] tabular-nums">預估補助 NT$ 75（12.5 km × NT$ 6）</span>
           </div>
 
-          <!-- Step 1: Open Official Free Google Maps Directions -->
-          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-2.5">
+          <!-- Step 1 -->
+          <div class="rounded-xl border border-[var(--border,var(--fallback-border))] bg-[var(--content,var(--fallback-content))] p-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs font-semibold">步驟 1 · 開啟原版 Google 地圖確認導航路線與里程</div>
-              <span class="text-xs text-[var(--success)]">免費官方連結 · 零設定</span>
+              <span class="text-xs text-[var(--success,var(--fallback-success))]">免費官方連結 · 免設定</span>
             </div>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <a id="openGoogleMapsLink" href="https://www.google.com/maps/dir/?api=1" target="_blank" rel="noopener noreferrer" class="flex-1 text-center text-xs sm:text-sm font-medium py-2.5 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
-                🗺️ 在原版 Google 地圖開啟導航路線 ↗
-              </a>
-            </div>
-            <p class="text-xs text-[var(--muted-foreground)]">點擊後會直接帶入您的起終點與交通方式；確認實際路線後，於電腦按 <code class="px-1 rounded bg-[var(--card)] border border-[var(--border)]">Win+Shift+S</code>（Mac 按 <code class="px-1 rounded bg-[var(--card)] border border-[var(--border)]">Cmd+Shift+4</code>）截圖即可。</p>
+            <a id="openGoogleMapsLink" href="https://www.google.com/maps/dir/?api=1" target="_blank" rel="noopener noreferrer" class="block w-full text-center text-xs sm:text-sm font-medium py-2.5 px-4 rounded-lg bg-[var(--link,var(--fallback-link))] text-white hover:opacity-90 transition">
+              🗺️ 在原版 Google 地圖開啟導航路線 ↗
+            </a>
+            <p class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">點擊後會直接帶入起終點與交通方式；選好實際路線後，於電腦按 <code class="px-1 rounded bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))]">Win+Shift+S</code>（Mac 按 <code class="px-1 rounded bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))]">Cmd+Shift+4</code>）截圖。</p>
           </div>
 
-          <!-- Step 2: Enter Mileage from Google Maps -->
+          <!-- Step 2 -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
-              <label class="block text-[var(--muted-foreground)] mb-1">步驟 2 · Google 地圖導航里程（km）*</label>
-              <input id="inputKm" type="number" min="0" step="0.1" value="12.5" placeholder="填入 Google 地圖顯示公里數" class="w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2 font-semibold tabular-nums" />
+              <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">步驟 2 · Google 地圖導航里程（km）*</label>
+              <input id="inputKm" type="number" min="0" step="0.1" value="12.5" placeholder="例如：12.5" class="w-full bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2 font-semibold tabular-nums" />
             </div>
             <div>
-              <label class="block text-[var(--muted-foreground)] mb-1">主要行駛路線（選填）</label>
-              <input id="inputRouteName" type="text" value="市民大道高架" placeholder="例：國道一號、市民大道" class="w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+              <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">主要行駛路線（選填）</label>
+              <input id="inputRouteName" type="text" value="市民大道高架" placeholder="例：國道一號、市民大道高架" class="w-full bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2" />
             </div>
           </div>
 
-          <!-- Step 3: Paste / Drag / Upload Google Maps Screenshot -->
+          <!-- Step 3 -->
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-semibold">步驟 3 · 貼上或上傳 Google 地圖路線截圖</span>
-              <button id="loadSampleMapBtn" type="button" class="text-xs text-[var(--link)] hover:underline">✨ 載入範例路線圖（Mockup 測試用）</button>
+              <span class="text-xs font-semibold">步驟 3 · 貼上或上傳原版 Google 地圖截圖</span>
+              <button id="loadSampleMapBtn" type="button" class="text-xs text-[var(--link,var(--fallback-link))] hover:underline">✨ 載入範例路線圖（Mockup 測試用）</button>
             </div>
 
-            <div id="pasteDropzone" class="rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--content)] p-5 text-center space-y-2.5 transition">
-              <div class="text-xs font-medium">在此頁面直接按 <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">Ctrl + V</kbd> 貼上截圖，或拖曳圖片至此</div>
-              <p class="text-xs text-[var(--muted-foreground)]">支援電腦螢幕截圖貼上，以及手機／平板直接從相簿選取 Google Maps 截圖</p>
+            <div id="pasteDropzone" class="rounded-xl border-2 border-dashed border-[var(--border,var(--fallback-border))] bg-[var(--content,var(--fallback-content))] p-5 text-center space-y-2.5 transition">
+              <div class="text-xs font-medium">在此頁面直接按 <kbd class="px-1.5 py-0.5 rounded bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] font-mono">Ctrl + V</kbd> 貼上截圖，或拖曳圖片至此區</div>
+              <p class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">支援電腦剪貼簿貼圖，以及手機／平板直接從相簿選取 Google 地圖截圖（自動最佳化檔案大小）</p>
               <div class="pt-1">
-                <label class="inline-block text-xs font-medium py-2 px-4 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+                <label class="inline-block text-xs font-medium py-2 px-4 rounded-lg border border-[var(--border,var(--fallback-border))] bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] hover:bg-[var(--secondary,var(--fallback-secondary))] transition cursor-pointer">
                   🖼️ 從本機或手機相簿選取圖片
                   <input id="uploadScreenshotInput" type="file" accept="image/*" class="hidden" />
                 </label>
               </div>
             </div>
 
-            <!-- Captured Screenshot Preview -->
-            <div id="screenshotBox" class="hidden rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 space-y-2">
+            <div id="screenshotBox" class="hidden rounded-xl border border-[var(--border,var(--fallback-border))] bg-[var(--content,var(--fallback-content))] p-3 space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
-                  <span class="text-xs font-medium">已附加原版 Google 地圖截圖（匯出 Word / Excel 自動內嵌）</span>
+                  <span class="w-2 h-2 rounded-full bg-[var(--success,var(--fallback-success))]"></span>
+                  <span class="text-xs font-medium">已附加路線截圖（匯出 Word / Excel 自動內嵌）</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span id="screenshotTime" class="text-xs text-[var(--muted-foreground)] tabular-nums"></span>
-                  <button id="clearScreenshotBtn" type="button" class="text-xs text-[var(--error)] hover:underline">移除</button>
+                  <span id="screenshotTime" class="text-xs text-[var(--muted-foreground,var(--fallback-muted))] tabular-nums"></span>
+                  <button id="clearScreenshotBtn" type="button" class="text-xs text-[var(--error,var(--fallback-error))] hover:underline">移除截圖</button>
                 </div>
               </div>
-              <img id="screenshotImg" alt="Google Maps 路線截圖預覽" class="w-full max-h-56 object-contain rounded-lg border border-[var(--border)] bg-[var(--card)]" />
+              <img id="screenshotImg" alt="Google 地圖路線截圖預覽" class="w-full max-h-56 object-contain rounded-lg border border-[var(--border,var(--fallback-border))] bg-[var(--card,var(--fallback-card))]" />
             </div>
           </div>
 
-          <!-- Save Trip Button -->
-          <button id="saveTripBtn" type="button" class="w-full text-xs sm:text-sm font-medium py-2.5 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+          <button id="saveTripBtn" type="button" class="w-full text-xs sm:text-sm font-medium py-2.5 px-4 rounded-lg bg-[var(--primary,var(--fallback-primary))] text-[var(--primary-foreground,var(--fallback-primary-fg))] hover:opacity-90 transition">
             ✅ 儲存此筆行程至本機紀錄
           </button>
         </div>
       </div>
     </main>
 
-    <!-- ==================== TAB 2: TRIP HISTORY ==================== -->
+    <!-- ==================== TAB 2: TRIP HISTORY (WITH MULTI-SORT & FILTER) ==================== -->
     <section id="panel-history" class="tab-panel hidden space-y-4">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold">本月本機行程紀錄</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">紀錄自動保存於您目前使用的瀏覽器本機空間（免安裝資料庫），點擊任一筆可檢視完整路線截圖或刪除</p>
+            <h2 class="text-sm font-semibold">本機行程紀錄（<span id="historyPeriodBadge">2026 年 12 月</span>）</h2>
+            <p class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">支援依起終點、出發／抵達時間、里程與交通方式排序與篩選，點擊任一筆可檢視完整截圖、編輯或刪除</p>
           </div>
-          <div class="flex items-center gap-2">
-            <input id="historySearch" type="text" placeholder="搜尋客戶、地點或事由..." class="w-full sm:w-64 text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+          <span id="historyMatchCount" class="text-xs text-[var(--muted-foreground,var(--fallback-muted))] tabular-nums shrink-0">顯示 4 / 4 筆</span>
+        </div>
+
+        <!-- Primary Filter & Sort Bar -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 text-xs">
+          <div class="md:col-span-4">
+            <input id="historySearch" type="text" placeholder="搜尋客戶、地點、事由或路線..." class="w-full bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2" />
+          </div>
+          <div class="md:col-span-3">
+            <select id="historyVehicleFilter" aria-label="篩選交通方式" class="w-full bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-2">
+              <option value="all">全部交通方式</option>
+              <option value="car">僅汽車</option>
+              <option value="scooter">僅機車</option>
+            </select>
+          </div>
+          <div class="md:col-span-3 flex gap-1.5">
+            <select id="historySortBy" aria-label="排序依據" class="flex-1 bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-2">
+              <option value="departureTime">排序：出發時間</option>
+              <option value="arrivalTime">排序：抵達時間</option>
+              <option value="origin">排序：出發起點</option>
+              <option value="destination">排序：抵達終點</option>
+              <option value="distanceKm">排序：行駛里程</option>
+              <option value="vehicleType">排序：交通方式</option>
+            </select>
+            <button id="historySortDirBtn" type="button" title="切換升冪／降冪" class="px-2.5 py-2 rounded-lg border border-[var(--border,var(--fallback-border))] bg-[var(--secondary,var(--fallback-secondary))] text-[var(--foreground,var(--fallback-fg))] hover:opacity-90 shrink-0">
+              ↓ 降冪
+            </button>
+          </div>
+          <div class="md:col-span-2 flex gap-1.5">
+            <button id="toggleAdvFilterBtn" type="button" class="flex-1 px-2.5 py-2 rounded-lg border border-[var(--border,var(--fallback-border))] bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] hover:bg-[var(--secondary,var(--fallback-secondary))] transition">
+              ⚙️ 進階篩選
+            </button>
+            <button id="resetFilterBtn" type="button" class="hidden px-2.5 py-2 rounded-lg border border-[var(--border,var(--fallback-border))] text-[var(--error,var(--fallback-error))] hover:bg-[var(--secondary,var(--fallback-secondary))] transition" title="重設所有篩選">
+              重設
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Advanced Filters -->
+        <div id="advFilterPanel" class="hidden rounded-xl border border-[var(--border,var(--fallback-border))] bg-[var(--content,var(--fallback-content))] p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
+          <div>
+            <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">起點包含</label>
+            <input id="filterOrigin" type="text" placeholder="例：台北總公司" class="w-full bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-1.5" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">終點包含</label>
+            <input id="filterDest" type="text" placeholder="例：板橋" class="w-full bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-1.5" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">最小里程 (km)</label>
+            <input id="filterMinKm" type="number" min="0" step="0.5" placeholder="0" class="w-full bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-1.5 tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">最大里程 (km)</label>
+            <input id="filterMaxKm" type="number" min="0" step="0.5" placeholder="不限" class="w-full bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-1.5 tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">出發時間起</label>
+            <input id="filterTimeFrom" type="time" class="w-full bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-1.5" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">抵達時間迄</label>
+            <input id="filterTimeTo" type="time" class="w-full bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-1.5" />
           </div>
         </div>
 
@@ -299,98 +409,96 @@
 
     <!-- ==================== TAB 3: LOCAL EXPORT & BACKUP ==================== -->
     <section id="panel-export" class="tab-panel hidden space-y-4">
-
-      <!-- Local File Export & Accumulation Center -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--border,var(--fallback-border))]">
           <div class="space-y-0.5">
             <h2 class="text-sm font-semibold">本機累積報表匯出中心（無雲端依賴）</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">彙整本機累積的所有月份行程與截圖，直接另存或原地覆寫更新至個人硬碟資料夾</p>
+            <p class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">彙整目前區間（<span id="exportPeriodLabel">2026 年 12 月</span>）的所有累積紀錄與原版地圖截圖，直接另存或覆寫至本機硬碟</p>
           </div>
-          <button id="exportBothBtn" type="button" class="text-xs sm:text-sm font-medium px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition shrink-0">
-            💾 一次匯出累積 Excel + Word 至本機
+          <button id="exportBothBtn" type="button" class="text-xs sm:text-sm font-medium px-4 py-2 rounded-lg bg-[var(--primary,var(--fallback-primary))] text-[var(--primary-foreground,var(--fallback-primary-fg))] hover:opacity-90 transition shrink-0">
+            💾 一次匯出 Excel + Word
           </button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <!-- Excel File Card -->
-          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-3">
+          <div class="rounded-xl border border-[var(--border,var(--fallback-border))] bg-[var(--content,var(--fallback-content))] p-3.5 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)]">XLSX</span>
-                  <span id="excelFileName" class="text-sm font-medium truncate">2026-12_陳小明_交通里程紀錄.xlsx</span>
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary,var(--fallback-secondary))] text-[var(--success,var(--fallback-success))] border border-[var(--border,var(--fallback-border))]">XLSX</span>
+                  <span id="excelFileName" class="text-sm font-medium truncate">2026-12_陳小明_EMP-2048_交通里程紀錄.xlsx</span>
                 </div>
-                <p id="excelMeta" class="text-xs text-[var(--muted-foreground)] mt-1">包含 4 筆累積紀錄與 4 張內嵌截圖 · 支援原地覆寫更新</p>
+                <p id="excelMeta" class="text-xs text-[var(--muted-foreground,var(--fallback-muted))] mt-1">包含 4 筆累積紀錄與 4 張截圖</p>
               </div>
-              <span id="excelBadge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--success)] shrink-0">已最新</span>
+              <span id="excelBadge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] text-[var(--success,var(--fallback-success))] shrink-0">已最新</span>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button id="saveExcelBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">匯出／更新本機 Excel</button>
-              <button id="bindExcelBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90">指定本機檔案覆寫</button>
+              <button id="saveExcelBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-700 text-white hover:opacity-90">匯出／更新本機 Excel</button>
+              <button id="bindExcelBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border,var(--fallback-border))] bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] hover:opacity-90">指定本機檔覆寫</button>
             </div>
           </div>
 
-          <!-- Word File Card -->
-          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-3">
+          <div class="rounded-xl border border-[var(--border,var(--fallback-border))] bg-[var(--content,var(--fallback-content))] p-3.5 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--link)] border border-[var(--border)]">DOCX</span>
-                  <span id="wordFileName" class="text-sm font-medium truncate">2026-12_陳小明_交通里程紀錄.docx</span>
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary,var(--fallback-secondary))] text-[var(--link,var(--fallback-link))] border border-[var(--border,var(--fallback-border))]">DOCX</span>
+                  <span id="wordFileName" class="text-sm font-medium truncate">2026-12_陳小明_EMP-2048_交通里程紀錄.docx</span>
                 </div>
-                <p id="wordMeta" class="text-xs text-[var(--muted-foreground)] mt-1">包含 4 筆累積紀錄與 4 張內嵌截圖 · 支援原地覆寫更新</p>
+                <p id="wordMeta" class="text-xs text-[var(--muted-foreground,var(--fallback-muted))] mt-1">包含 4 筆累積紀錄與 4 張截圖</p>
               </div>
-              <span id="wordBadge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--success)] shrink-0">已最新</span>
+              <span id="wordBadge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] text-[var(--success,var(--fallback-success))] shrink-0">已最新</span>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button id="saveWordBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">匯出／更新本機 Word</button>
-              <button id="bindWordBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90">指定本機檔案覆寫</button>
+              <button id="saveWordBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-blue-700 text-white hover:opacity-90">匯出／更新本機 Word</button>
+              <button id="bindWordBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border,var(--fallback-border))] bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] hover:opacity-90">指定本機檔覆寫</button>
             </div>
           </div>
         </div>
 
-        <!-- Local JSON Backup & Restore -->
-        <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- JSON Backup & Restore -->
+        <div class="rounded-xl border border-[var(--border,var(--fallback-border))] bg-[var(--content,var(--fallback-content))] p-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div class="space-y-0.5">
             <div class="text-xs font-semibold">本機紀錄備份與換機還原（JSON）</div>
-            <p class="text-xs text-[var(--muted-foreground)]">定期匯出備份檔留存於硬碟或隨身碟，更換電腦時可一鍵完整還原所有累積紀錄與截圖</p>
+            <p class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">完整打包使用者資料、常用地點／客戶／事由、所有歷史行程與地圖截圖，跨電腦一鍵還原</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button id="exportJsonBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition">
+            <button id="exportJsonBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border,var(--fallback-border))] bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] hover:bg-[var(--secondary,var(--fallback-secondary))] transition">
               📦 匯出本機備份 (.json)
             </button>
-            <label class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+            <select id="jsonRestoreMode" aria-label="JSON 還原模式" class="text-xs bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2 py-1.5">
+              <option value="overwrite">覆蓋還原</option>
+              <option value="merge">合併匯入</option>
+            </select>
+            <label class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border,var(--fallback-border))] bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] hover:bg-[var(--secondary,var(--fallback-secondary))] transition cursor-pointer">
               📂 匯入還原 (.json)
-              <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+              <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
             </label>
           </div>
         </div>
 
-        <!-- Local Export Log -->
-        <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 space-y-1.5">
-          <div class="text-xs font-medium text-[var(--muted-foreground)]">本機匯出與累積更新紀錄</div>
+        <div class="rounded-xl border border-[var(--border,var(--fallback-border))] bg-[var(--content,var(--fallback-content))] p-3 space-y-1.5">
+          <div class="text-xs font-medium text-[var(--muted-foreground,var(--fallback-muted))]">最近本機匯出紀錄</div>
           <ul id="exportLogList" class="space-y-1 text-xs"></ul>
         </div>
       </div>
 
       <!-- Document Preview Panel -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold">本機匯出檔案即時預覽</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">切換檢視產出的 Excel 工作表與 Word 報帳文件排版</p>
+            <h2 class="text-sm font-semibold">匯出檔案即時預覽</h2>
+            <p class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">切換檢視產出的 Excel 工作表與 Word 報帳文件內容</p>
           </div>
-          <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--content)] text-xs">
-            <button id="previewExcelBtn" type="button" class="px-3 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Excel 預覽</button>
-            <button id="previewWordBtn" type="button" class="px-3 py-1 rounded-md text-[var(--muted-foreground)] font-medium">Word 預覽</button>
+          <div class="inline-flex rounded-lg border border-[var(--border,var(--fallback-border))] p-0.5 bg-[var(--content,var(--fallback-content))] text-xs">
+            <button id="previewExcelBtn" type="button" class="px-3 py-1 rounded-md bg-[var(--primary,var(--fallback-primary))] text-[var(--primary-foreground,var(--fallback-primary-fg))] font-medium">Excel 預覽</button>
+            <button id="previewWordBtn" type="button" class="px-3 py-1 rounded-md text-[var(--muted-foreground,var(--fallback-muted))] font-medium">Word 預覽</button>
           </div>
         </div>
 
-        <!-- Excel Preview -->
-        <div id="excelPreviewContainer" class="overflow-x-auto rounded-lg border border-[var(--border)]">
+        <div id="excelPreviewContainer" class="overflow-x-auto rounded-lg border border-[var(--border,var(--fallback-border))]">
           <table class="w-full text-xs text-left border-collapse min-w-[680px]">
-            <thead class="bg-[var(--content)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+            <thead class="bg-[var(--content,var(--fallback-content))] text-[var(--muted-foreground,var(--fallback-muted))] border-b border-[var(--border,var(--fallback-border))]">
               <tr>
                 <th class="py-2.5 px-3 font-medium">#</th>
                 <th class="py-2.5 px-3 font-medium">日期與時間</th>
@@ -401,20 +509,19 @@
                 <th class="py-2.5 px-3 font-medium">路線截圖</th>
               </tr>
             </thead>
-            <tbody id="excelPreviewBody" class="divide-y divide-[var(--border)]"></tbody>
-            <tfoot id="excelPreviewFoot" class="bg-[var(--content)] font-semibold border-t border-[var(--border)]"></tfoot>
+            <tbody id="excelPreviewBody" class="divide-y divide-[var(--border,var(--fallback-border))]"></tbody>
+            <tfoot id="excelPreviewFoot" class="bg-[var(--content,var(--fallback-content))] font-semibold border-t border-[var(--border,var(--fallback-border))]"></tfoot>
           </table>
         </div>
 
-        <!-- Word Preview -->
-        <div id="wordPreviewContainer" class="hidden rounded-xl border border-[var(--border)] bg-[var(--content)] p-4 sm:p-6 space-y-5">
-          <div class="border-b border-[var(--border)] pb-3 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+        <div id="wordPreviewContainer" class="hidden rounded-xl border border-[var(--border,var(--fallback-border))] bg-[var(--content,var(--fallback-content))] p-4 sm:p-6 space-y-5">
+          <div class="border-b border-[var(--border,var(--fallback-border))] pb-3 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
             <div>
-              <div class="text-xs text-[var(--muted-foreground)]">WORD 報表預覽 (.docx)</div>
-              <h3 class="text-base font-bold mt-0.5">業務外出交通里程申報表（2026 年 12 月）</h3>
+              <div class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">WORD 報表預覽 (.docx)</div>
+              <h3 class="text-base font-bold mt-0.5">業務外出交通里程申報表（<span id="wordPeriodHeading">2026 年 12 月</span>）</h3>
             </div>
-            <div id="wordAuthorMeta" class="text-xs text-[var(--muted-foreground)]">
-              填報人：陳小明 · 單位：北區業務一部
+            <div id="wordAuthorMeta" class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">
+              填報人：陳小明 (EMP-2048) · 北區業務一部 資深業務專員 · 車牌：ABC-1234
             </div>
           </div>
           <div id="wordPreviewBody" class="space-y-4"></div>
@@ -425,127 +532,237 @@
     <!-- ==================== TAB 4: USER PROFILE PAGE ==================== -->
     <section id="panel-profile" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
       <div class="lg:col-span-8 space-y-4 min-w-0">
-        <!-- Basic & Reimbursement Profile -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-[var(--border)]">
+        <!-- Basic Info -->
+        <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-[var(--border,var(--fallback-border))]">
             <div>
               <h2 class="text-sm font-semibold">使用者基本與報帳資料</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">下載靜態網頁後於本機填寫一次，將自動帶入所有匯出的 Word / Excel 表頭與檔名</p>
+              <p class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">下載靜態網頁後於本機填寫一次，將自動帶入所有匯出的 Word / Excel 表頭與檔名</p>
             </div>
-            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]">僅存個人本機</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary,var(--fallback-secondary))] text-[var(--muted-foreground,var(--fallback-muted))] border border-[var(--border,var(--fallback-border))]">僅存個人本機</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
-              <label class="block text-[var(--muted-foreground)] mb-1">填報人姓名 *</label>
-              <input id="profName" type="text" value="陳小明" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+              <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">填報人姓名 *</label>
+              <input id="profName" type="text" value="陳小明" class="profile-live-input w-full bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2" />
             </div>
             <div>
-              <label class="block text-[var(--muted-foreground)] mb-1">員工編號</label>
-              <input id="profEmpId" type="text" value="EMP-2048" placeholder="例：EMP-2048" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+              <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">員工編號</label>
+              <input id="profEmpId" type="text" value="EMP-2048" class="profile-live-input w-full bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2" />
             </div>
             <div>
-              <label class="block text-[var(--muted-foreground)] mb-1">部門／單位</label>
-              <input id="profDept" type="text" value="北區業務一部" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+              <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">部門／單位</label>
+              <input id="profDept" type="text" value="北區業務一部" class="profile-live-input w-full bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2" />
             </div>
             <div>
-              <label class="block text-[var(--muted-foreground)] mb-1">職稱</label>
-              <input id="profTitle" type="text" value="資深業務專員" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+              <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">職稱</label>
+              <input id="profTitle" type="text" value="資深業務專員" class="profile-live-input w-full bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2" />
             </div>
             <div>
-              <label class="block text-[var(--muted-foreground)] mb-1">聯絡 Email（選填）</label>
-              <input id="profEmail" type="email" value="alex.chen@company.com" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+              <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">聯絡 Email（選填）</label>
+              <input id="profEmail" type="email" value="alex.chen@company.com" class="profile-live-input w-full bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2" />
             </div>
             <div>
-              <label class="block text-[var(--muted-foreground)] mb-1">車牌號碼（報帳核銷用）</label>
-              <input id="profPlate" type="text" value="ABC-1234" placeholder="例：ABC-1234" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+              <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">車牌號碼（報帳核銷用）</label>
+              <input id="profPlate" type="text" value="ABC-1234" class="profile-live-input w-full bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2" />
             </div>
           </div>
         </div>
 
-        <!-- Vehicle, Rates & Default Origin -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
-          <div class="pb-2 border-b border-[var(--border)]">
-            <h2 class="text-sm font-semibold">交通工具、補助費率與常用起點</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">新增行程時將自動套用您的預設起點與費率設定</p>
+        <!-- Vehicle & Rates -->
+        <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="pb-2 border-b border-[var(--border,var(--fallback-border))]">
+            <h2 class="text-sm font-semibold">交通工具、補助費率與預設起點</h2>
+            <p class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">新增行程時將自動套用您的預設起點與費率設定</p>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
-              <label class="block text-[var(--muted-foreground)] mb-1">預設出發地點（每次新增行程自動帶入）</label>
-              <input id="profDefaultOrigin" type="text" value="台北市信義區市府路1號（台北總公司）" placeholder="輸入常用公司或住家地址" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+              <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">預設出發地點</label>
+              <input id="profDefaultOrigin" type="text" value="台北市信義區市府路1號（台北總公司）" class="profile-live-input w-full bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2" />
             </div>
             <div>
-              <label class="block text-[var(--muted-foreground)] mb-1">預設交通工具</label>
-              <select id="profDefaultVehicle" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2">
+              <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">預設交通工具</label>
+              <select id="profDefaultVehicle" class="profile-live-input w-full bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2">
                 <option value="car" selected>汽車</option>
                 <option value="scooter">機車</option>
               </select>
             </div>
             <div>
-              <label class="block text-[var(--muted-foreground)] mb-1">汽車油資補助費率（NT$ / km）</label>
-              <input id="profCarRate" type="number" min="0" step="0.5" value="6" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+              <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">汽車油資補助費率（NT$ / km）</label>
+              <input id="profCarRate" type="number" min="0" step="0.5" value="6" class="profile-live-input w-full bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2" />
             </div>
             <div>
-              <label class="block text-[var(--muted-foreground)] mb-1">機車油資補助費率（NT$ / km）</label>
-              <input id="profScooterRate" type="number" min="0" step="0.5" value="3" class="profile-live-input w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
+              <label class="block text-[var(--muted-foreground,var(--fallback-muted))] mb-1">機車油資補助費率（NT$ / km）</label>
+              <input id="profScooterRate" type="number" min="0" step="0.5" value="3" class="profile-live-input w-full bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2" />
             </div>
           </div>
-        </div>
-
-        <!-- Custom Favorite Places Manager -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5">
-          <div class="pb-2 border-b border-[var(--border)]">
-            <h2 class="text-sm font-semibold">個人常用地點管理（可自由新增／刪除）</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">將公司、常拜訪客戶或據點存成常用地點，登記行程時可一鍵快速帶入起點或終點</p>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
-            <input id="newPlaceLabel" type="text" placeholder="簡稱（例：台中分公司）" class="sm:col-span-4 bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
-            <input id="newPlaceAddress" type="text" placeholder="完整地址（例：台中市西屯區台灣大道三段99號）" class="sm:col-span-6 bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2" />
-            <button id="addSavedPlaceBtn" type="button" class="sm:col-span-2 px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">＋ 新增</button>
-          </div>
-          <div id="savedPlacesList" class="space-y-2"></div>
-          <div class="flex justify-end pt-2 border-t border-[var(--border)]">
-            <button id="saveProfileBtn" type="button" class="text-xs sm:text-sm font-medium px-5 py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+          <div class="flex justify-end pt-2 border-t border-[var(--border,var(--fallback-border))]">
+            <button id="saveProfileBtn" type="button" class="text-xs sm:text-sm font-medium px-5 py-2.5 rounded-lg bg-[var(--primary,var(--fallback-primary))] text-[var(--primary-foreground,var(--fallback-primary-fg))] hover:opacity-90 transition">
               💾 儲存使用者資料至本機
             </button>
           </div>
         </div>
+
+        <!-- Favorite Places Manager -->
+        <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-4 sm:p-5 space-y-3.5">
+          <div class="pb-2 border-b border-[var(--border,var(--fallback-border))]">
+            <h2 class="text-sm font-semibold">個人常用地點管理（可自由新增／刪除）</h2>
+            <p class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">將公司、常拜訪客戶或據點存成常用地點，登記行程時一鍵帶入</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
+            <input id="newPlaceLabel" type="text" placeholder="簡稱（例：台中分公司）" class="sm:col-span-4 bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2" />
+            <input id="newPlaceAddress" type="text" placeholder="完整地址（例：台中市西屯區台灣大道三段99號）" class="sm:col-span-6 bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-3 py-2" />
+            <button id="addSavedPlaceBtn" type="button" class="sm:col-span-2 px-3 py-2 rounded-lg bg-[var(--link,var(--fallback-link))] text-white font-medium hover:opacity-90">＋ 新增</button>
+          </div>
+          <div id="savedPlacesList" class="space-y-2"></div>
+        </div>
+
+        <!-- Saved Clients & Purposes Manager -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-4 space-y-3">
+            <div class="pb-2 border-b border-[var(--border,var(--fallback-border))]">
+              <h2 class="text-sm font-semibold">常用拜訪客戶管理</h2>
+              <p class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">同步顯示於行程表單的客戶下拉與快捷標籤</p>
+            </div>
+            <div class="flex gap-2 text-xs">
+              <input id="newClientInput" type="text" placeholder="輸入常用客戶名稱" class="flex-1 bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-2" />
+              <button id="addSavedClientBtn" type="button" class="px-3 py-2 rounded-lg bg-[var(--link,var(--fallback-link))] text-white font-medium hover:opacity-90 shrink-0">＋ 新增</button>
+            </div>
+            <div id="savedClientsManageList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-4 space-y-3">
+            <div class="pb-2 border-b border-[var(--border,var(--fallback-border))]">
+              <h2 class="text-sm font-semibold">常用拜訪事由管理</h2>
+              <p class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">同步顯示於行程表單的事由下拉與快捷標籤</p>
+            </div>
+            <div class="flex gap-2 text-xs">
+              <input id="newPurposeInput" type="text" placeholder="輸入常用事由（例：售後維護）" class="flex-1 bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))] border border-[var(--border,var(--fallback-border))] rounded-lg px-2.5 py-2" />
+              <button id="addSavedPurposeBtn" type="button" class="px-3 py-2 rounded-lg bg-[var(--link,var(--fallback-link))] text-white font-medium hover:opacity-90 shrink-0">＋ 新增</button>
+            </div>
+            <div id="savedPurposesManageList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
       </div>
 
-      <!-- Right Column: Live Report Header & Filename Preview -->
+      <!-- Right Column: Live Report Header & Reset -->
       <div class="lg:col-span-4 space-y-4 min-w-0">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3.5">
+        <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-xl p-4 space-y-3.5">
           <h3 class="text-sm font-semibold">報表抬頭與匯出檔名即時預覽</h3>
-          <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-2 text-xs">
-            <div class="text-[var(--muted-foreground)]">匯出 Excel 檔名：</div>
+          <div class="rounded-xl bg-[var(--content,var(--fallback-content))] border border-[var(--border,var(--fallback-border))] p-3.5 space-y-2 text-xs">
+            <div class="text-[var(--muted-foreground,var(--fallback-muted))]">匯出 Excel 檔名：</div>
             <div id="previewExcelName" class="font-mono font-semibold break-all">2026-12_陳小明_EMP-2048_交通里程紀錄.xlsx</div>
-            <div class="text-[var(--muted-foreground)] pt-1">匯出 Word 檔名：</div>
+            <div class="text-[var(--muted-foreground,var(--fallback-muted))] pt-1">匯出 Word 檔名：</div>
             <div id="previewWordName" class="font-mono font-semibold break-all">2026-12_陳小明_EMP-2048_交通里程紀錄.docx</div>
           </div>
-          <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-1.5 text-xs">
-            <div class="font-semibold pb-1 border-b border-[var(--border)]">Word / Excel 文件表頭預覽</div>
-            <div><span class="text-[var(--muted-foreground)]">填報人：</span><span id="prevHeadName">陳小明（EMP-2048）</span></div>
-            <div><span class="text-[var(--muted-foreground)]">單位職稱：</span><span id="prevHeadDept">北區業務一部 · 資深業務專員</span></div>
-            <div><span class="text-[var(--muted-foreground)]">聯絡信箱：</span><span id="prevHeadEmail">alex.chen@company.com</span></div>
-            <div><span class="text-[var(--muted-foreground)]">申報車牌：</span><span id="prevHeadPlate">ABC-1234</span></div>
-            <div><span class="text-[var(--muted-foreground)]">補助費率：</span><span id="prevHeadRate">汽車 NT$ 6/km · 機車 NT$ 3/km</span></div>
+          <div class="rounded-xl bg-[var(--content,var(--fallback-content))] border border-[var(--border,var(--fallback-border))] p-3.5 space-y-1.5 text-xs">
+            <div class="font-semibold pb-1 border-b border-[var(--border,var(--fallback-border))]">Word / Excel 文件表頭預覽</div>
+            <div><span class="text-[var(--muted-foreground,var(--fallback-muted))]">填報人：</span><span id="prevHeadName">陳小明（EMP-2048）</span></div>
+            <div><span class="text-[var(--muted-foreground,var(--fallback-muted))]">單位職稱：</span><span id="prevHeadDept">北區業務一部 · 資深業務專員</span></div>
+            <div><span class="text-[var(--muted-foreground,var(--fallback-muted))]">聯絡信箱：</span><span id="prevHeadEmail">alex.chen@company.com</span></div>
+            <div><span class="text-[var(--muted-foreground,var(--fallback-muted))]">申報車牌：</span><span id="prevHeadPlate">ABC-1234</span></div>
+            <div><span class="text-[var(--muted-foreground,var(--fallback-muted))]">補助費率：</span><span id="prevHeadRate">汽車 NT$ 6/km · 機車 NT$ 3/km</span></div>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            每位同事下載靜態 ZIP 後只需填寫這頁一次，即可安心建立屬於自己的獨立報帳資料，完全不影響他人。
+        </div>
+
+        <div class="bg-[var(--card,var(--fallback-card))] border border-red-300 rounded-xl p-4 space-y-2.5">
+          <h3 class="text-xs font-semibold text-[var(--error,var(--fallback-error))]">清除個人本機資料</h3>
+          <p class="text-xs text-[var(--muted-foreground,var(--fallback-muted))] leading-relaxed">
+            若要將電腦交接給其他同事，建議先至匯出分頁下載 JSON 備份，再清除本機儲存資料。
           </p>
+          <button id="clearAllLocalBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-red-300 text-[var(--error,var(--fallback-error))] hover:opacity-80 transition">
+            清空本機所有紀錄與設定
+          </button>
         </div>
       </div>
     </section>
 
   </div>
 
+  <!-- ==================== MATERIAL DESIGN CLOCK TIME PICKER MODAL ==================== -->
+  <div id="clockPickerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(15,23,42,0.52);">
+    <div id="clockPickerCard" class="w-full max-w-[328px] bg-[var(--card,var(--fallback-card))] text-[var(--foreground,var(--fallback-fg))] rounded-3xl shadow-2xl border border-[var(--border,var(--fallback-border))] p-5 space-y-5 select-none">
+      <div class="flex items-center justify-between">
+        <span id="clockPickerTitle" class="text-xs font-semibold tracking-wider text-[var(--muted-foreground,var(--fallback-muted))] uppercase">選擇時間</span>
+        <span id="clockPicker24Preview" class="text-xs font-mono text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full tabular-nums">24H · 09:15</span>
+      </div>
+
+      <!-- Dial Mode Digital Display -->
+      <div id="clockDisplayRow" class="flex items-center justify-center gap-2">
+        <button id="clockHourTile" type="button" class="w-[88px] h-[72px] rounded-xl text-4xl font-semibold tabular-nums flex items-center justify-center transition bg-indigo-100 text-indigo-700 ring-2 ring-indigo-300">9</button>
+        <span class="text-3xl font-bold px-0.5">:</span>
+        <button id="clockMinTile" type="button" class="w-[88px] h-[72px] rounded-xl text-4xl font-semibold tabular-nums flex items-center justify-center transition bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))]">15</button>
+        <div class="flex flex-col border border-[var(--border,var(--fallback-border))] rounded-xl overflow-hidden ml-1">
+          <button id="clockAmBtn" type="button" class="px-3 h-[35px] text-xs font-semibold transition bg-indigo-100 text-indigo-700">AM</button>
+          <div class="h-px bg-[var(--border,var(--fallback-border))]"></div>
+          <button id="clockPmBtn" type="button" class="px-3 h-[35px] text-xs font-semibold transition bg-[var(--card,var(--fallback-card))] text-[var(--muted-foreground,var(--fallback-muted))]">PM</button>
+        </div>
+      </div>
+
+      <!-- Keyboard Input Mode -->
+      <div id="clockKeyboardRow" class="hidden space-y-2 py-2">
+        <div class="flex items-start justify-center gap-2">
+          <div class="flex flex-col items-center gap-1">
+            <input id="clockKbHour" type="text" inputmode="numeric" value="9" class="w-[84px] h-[68px] rounded-xl bg-indigo-50 border-2 border-indigo-400 text-center text-3xl font-semibold text-indigo-900 tabular-nums focus:outline-none" />
+            <span class="text-[11px] text-[var(--muted-foreground,var(--fallback-muted))]">時 (1-12)</span>
+          </div>
+          <span class="text-3xl font-bold pt-3.5">:</span>
+          <div class="flex flex-col items-center gap-1">
+            <input id="clockKbMin" type="text" inputmode="numeric" value="15" class="w-[84px] h-[68px] rounded-xl bg-[var(--content,var(--fallback-content))] border-2 border-[var(--border,var(--fallback-border))] text-center text-3xl font-semibold tabular-nums focus:outline-none" />
+            <span class="text-[11px] text-[var(--muted-foreground,var(--fallback-muted))]">分 (00-59)</span>
+          </div>
+          <div class="flex flex-col border border-[var(--border,var(--fallback-border))] rounded-xl overflow-hidden ml-1">
+            <button id="clockKbAmBtn" type="button" class="px-3 h-[33px] text-xs font-semibold transition bg-indigo-100 text-indigo-700">AM</button>
+            <div class="h-px bg-[var(--border,var(--fallback-border))]"></div>
+            <button id="clockKbPmBtn" type="button" class="px-3 h-[33px] text-xs font-semibold transition bg-[var(--card,var(--fallback-card))] text-[var(--muted-foreground,var(--fallback-muted))]">PM</button>
+          </div>
+        </div>
+        <p class="text-[11px] text-center text-[var(--muted-foreground,var(--fallback-muted))]">亦支援輸入 24 小時制（如 19 會自動切為 7 PM）</p>
+      </div>
+
+      <!-- Circular Analog Dial -->
+      <div id="clockDialWrapper" class="flex flex-col items-center gap-2">
+        <div id="clockDialFace" style="width: 240px; height: 240px;" class="relative rounded-full bg-[var(--content,var(--fallback-content))] touch-none cursor-pointer">
+          <svg id="clockDialSvg" width="240" height="240" viewBox="0 0 240 240" class="absolute inset-0 pointer-events-none" aria-hidden="true">
+            <line id="clockHandLine" x1="120" y1="120" x2="28" y2="120" stroke="#4f46e5" stroke-width="2" />
+            <circle cx="120" cy="120" r="4" fill="#4f46e5" />
+            <circle id="clockHandTip" cx="28" cy="120" r="18" fill="#4f46e5" />
+            <circle id="clockHandTipDot" cx="28" cy="120" r="3" fill="#ffffff" class="hidden" />
+          </svg>
+          <div id="clockDialNumbers" class="absolute inset-0"></div>
+        </div>
+        <div id="clockFineMinBar" class="hidden flex items-center gap-2 text-[11px] text-[var(--muted-foreground,var(--fallback-muted))]">
+          <button id="clockMinMinusBtn" type="button" class="px-2 py-0.5 rounded-md border border-[var(--border,var(--fallback-border))] bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))]">-1 分</button>
+          <span>拖曳指針或微調精確分鐘</span>
+          <button id="clockMinPlusBtn" type="button" class="px-2 py-0.5 rounded-md border border-[var(--border,var(--fallback-border))] bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))]">+1 分</button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="flex items-center justify-between pt-1">
+        <div class="flex items-center gap-1">
+          <button id="clockToggleKbBtn" type="button" title="切換鍵盤／圓盤" class="p-2 rounded-lg text-[var(--muted-foreground,var(--fallback-muted))] hover:bg-[var(--secondary,var(--fallback-secondary))] transition">
+            ⌨️
+          </button>
+          <button id="clockNowBtn" type="button" class="text-xs px-2 py-1 rounded-lg text-[var(--muted-foreground,var(--fallback-muted))] hover:bg-[var(--secondary,var(--fallback-secondary))] transition">
+            現在
+          </button>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="clockCancelBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition">取消</button>
+          <button id="clockOkBtn" type="button" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition">確定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Detail Modal -->
   <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(0,0,0,0.55);">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-xl w-full p-4 sm:p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+    <div class="bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))] rounded-2xl max-w-xl w-full p-4 sm:p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border,var(--fallback-border))]">
         <h3 id="modalTitle" class="text-sm font-semibold">行程詳情與路線截圖</h3>
-        <button id="closeModalBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--foreground)]">關閉</button>
+        <button id="closeModalBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-[var(--secondary,var(--fallback-secondary))] text-[var(--foreground,var(--fallback-fg))]">關閉</button>
       </div>
       <div id="modalContent" class="space-y-3 text-xs"></div>
     </div>
@@ -578,41 +795,6 @@
       };
     }
 
-    function getRoutesForTexts(originText, destText) {
-      const oClean = (originText || '').trim();
-      const dClean = (destText || '').trim();
-      if (!oClean || !dClean || oClean === dClean) {
-        return [{ id: 0, name: '起終點相同或未輸入', km: 0, mins: 0, curve: -0.15 }];
-      }
-      const o = resolvePlacePoint(oClean);
-      const d = resolvePlacePoint(dClean);
-      const pairKey = `${o.name}->${d.name}`;
-      const known = {
-        '台北總公司->宏遠科技': [
-          { id: 0, name: '市民大道高架', km: 12.5, mins: 26, curve: -0.14 },
-          { id: 1, name: '華江橋／和平西路', km: 11.6, mins: 33, curve: 0.10 },
-          { id: 2, name: '國道三號接台64線', km: 16.4, mins: 24, curve: 0.28 }
-        ],
-        '台北總公司->內湖科技園區': [
-          { id: 0, name: '堤頂大道一段', km: 8.4, mins: 19, curve: -0.12 },
-          { id: 1, name: '麥帥一橋／南京東路', km: 7.9, mins: 24, curve: 0.14 },
-          { id: 2, name: '成功橋路線', km: 9.8, mins: 22, curve: 0.25 }
-        ],
-        '台北總公司->林口物流中心': [
-          { id: 0, name: '國道一號五楊高架', km: 25.8, mins: 34, curve: -0.20 },
-          { id: 1, name: '台1線高架道路', km: 24.3, mins: 42, curve: 0.12 },
-          { id: 2, name: '市民大道接國道一號', km: 26.5, mins: 36, curve: -0.06 }
-        ]
-      };
-      if (known[pairKey]) return known[pairKey];
-      const baseKm = Math.max(3.8, Math.round((Math.hypot(o.x - d.x, o.y - d.y) * 44 + ((hashString(pairKey) % 45) / 10)) * 10) / 10);
-      return [
-        { id: 0, name: 'Google 推薦快速路線', km: baseKm, mins: Math.round(baseKm * 1.9 + 6), curve: -0.15 },
-        { id: 1, name: '市區平面替代路線', km: Math.round((baseKm * 0.93) * 10) / 10, mins: Math.round(baseKm * 2.4 + 8), curve: 0.14 },
-        { id: 2, name: '國道／高架優先路線', km: Math.round((baseKm * 1.15) * 10) / 10, mins: Math.round(baseKm * 1.6 + 5), curve: 0.26 }
-      ];
-    }
-
     let localApp = {
       profile: {
         name: '陳小明',
@@ -625,7 +807,8 @@
         defaultVehicle: 'car',
         carRate: 6,
         scooterRate: 3,
-        apiKey: ''
+        savedClients: ['宏遠科技股份有限公司', '智聯系統科技', '新創雲端資訊', '林口物流中心'],
+        savedPurposes: ['產品簡報 Demo', '合約簽署與續約', '現場勘查與技術支援', '客戶定期回訪']
       },
       savedPlaces: [
         { id: 'p1', label: '台北總公司', address: '台北市信義區市府路1號', x: 0.62, y: 0.56 },
@@ -634,22 +817,55 @@
         { id: 'p4', label: '南港軟體園區', address: '台北市南港區三重路19-10號', x: 0.84, y: 0.44 },
         { id: 'p5', label: '林口物流中心', address: '新北市林口區文化二路一段', x: 0.16, y: 0.34 }
       ],
-      selectedRouteIdx: 0,
+      editingTripId: null,
       capturedImage: null,
       unexportedChanges: 0,
       boundExcel: false,
       boundWord: false,
+      historySortDir: 'desc',
       exportLogs: [
-        { time: '2026-12-18 18:12', text: '本機匯出 2026-12_陳小明_EMP-2048_交通里程紀錄.xlsx 與 .docx（共 4 筆，64.3 km）' },
-        { time: '2026-12-16 17:45', text: '本機匯出 2026-12_陳小明_EMP-2048_交通里程紀錄.xlsx（共 3 筆，51.8 km）' }
+        { time: '2026-12-18 18:12', text: '[本機下載] 2026-12_陳小明_EMP-2048_交通里程紀錄.xlsx（共 4 筆，64.3 km）' },
+        { time: '2026-12-16 17:45', text: '[本機下載] 2026-12_陳小明_EMP-2048_交通里程紀錄.docx（共 3 筆，51.8 km）' }
       ],
       trips: [
-        { id: 't1', date: '2026-12-18', startTime: '14:10', endTime: '14:42', origin: '台北市信義區市府路1號（台北總公司）', dest: '新北市板橋區縣民大道二段7號（宏遠科技）', routeName: '市民大道高架', curve: -0.14, km: 12.5, client: '宏遠科技股份有限公司', purpose: '年度維護合約簽署', vehicleType: 'car', image: null },
-        { id: 't2', date: '2026-12-16', startTime: '10:05', endTime: '10:36', origin: '台北市內湖區瑞光路513巷（內湖科技園區）', dest: '台北市南港區三重路19-10號（南港軟體園區）', routeName: '環東大道', curve: -0.15, km: 15.4, client: '新創雲端資訊', purpose: '產品 Demo 與技術交流', vehicleType: 'car', image: null },
-        { id: 't3', date: '2026-12-11', startTime: '09:00', endTime: '09:38', origin: '台北市信義區市府路1號（台北總公司）', dest: '新北市林口區文化二路一段（林口物流中心）', routeName: '國道一號五楊高架', curve: -0.20, km: 25.8, client: '林口物流中心', purpose: '倉儲系統現場勘查', vehicleType: 'car', image: null },
-        { id: 't4', date: '2026-12-04', startTime: '15:20', endTime: '15:46', origin: '台北市信義區市府路1號（台北總公司）', dest: '台北市內湖區瑞光路513巷（內湖科技園區）', routeName: '堤頂大道一段', curve: -0.12, km: 10.6, client: '智聯系統科技', purpose: '新專案需求訪談', vehicleType: 'car', image: null }
+        { id: 't1', date: '2026-12-18', startTime: '14:10', endTime: '14:42', origin: '台北市信義區市府路1號（台北總公司）', dest: '新北市板橋區縣民大道二段7號（宏遠科技）', routeName: '市民大道高架', curve: -0.14, km: 12.5, client: '宏遠科技股份有限公司', purpose: '合約簽署與續約', vehicleType: 'car', image: null },
+        { id: 't2', date: '2026-12-16', startTime: '10:05', endTime: '10:36', origin: '台北市內湖區瑞光路513巷（內湖科技園區）', dest: '台北市南港區三重路19-10號（南港軟體園區）', routeName: '環東大道', curve: -0.15, km: 15.4, client: '新創雲端資訊', purpose: '產品簡報 Demo', vehicleType: 'scooter', image: null },
+        { id: 't3', date: '2026-12-11', startTime: '09:00', endTime: '09:38', origin: '台北市信義區市府路1號（台北總公司）', dest: '新北市林口區文化二路一段（林口物流中心）', routeName: '國道一號五楊高架', curve: -0.20, km: 25.8, client: '林口物流中心', purpose: '現場勘查與技術支援', vehicleType: 'car', image: null },
+        { id: 't4', date: '2026-12-04', startTime: '15:20', endTime: '15:46', origin: '台北市信義區市府路1號（台北總公司）', dest: '台北市內湖區瑞光路513巷（內湖科技園區）', routeName: '堤頂大道一段', curve: -0.12, km: 10.6, client: '智聯系統科技', purpose: '客戶定期回訪', vehicleType: 'car', image: null },
+        { id: 't5', date: '2026-11-22', startTime: '11:15', endTime: '11:50', origin: '台北市信義區市府路1號（台北總公司）', dest: '新北市板橋區縣民大道二段7號（宏遠科技）', routeName: '華江橋／和平西路', curve: 0.12, km: 11.8, client: '宏遠科技股份有限公司', purpose: '產品簡報 Demo', vehicleType: 'car', image: null },
+        { id: 't6', date: '2025-12-15', startTime: '13:30', endTime: '14:15', origin: '台北市信義區市府路1號（台北總公司）', dest: '新北市林口區文化二路一段（林口物流中心）', routeName: '國道一號', curve: -0.18, km: 26.2, client: '林口物流中心', purpose: '年底專案結案', vehicleType: 'car', image: null }
       ]
     };
+
+    // ==================== PERIOD & FILENAME HELPERS ====================
+    function getMonthScope() {
+      return document.getElementById('monthSelect').value;
+    }
+
+    function formatPeriodLabel(scope) {
+      if (!scope || scope === 'all') return '全部累計紀錄';
+      if (/^\d{4}$/.test(scope)) return `${scope} 年整年`;
+      if (/^\d{4}-\d{2}$/.test(scope)) return scope.replace('-', ' 年 ') + ' 月';
+      return scope;
+    }
+
+    function getScopedTrips() {
+      const scope = getMonthScope();
+      return localApp.trips.filter(t => {
+        if (scope === 'all') return true;
+        if (/^\d{4}$/.test(scope)) return t.date.startsWith(`${scope}-`);
+        return t.date.slice(0, 7) === scope;
+      });
+    }
+
+    function getExportBaseName(overrideProfile) {
+      const p = overrideProfile || localApp.profile;
+      const scope = getMonthScope();
+      const scopePart = scope === 'all' ? '全部紀錄' : (/^\d{4}$/.test(scope) ? `${scope}年` : scope);
+      const namePart = (p.name || '業務人員').trim();
+      const idPart = p.empId ? `_${p.empId.trim()}` : '';
+      return `${scopePart}_${namePart}${idPart}_交通里程紀錄`;
+    }
 
     function getTripRate(trip) {
       return trip.vehicleType === 'scooter' ? localApp.profile.scooterRate : localApp.profile.carRate;
@@ -660,44 +876,167 @@
       return trip.vehicleType === 'scooter' ? `機車 (NT$ ${rate}/km)` : `汽車 (NT$ ${rate}/km)`;
     }
 
+    // ==================== TIME UTILS & MATERIAL CLOCK PICKER ====================
+    function parseTime24(val) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec((val || '').trim());
+      if (!m) return { hour12: 9, minute: 0, period: 'AM' };
+      const h24 = Math.min(23, Math.max(0, Number(m[1])));
+      const min = Math.min(59, Math.max(0, Number(m[2])));
+      const period = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return { hour12: h12, minute: min, period };
+    }
+
+    function formatTime24(hour12, minute, period) {
+      let h24 = hour12 % 12;
+      if (period === 'PM') h24 += 12;
+      return `${String(h24).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+    }
+
+    function syncTimeTriggerDisplay(target) {
+      const val = document.getElementById(target === 'start' ? 'inputStartTime' : 'inputEndTime').value;
+      const parsed = parseTime24(val);
+      document.getElementById(target === 'start' ? 'startTimeDisplay' : 'endTimeDisplay').textContent = val;
+      document.getElementById(target === 'start' ? 'startTimePeriod' : 'endTimePeriod').textContent = parsed.period === 'AM' ? '上午' : '下午';
+    }
+
+    const clockState = {
+      target: 'start',
+      dialMode: 'hour',
+      inputMode: 'clock',
+      hour12: 9,
+      minute: 15,
+      period: 'AM',
+      dragging: false
+    };
+
+    function getDialPos(degFromTop, radius = 92) {
+      const rad = ((degFromTop - 90) * Math.PI) / 180;
+      return { x: 120 + radius * Math.cos(rad), y: 120 + radius * Math.sin(rad) };
+    }
+
+    function renderClockPicker() {
+      const preview24 = formatTime24(clockState.hour12, clockState.minute, clockState.period);
+      document.getElementById('clockPicker24Preview').textContent = `24H · ${preview24}`;
+
+      const activeTileCls = 'w-[88px] h-[72px] rounded-xl text-4xl font-semibold tabular-nums flex items-center justify-center transition bg-indigo-100 text-indigo-700 ring-2 ring-indigo-300';
+      const idleTileCls = 'w-[88px] h-[72px] rounded-xl text-4xl font-semibold tabular-nums flex items-center justify-center transition bg-[var(--content,var(--fallback-content))] text-[var(--foreground,var(--fallback-fg))]';
+      const hTile = document.getElementById('clockHourTile');
+      const mTile = document.getElementById('clockMinTile');
+      hTile.textContent = clockState.hour12;
+      mTile.textContent = String(clockState.minute).padStart(2, '0');
+      hTile.className = clockState.dialMode === 'hour' ? activeTileCls : idleTileCls;
+      mTile.className = clockState.dialMode === 'minute' ? activeTileCls : idleTileCls;
+
+      const setPeriodStyles = (amId, pmId, hCls) => {
+        document.getElementById(amId).className = `px-3 ${hCls} text-xs font-semibold transition ${clockState.period === 'AM' ? 'bg-indigo-100 text-indigo-700' : 'bg-[var(--card,var(--fallback-card))] text-[var(--muted-foreground,var(--fallback-muted))]'}`;
+        document.getElementById(pmId).className = `px-3 ${hCls} text-xs font-semibold transition ${clockState.period === 'PM' ? 'bg-indigo-100 text-indigo-700' : 'bg-[var(--card,var(--fallback-card))] text-[var(--muted-foreground,var(--fallback-muted))]'}`;
+      };
+      setPeriodStyles('clockAmBtn', 'clockPmBtn', 'h-[35px]');
+      setPeriodStyles('clockKbAmBtn', 'clockKbPmBtn', 'h-[33px]');
+
+      const isClock = clockState.inputMode === 'clock';
+      document.getElementById('clockDisplayRow').classList.toggle('hidden', !isClock);
+      document.getElementById('clockDialWrapper').classList.toggle('hidden', !isClock);
+      document.getElementById('clockKeyboardRow').classList.toggle('hidden', isClock);
+      document.getElementById('clockToggleKbBtn').textContent = isClock ? '⌨️' : '🕒';
+      document.getElementById('clockFineMinBar').classList.toggle('hidden', clockState.dialMode !== 'minute');
+
+      if (!isClock) {
+        document.getElementById('clockKbHour').value = String(clockState.hour12);
+        document.getElementById('clockKbMin').value = String(clockState.minute).padStart(2, '0');
+        return;
+      }
+
+      const angle = clockState.dialMode === 'hour' ? (clockState.hour12 % 12) * 30 : clockState.minute * 6;
+      const tip = getDialPos(angle);
+      const handLine = document.getElementById('clockHandLine');
+      const handTip = document.getElementById('clockHandTip');
+      const handDot = document.getElementById('clockHandTipDot');
+      handLine.setAttribute('x2', tip.x);
+      handLine.setAttribute('y2', tip.y);
+      handTip.setAttribute('cx', tip.x);
+      handTip.setAttribute('cy', tip.y);
+      handDot.setAttribute('cx', tip.x);
+      handDot.setAttribute('cy', tip.y);
+      handDot.classList.toggle('hidden', !(clockState.dialMode === 'minute' && clockState.minute % 5 !== 0));
+
+      const numBox = document.getElementById('clockDialNumbers');
+      numBox.innerHTML = '';
+      const items = clockState.dialMode === 'hour'
+        ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+
+      items.forEach(val => {
+        const deg = clockState.dialMode === 'hour' ? (val % 12) * 30 : val * 6;
+        const pos = getDialPos(deg);
+        const active = clockState.dialMode === 'hour' ? clockState.hour12 === val : clockState.minute === val;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = clockState.dialMode === 'hour' ? String(val) : String(val).padStart(2, '0');
+        btn.style.left = `${pos.x - 18}px`;
+        btn.style.top = `${pos.y - 18}px`;
+        btn.className = `absolute w-9 h-9 rounded-full text-sm tabular-nums flex items-center justify-center transition ${active ? 'text-white font-semibold' : 'text-[var(--foreground,var(--fallback-fg))] hover:bg-indigo-100/70'}`;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (clockState.dialMode === 'hour') {
+            clockState.hour12 = val;
+            clockState.dialMode = 'minute';
+          } else {
+            clockState.minute = val;
+          }
+          renderClockPicker();
+        });
+        numBox.appendChild(btn);
+      });
+    }
+
+    function openClockPicker(target) {
+      clockState.target = target;
+      const val = document.getElementById(target === 'start' ? 'inputStartTime' : 'inputEndTime').value;
+      const parsed = parseTime24(val);
+      clockState.hour12 = parsed.hour12;
+      clockState.minute = parsed.minute;
+      clockState.period = parsed.period;
+      clockState.dialMode = 'hour';
+      clockState.inputMode = 'clock';
+      document.getElementById('clockPickerTitle').textContent = target === 'start' ? '選擇出發時間' : '選擇結束時間';
+      renderClockPicker();
+      document.getElementById('clockPickerModal').classList.remove('hidden');
+    }
+
+    function updateDialFromPointer(clientX, clientY) {
+      const rect = document.getElementById('clockDialFace').getBoundingClientRect();
+      const dx = clientX - (rect.left + rect.width / 2);
+      const dy = clientY - (rect.top + rect.height / 2);
+      const deg = (((Math.atan2(dy, dx) * 180) / Math.PI + 90) % 360 + 360) % 360;
+      if (clockState.dialMode === 'hour') {
+        const slot = Math.round(deg / 30) % 12;
+        clockState.hour12 = slot === 0 ? 12 : slot;
+      } else {
+        clockState.minute = Math.round(deg / 6) % 60;
+      }
+      renderClockPicker();
+    }
+
     // ==================== MAP CANVAS RENDERER ====================
     function isLightTheme() {
       if (document.documentElement.classList.contains('light')) return true;
-      const bg = getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
-      if (!bg) return false;
-      const tmp = document.createElement('div');
-      tmp.style.color = bg;
-      document.body.appendChild(tmp);
-      const rgb = getComputedStyle(tmp).color.match(/\d+/g);
-      document.body.removeChild(tmp);
-      if (!rgb || rgb.length < 3) return false;
-      const lum = (0.299 * +rgb[0] + 0.587 * +rgb[1] + 0.114 * +rgb[2]) / 255;
-      return lum > 0.5;
+      const bg = getComputedStyle(document.body).backgroundColor;
+      const rgb = bg && bg.match(/\d+/g);
+      if (!rgb || rgb.length < 3) return true;
+      return (0.299 * +rgb[0] + 0.587 * +rgb[1] + 0.114 * +rgb[2]) / 255 > 0.5;
     }
 
     function drawMapOnCanvas(canvas, originText, destText, routes, selectedIdx, watermarkText) {
       const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.width, h = canvas.height;
       const light = isLightTheme();
-
       const palette = light
-        ? {
-            bg: '#edf2f7', park: '#d6eedd', river: '#c3dcf8', grid: '#dfe7ef',
-            roadMajor: '#ffffff', altRoute: '#94a3b8', mainRoute: '#2563eb',
-            mainRouteGlow: 'rgba(37, 99, 235, 0.22)', pinA: '#16a34a', pinB: '#dc2626',
-            labelBg: 'rgba(255,255,255,0.94)', labelBorder: '#cbd5e1', labelText: '#0f172a', subText: '#475569'
-          }
-        : {
-            bg: '#161d29', park: '#1b2e26', river: '#162b47', grid: '#212b3a',
-            roadMajor: '#2c384a', altRoute: '#64748b', mainRoute: '#3b82f6',
-            mainRouteGlow: 'rgba(59, 130, 246, 0.28)', pinA: '#22c55e', pinB: '#ef4444',
-            labelBg: 'rgba(15, 23, 42, 0.92)', labelBorder: '#334155', labelText: '#f1f5f9', subText: '#94a3b8'
-          };
+        ? { bg: '#edf2f7', park: '#d6eedd', river: '#c3dcf8', grid: '#dfe7ef', roadMajor: '#ffffff', mainRoute: '#2563eb', mainRouteGlow: 'rgba(37, 99, 235, 0.22)', pinA: '#16a34a', pinB: '#dc2626', labelBg: 'rgba(255,255,255,0.94)', labelBorder: '#cbd5e1', labelText: '#0f172a', subText: '#475569' }
+        : { bg: '#161d29', park: '#1b2e26', river: '#162b47', grid: '#212b3a', roadMajor: '#2c384a', mainRoute: '#3b82f6', mainRouteGlow: 'rgba(59, 130, 246, 0.28)', pinA: '#22c55e', pinB: '#ef4444', labelBg: 'rgba(15, 23, 42, 0.92)', labelBorder: '#334155', labelText: '#f1f5f9', subText: '#94a3b8' };
 
-      ctx.fillStyle = palette.bg;
-      ctx.fillRect(0, 0, w, h);
-
+      ctx.fillStyle = palette.bg; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = palette.park;
       ctx.beginPath();
       ctx.roundRect(w * 0.44, h * 0.12, w * 0.16, h * 0.18, 16);
@@ -705,117 +1044,53 @@
       ctx.roundRect(w * 0.08, h * 0.50, w * 0.14, h * 0.16, 14);
       ctx.fill();
 
-      ctx.strokeStyle = palette.river;
-      ctx.lineWidth = 26;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(w * 0.02, h * 0.16);
-      ctx.bezierCurveTo(w * 0.28, h * 0.42, w * 0.56, h * 0.36, w * 0.98, h * 0.24);
-      ctx.stroke();
+      ctx.strokeStyle = palette.river; ctx.lineWidth = 24; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(w * 0.02, h * 0.16); ctx.bezierCurveTo(w * 0.28, h * 0.42, w * 0.56, h * 0.36, w * 0.98, h * 0.24); ctx.stroke();
 
-      ctx.lineWidth = 18;
-      ctx.beginPath();
-      ctx.moveTo(w * 0.36, h * 0.98);
-      ctx.bezierCurveTo(w * 0.42, h * 0.72, w * 0.46, h * 0.56, w * 0.42, h * 0.34);
-      ctx.stroke();
+      ctx.strokeStyle = palette.grid; ctx.lineWidth = 1.2;
+      for (let x = 40; x < w; x += 52) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 36; y < h; y += 46) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
-      ctx.strokeStyle = palette.grid;
-      ctx.lineWidth = 1.2;
-      for (let x = 40; x < w; x += 52) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      }
-      for (let y = 36; y < h; y += 46) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
-
-      ctx.strokeStyle = palette.roadMajor;
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(0, h * 0.55); ctx.lineTo(w, h * 0.46);
-      ctx.moveTo(w * 0.26, 0); ctx.lineTo(w * 0.32, h);
-      ctx.moveTo(w * 0.66, 0); ctx.lineTo(w * 0.60, h);
-      ctx.stroke();
+      ctx.strokeStyle = palette.roadMajor; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(0, h * 0.55); ctx.lineTo(w, h * 0.46); ctx.moveTo(w * 0.26, 0); ctx.lineTo(w * 0.32, h); ctx.moveTo(w * 0.66, 0); ctx.lineTo(w * 0.60, h); ctx.stroke();
 
       const o = resolvePlacePoint(originText);
       const d = resolvePlacePoint(destText);
-      const ox = o.x * w, oy = o.y * h;
-      const dx = d.x * w, dy = d.y * h;
-
-      function getCtrl(curve) {
-        const mx = (ox + dx) / 2, my = (oy + dy) / 2;
-        const vx = dx - ox, vy = dy - oy;
-        return { cx: mx - vy * curve, cy: my + vx * curve };
-      }
-
-      routes.forEach((rt, idx) => {
-        if (idx === selectedIdx) return;
-        const { cx, cy } = getCtrl(rt.curve);
-        ctx.save();
-        ctx.setLineDash([7, 6]);
-        ctx.strokeStyle = palette.altRoute;
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.moveTo(ox, oy);
-        ctx.quadraticCurveTo(cx, cy, dx, dy);
-        ctx.stroke();
-        ctx.restore();
-      });
-
+      const ox = o.x * w, oy = o.y * h, dx = d.x * w, dy = d.y * h;
       const active = routes[selectedIdx] || routes[0];
-      const { cx, cy } = getCtrl(active.curve);
+      const mx = (ox + dx) / 2, my = (oy + dy) / 2;
+      const cx = mx - (dy - oy) * active.curve, cy = my + (dx - ox) * active.curve;
 
-      ctx.strokeStyle = palette.mainRouteGlow;
-      ctx.lineWidth = 14;
-      ctx.lineCap = 'round';
+      ctx.strokeStyle = palette.mainRouteGlow; ctx.lineWidth = 14; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.quadraticCurveTo(cx, cy, dx, dy); ctx.stroke();
+      ctx.strokeStyle = palette.mainRoute; ctx.lineWidth = 5.5;
       ctx.beginPath(); ctx.moveTo(ox, oy); ctx.quadraticCurveTo(cx, cy, dx, dy); ctx.stroke();
 
-      ctx.strokeStyle = palette.mainRoute;
-      ctx.lineWidth = 5.5;
-      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.quadraticCurveTo(cx, cy, dx, dy); ctx.stroke();
-
-      const midX = 0.25 * ox + 0.5 * cx + 0.25 * dx;
-      const midY = 0.25 * oy + 0.5 * cy + 0.25 * dy;
+      const midX = 0.25 * ox + 0.5 * cx + 0.25 * dx, midY = 0.25 * oy + 0.5 * cy + 0.25 * dy;
       const badgeText = `${active.km} km · ${active.mins} 分`;
       ctx.font = '600 13px sans-serif';
       const tw = ctx.measureText(badgeText).width;
       const bx = Math.min(Math.max(midX - tw / 2 - 10, 12), w - tw - 32);
       const by = Math.min(Math.max(midY - 16, 12), h - 42);
-
-      ctx.fillStyle = palette.labelBg;
-      ctx.strokeStyle = palette.mainRoute;
-      ctx.lineWidth = 1.5;
+      ctx.fillStyle = palette.labelBg; ctx.strokeStyle = palette.mainRoute; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.roundRect(bx, by, tw + 20, 28, 8); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = palette.labelText;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
+      ctx.fillStyle = palette.labelText; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(badgeText, bx + 10, by + 14);
 
       function drawPin(x, y, letter, color, title) {
-        ctx.fillStyle = color;
-        ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill();
         ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '700 12px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff'; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(letter, x, y + 0.5);
-
         ctx.font = '600 12px sans-serif';
         const lw = ctx.measureText(title).width;
         const lx = Math.min(Math.max(x - lw / 2 - 8, 10), w - lw - 26);
         const ly = y > h - 55 ? y - 40 : y + 18;
-        ctx.fillStyle = palette.labelBg;
-        ctx.strokeStyle = palette.labelBorder;
-        ctx.lineWidth = 1;
+        ctx.fillStyle = palette.labelBg; ctx.strokeStyle = palette.labelBorder; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.roundRect(lx, ly, lw + 16, 22, 6); ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = palette.labelText;
-        ctx.textAlign = 'left';
+        ctx.fillStyle = palette.labelText; ctx.textAlign = 'left';
         ctx.fillText(title, lx + 8, ly + 11);
       }
-
       drawPin(ox, oy, 'A', palette.pinA, o.name);
       drawPin(dx, dy, 'B', palette.pinB, d.name);
 
@@ -824,18 +1099,15 @@
         const wmW = ctx.measureText(watermarkText).width;
         ctx.fillStyle = palette.labelBg;
         ctx.beginPath(); ctx.roundRect(w - wmW - 22, h - 30, wmW + 14, 22, 6); ctx.fill();
-        ctx.fillStyle = palette.subText;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
+        ctx.fillStyle = palette.subText; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.fillText(watermarkText, w - wmW - 15, h - 19);
       }
     }
 
     function generateTripSnapshot(trip) {
       const off = document.createElement('canvas');
-      off.width = 640;
-      off.height = 300;
-      const routes = [{ id: 0, name: trip.routeName, km: trip.km, mins: Math.round(trip.km * 2 + 4), curve: trip.curve }];
+      off.width = 640; off.height = 300;
+      const routes = [{ id: 0, name: trip.routeName, km: trip.km, mins: Math.round(trip.km * 2 + 4), curve: trip.curve || -0.14 }];
       drawMapOnCanvas(off, trip.origin, trip.dest, routes, 0, `${trip.date} · ${trip.km} km`);
       return off.toDataURL('image/png');
     }
@@ -852,62 +1124,103 @@
       return `https://www.google.com/maps/dir/?${params.toString()}`;
     }
 
-    function renderSavedPlacesUI() {
-      const datalist = document.getElementById('savedPlacesDatalist');
-      datalist.innerHTML = localApp.savedPlaces.map(p => `<option value="${p.address}（${p.label}）"></option>`).join('');
-
+    function renderFavoritesUI() {
+      // Places
+      document.getElementById('savedPlacesDatalist').innerHTML = localApp.savedPlaces.map(p => `<option value="${p.address}（${p.label}）"></option>`).join('');
       const originChips = document.getElementById('originQuickChips');
       const destChips = document.getElementById('destQuickChips');
-      originChips.innerHTML = '';
-      destChips.innerHTML = '';
-
+      originChips.innerHTML = ''; destChips.innerHTML = '';
       localApp.savedPlaces.forEach(place => {
         const fullText = `${place.address}（${place.label}）`;
-        const oChip = document.createElement('button');
-        oChip.type = 'button';
-        oChip.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition';
-        oChip.textContent = place.label;
-        oChip.addEventListener('click', () => {
-          document.getElementById('inputOrigin').value = fullText;
-          localApp.selectedRouteIdx = 0;
-          renderCurrentMap();
+        [['origin', originChips, 'inputOrigin'], ['dest', destChips, 'inputDest']].forEach(([, box, inputId]) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--content,var(--fallback-content))] border border-[var(--border,var(--fallback-border))] text-[var(--muted-foreground,var(--fallback-muted))] hover:text-[var(--foreground,var(--fallback-fg))] hover:border-[var(--link,var(--fallback-link))] transition';
+          chip.textContent = place.label;
+          chip.addEventListener('click', () => {
+            document.getElementById(inputId).value = fullText;
+            renderCurrentMap();
+          });
+          box.appendChild(chip);
         });
-        originChips.appendChild(oChip);
-
-        const dChip = document.createElement('button');
-        dChip.type = 'button';
-        dChip.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition';
-        dChip.textContent = place.label;
-        dChip.addEventListener('click', () => {
-          document.getElementById('inputDest').value = fullText;
-          localApp.selectedRouteIdx = 0;
-          renderCurrentMap();
-        });
-        destChips.appendChild(dChip);
       });
 
       const placesList = document.getElementById('savedPlacesList');
       if (localApp.savedPlaces.length === 0) {
-        placesList.innerHTML = '<div class="text-xs text-[var(--muted-foreground)] py-3 text-center border border-dashed border-[var(--border)] rounded-lg">尚未建立常用地點，請於上方輸入新增</div>';
+        placesList.innerHTML = '<div class="text-xs text-[var(--muted-foreground,var(--fallback-muted))] py-3 text-center border border-dashed border-[var(--border,var(--fallback-border))] rounded-lg">尚未建立常用地點</div>';
       } else {
         placesList.innerHTML = localApp.savedPlaces.map(p => `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
-            <div class="min-w-0">
-              <span class="font-semibold">${p.label}</span>
-              <span class="text-[var(--muted-foreground)] ml-1.5 break-all">${p.address}</span>
-            </div>
-            <button type="button" data-del-place="${p.id}" class="text-xs px-2 py-1 rounded border border-[var(--border)] text-[var(--error)] hover:bg-[var(--secondary)] shrink-0">刪除</button>
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--content,var(--fallback-content))] border border-[var(--border,var(--fallback-border))] text-xs">
+            <div class="min-w-0"><span class="font-semibold">${p.label}</span><span class="text-[var(--muted-foreground,var(--fallback-muted))] ml-1.5 break-all">${p.address}</span></div>
+            <button type="button" data-del-place="${p.id}" class="text-xs px-2 py-1 rounded border border-[var(--border,var(--fallback-border))] text-[var(--error,var(--fallback-error))] hover:bg-[var(--secondary,var(--fallback-secondary))] shrink-0">刪除</button>
           </div>
         `).join('');
         placesList.querySelectorAll('[data-del-place]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-del-place');
-            localApp.savedPlaces = localApp.savedPlaces.filter(p => p.id !== id);
-            renderSavedPlacesUI();
-            showToast('已移除該常用地點');
+            localApp.savedPlaces = localApp.savedPlaces.filter(p => p.id !== btn.dataset.delPlace);
+            renderFavoritesUI();
+            showToast('已刪除該常用地點');
           });
         });
       }
+
+      // Clients
+      document.getElementById('savedClientsDatalist').innerHTML = localApp.profile.savedClients.map(c => `<option value="${c}"></option>`).join('');
+      const clientChips = document.getElementById('clientQuickChips');
+      clientChips.innerHTML = '';
+      localApp.profile.savedClients.forEach(c => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--content,var(--fallback-content))] border border-[var(--border,var(--fallback-border))] text-[var(--muted-foreground,var(--fallback-muted))] hover:text-[var(--foreground,var(--fallback-fg))] hover:border-[var(--link,var(--fallback-link))] transition';
+        chip.textContent = c;
+        chip.addEventListener('click', () => { document.getElementById('inputClient').value = c; });
+        clientChips.appendChild(chip);
+      });
+      const clientsManage = document.getElementById('savedClientsManageList');
+      clientsManage.innerHTML = localApp.profile.savedClients.length === 0
+        ? '<span class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">尚未新增常用客戶</span>'
+        : localApp.profile.savedClients.map(c => `
+            <span class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-[var(--content,var(--fallback-content))] border border-[var(--border,var(--fallback-border))]">
+              ${c}
+              <button type="button" data-del-client="${c}" class="text-[var(--muted-foreground,var(--fallback-muted))] hover:text-[var(--error,var(--fallback-error))]">×</button>
+            </span>
+          `).join('');
+      clientsManage.querySelectorAll('[data-del-client]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          localApp.profile.savedClients = localApp.profile.savedClients.filter(x => x !== btn.dataset.delClient);
+          renderFavoritesUI();
+          showToast(`已移除常用客戶「${btn.dataset.delClient}」`);
+        });
+      });
+
+      // Purposes
+      document.getElementById('savedPurposesDatalist').innerHTML = localApp.profile.savedPurposes.map(p => `<option value="${p}"></option>`).join('');
+      const purposeChips = document.getElementById('purposeQuickChips');
+      purposeChips.innerHTML = '';
+      localApp.profile.savedPurposes.forEach(p => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--content,var(--fallback-content))] border border-[var(--border,var(--fallback-border))] text-[var(--muted-foreground,var(--fallback-muted))] hover:text-[var(--foreground,var(--fallback-fg))] hover:border-[var(--link,var(--fallback-link))] transition';
+        chip.textContent = p;
+        chip.addEventListener('click', () => { document.getElementById('inputPurpose').value = p; });
+        purposeChips.appendChild(chip);
+      });
+      const purposesManage = document.getElementById('savedPurposesManageList');
+      purposesManage.innerHTML = localApp.profile.savedPurposes.length === 0
+        ? '<span class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">尚未新增常用事由</span>'
+        : localApp.profile.savedPurposes.map(p => `
+            <span class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-[var(--content,var(--fallback-content))] border border-[var(--border,var(--fallback-border))]">
+              ${p}
+              <button type="button" data-del-purpose="${p}" class="text-[var(--muted-foreground,var(--fallback-muted))] hover:text-[var(--error,var(--fallback-error))]">×</button>
+            </span>
+          `).join('');
+      purposesManage.querySelectorAll('[data-del-purpose]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          localApp.profile.savedPurposes = localApp.profile.savedPurposes.filter(x => x !== btn.dataset.delPurpose);
+          renderFavoritesUI();
+          showToast(`已移除常用事由「${btn.dataset.delPurpose}」`);
+        });
+      });
     }
 
     function renderCurrentMap() {
@@ -918,95 +1231,136 @@
       const rate = vehicle === 'scooter' ? localApp.profile.scooterRate : localApp.profile.carRate;
       const fee = Math.round(km * rate);
 
+      const vSel = document.getElementById('inputVehicle');
+      vSel.options[0].textContent = `汽車（NT$ ${localApp.profile.carRate}/km）`;
+      vSel.options[1].textContent = `機車（NT$ ${localApp.profile.scooterRate}/km）`;
+
       document.getElementById('openGoogleMapsLink').href = buildGoogleMapsDirectionsUrl(originText, destText, vehicle);
       document.getElementById('tripFeePreviewBadge').textContent = `預估補助 NT$ ${fee.toLocaleString()}（${km.toFixed(1)} km × NT$ ${rate}）`;
     }
 
-    function getExportBaseName() {
-      const p = localApp.profile;
-      const month = document.getElementById('monthSelect').value;
-      const idPart = p.empId ? `_${p.empId}` : '';
-      return `${month}_${p.name}${idPart}_交通里程紀錄`;
-    }
-
     function renderKPIs() {
       const p = localApp.profile;
+      const scoped = getScopedTrips();
+      const periodLabel = formatPeriodLabel(getMonthScope());
       const base = getExportBaseName();
-      const totalKm = localApp.trips.reduce((acc, t) => acc + t.km, 0);
-      const totalAllowance = localApp.trips.reduce((acc, t) => acc + Math.round(t.km * getTripRate(t)), 0);
+      const totalKm = scoped.reduce((acc, t) => acc + t.km, 0);
+      const totalAllowance = scoped.reduce((acc, t) => acc + Math.round(t.km * getTripRate(t)), 0);
+      const shotCount = scoped.filter(t => Boolean(t.image)).length;
 
       document.getElementById('headerUserSubtitle').textContent = `${p.name}${p.empId ? ` (${p.empId})` : ''} · ${p.dept} · 車牌 ${p.plate || '未填'} · 資料僅存個人本機`;
       document.getElementById('kpiDistance').textContent = totalKm.toFixed(1);
-      document.getElementById('kpiTrips').textContent = localApp.trips.length;
+      document.getElementById('kpiTrips').textContent = scoped.length;
+      document.getElementById('kpiScreenshotCount').textContent = `附截圖 ${shotCount} 趟`;
       document.getElementById('kpiAllowance').textContent = totalAllowance.toLocaleString();
       document.getElementById('kpiRateLabel').textContent = `汽車 NT$ ${p.carRate} / 機車 NT$ ${p.scooterRate}`;
-      document.getElementById('tabHistoryCount').textContent = localApp.trips.length;
+      document.getElementById('tabHistoryCount').textContent = scoped.length;
+
+      document.getElementById('historyPeriodBadge').textContent = periodLabel;
+      document.getElementById('exportPeriodLabel').textContent = periodLabel;
+      document.getElementById('wordPeriodHeading').textContent = periodLabel;
 
       document.getElementById('excelFileName').textContent = `${base}.xlsx`;
       document.getElementById('wordFileName').textContent = `${base}.docx`;
       document.getElementById('wordAuthorMeta').textContent = `填報人：${p.name}${p.empId ? ` (${p.empId})` : ''} · ${p.dept} ${p.title} · 車牌：${p.plate || '—'}`;
 
-      const excelBindNote = localApp.boundExcel ? '已綁定本機檔（一鍵原地覆寫）' : '點擊下載或綁定本機檔覆寫';
-      const wordBindNote = localApp.boundWord ? '已綁定本機檔（一鍵原地覆寫）' : '點擊下載或綁定本機檔覆寫';
-      document.getElementById('excelMeta').textContent = `包含 ${localApp.trips.length} 筆累積紀錄與截圖 · ${excelBindNote}`;
-      document.getElementById('wordMeta').textContent = `包含 ${localApp.trips.length} 筆累積紀錄與截圖 · ${wordBindNote}`;
+      const excelBindNote = localApp.boundExcel ? ' · 已綁定原地覆寫' : '';
+      const wordBindNote = localApp.boundWord ? ' · 已綁定原地覆寫' : '';
+      document.getElementById('excelMeta').textContent = `包含 ${scoped.length} 筆累積紀錄、${shotCount} 張截圖${excelBindNote}`;
+      document.getElementById('wordMeta').textContent = `包含 ${scoped.length} 筆累積紀錄、${shotCount} 張截圖${wordBindNote}`;
 
       const kpiStatus = document.getElementById('kpiExportStatus');
       const excelBadge = document.getElementById('excelBadge');
       const wordBadge = document.getElementById('wordBadge');
-
       if (localApp.unexportedChanges > 0) {
-        kpiStatus.className = 'mt-1 text-xs text-[var(--warning)]';
-        kpiStatus.textContent = `有 ${localApp.unexportedChanges} 筆新變動尚未匯出報表`;
-        excelBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--warning)] shrink-0';
+        kpiStatus.className = 'mt-1 text-xs text-[var(--warning,var(--fallback-warning))]';
+        kpiStatus.textContent = `有 ${localApp.unexportedChanges} 筆變動待匯出報表`;
         excelBadge.textContent = '有新紀錄';
-        wordBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--warning)] shrink-0';
         wordBadge.textContent = '有新紀錄';
       } else {
-        kpiStatus.className = 'mt-1 text-xs text-[var(--success)]';
+        kpiStatus.className = 'mt-1 text-xs text-[var(--success,var(--fallback-success))]';
         kpiStatus.textContent = '本機報表已為最新版本';
-        excelBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--success)] shrink-0';
         excelBadge.textContent = '已最新';
-        wordBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--success)] shrink-0';
         wordBadge.textContent = '已最新';
       }
+      updateProfileLivePreview();
     }
 
     function renderHistory() {
+      const scoped = getScopedTrips();
       const q = (document.getElementById('historySearch').value || '').trim().toLowerCase();
+      const vehicleF = document.getElementById('historyVehicleFilter').value;
+      const sortBy = document.getElementById('historySortBy').value;
+      const sortDir = localApp.historySortDir;
+      const originF = (document.getElementById('filterOrigin').value || '').trim().toLowerCase();
+      const destF = (document.getElementById('filterDest').value || '').trim().toLowerCase();
+      const minKmRaw = document.getElementById('filterMinKm').value;
+      const maxKmRaw = document.getElementById('filterMaxKm').value;
+      const minKm = minKmRaw !== '' ? Number(minKmRaw) : NaN;
+      const maxKm = maxKmRaw !== '' ? Number(maxKmRaw) : NaN;
+      const timeFrom = document.getElementById('filterTimeFrom').value;
+      const timeTo = document.getElementById('filterTimeTo').value;
+
+      const hasAnyFilter = Boolean(q || vehicleF !== 'all' || originF || destF || minKmRaw !== '' || maxKmRaw !== '' || timeFrom || timeTo);
+      document.getElementById('resetFilterBtn').classList.toggle('hidden', !hasAnyFilter);
+
+      let filtered = scoped.filter(t => {
+        if (vehicleF !== 'all' && t.vehicleType !== vehicleF) return false;
+        if (originF && !t.origin.toLowerCase().includes(originF)) return false;
+        if (destF && !t.dest.toLowerCase().includes(destF)) return false;
+        if (Number.isFinite(minKm) && t.km < minKm) return false;
+        if (Number.isFinite(maxKm) && t.km > maxKm) return false;
+        if (timeFrom && t.startTime < timeFrom) return false;
+        if (timeTo && t.endTime > timeTo) return false;
+        if (q) {
+          const hay = `${t.date} ${t.client} ${t.purpose} ${t.origin} ${t.dest} ${t.routeName}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const dir = sortDir === 'asc' ? 1 : -1;
+      filtered.sort((a, b) => {
+        let cmp = 0;
+        if (sortBy === 'departureTime') cmp = `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`);
+        else if (sortBy === 'arrivalTime') cmp = `${a.date} ${a.endTime}`.localeCompare(`${b.date} ${b.endTime}`);
+        else if (sortBy === 'origin') cmp = a.origin.localeCompare(b.origin, 'zh-Hant');
+        else if (sortBy === 'destination') cmp = a.dest.localeCompare(b.dest, 'zh-Hant');
+        else if (sortBy === 'distanceKm') cmp = a.km - b.km;
+        else if (sortBy === 'vehicleType') cmp = a.vehicleType.localeCompare(b.vehicleType);
+        return cmp * dir;
+      });
+
+      document.getElementById('historyMatchCount').textContent = `顯示 ${filtered.length} / ${scoped.length} 筆`;
       const list = document.getElementById('historyList');
       list.innerHTML = '';
 
-      const filtered = localApp.trips.filter(t => {
-        const hay = `${t.date} ${t.client} ${t.purpose} ${t.origin} ${t.dest} ${t.routeName}`.toLowerCase();
-        return hay.includes(q);
-      });
-
       if (filtered.length === 0) {
-        list.innerHTML = '<div class="text-xs text-[var(--muted-foreground)] py-8 text-center border border-dashed border-[var(--border)] rounded-xl">找不到符合條件的本機行程紀錄</div>';
+        list.innerHTML = '<div class="text-xs text-[var(--muted-foreground,var(--fallback-muted))] py-8 text-center border border-dashed border-[var(--border,var(--fallback-border))] rounded-xl">找不到符合條件的本機行程紀錄</div>';
         return;
       }
 
       filtered.forEach(trip => {
         const fee = Math.round(trip.km * getTripRate(trip));
         const card = document.createElement('div');
-        card.className = 'rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 flex flex-col sm:flex-row gap-3.5 items-start sm:items-center justify-between hover:border-[var(--primary)] transition cursor-pointer';
+        card.className = 'rounded-xl border border-[var(--border,var(--fallback-border))] bg-[var(--content,var(--fallback-content))] p-3.5 flex flex-col sm:flex-row gap-3.5 items-start sm:items-center justify-between hover:border-[var(--link,var(--fallback-link))] transition cursor-pointer';
         card.innerHTML = `
           <div class="flex items-start gap-3 min-w-0 flex-1">
-            <img src="${trip.image}" alt="路線縮圖" class="w-24 h-16 object-cover rounded-lg border border-[var(--border)] shrink-0" />
+            <img src="${trip.image}" alt="路線縮圖" class="w-24 h-16 object-cover rounded-lg border border-[var(--border,var(--fallback-border))] shrink-0" />
             <div class="min-w-0 space-y-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-semibold tabular-nums">${trip.date}</span>
-                <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${trip.startTime} – ${trip.endTime}</span>
-                <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">${trip.client}</span>
+                <span class="text-xs text-[var(--muted-foreground,var(--fallback-muted))] tabular-nums">${trip.startTime} – ${trip.endTime}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))]">${trip.client}</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded bg-[var(--secondary,var(--fallback-secondary))] text-[var(--muted-foreground,var(--fallback-muted))]">${trip.vehicleType === 'scooter' ? '機車' : '汽車'}</span>
               </div>
               <div class="text-xs font-medium truncate">${trip.origin} → ${trip.dest}</div>
-              <div class="text-xs text-[var(--muted-foreground)] truncate">${trip.purpose} · 路線：${trip.routeName}</div>
+              <div class="text-xs text-[var(--muted-foreground,var(--fallback-muted))] truncate">${trip.purpose} · 路線：${trip.routeName}</div>
             </div>
           </div>
-          <div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 shrink-0 border-t sm:border-t-0 border-[var(--border)] pt-2 sm:pt-0">
+          <div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-1 shrink-0 border-t sm:border-t-0 border-[var(--border,var(--fallback-border))] pt-2 sm:pt-0">
             <div class="text-sm font-bold tabular-nums">${trip.km.toFixed(1)} km</div>
-            <div class="text-xs text-[var(--muted-foreground)] tabular-nums">補助 NT$ ${fee}</div>
+            <div class="text-xs text-[var(--muted-foreground,var(--fallback-muted))] tabular-nums">補助 NT$ ${fee.toLocaleString()}</div>
           </div>
         `;
         card.addEventListener('click', () => openTripModal(trip));
@@ -1015,144 +1369,180 @@
     }
 
     function renderPreviews() {
+      const scoped = [...getScopedTrips()].sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`));
       const tbody = document.getElementById('excelPreviewBody');
       const tfoot = document.getElementById('excelPreviewFoot');
       tbody.innerHTML = '';
 
-      let totalKm = 0;
-      let totalFee = 0;
-
-      localApp.trips.forEach((trip, idx) => {
-        const fee = Math.round(trip.km * getTripRate(trip));
-        totalKm += trip.km;
-        totalFee += fee;
-
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-[var(--content)]';
-        tr.innerHTML = `
-          <td class="py-2.5 px-3 tabular-nums text-[var(--muted-foreground)]">${idx + 1}</td>
-          <td class="py-2.5 px-3 whitespace-nowrap tabular-nums">${trip.date}<br/><span class="text-[var(--muted-foreground)]">${trip.startTime}–${trip.endTime}</span></td>
-          <td class="py-2.5 px-3"><div>${trip.origin}</div><div class="text-[var(--muted-foreground)]">→ ${trip.dest}</div></td>
-          <td class="py-2.5 px-3"><div>${trip.client}</div><div class="text-[var(--muted-foreground)]">${trip.purpose}</div></td>
-          <td class="py-2.5 px-3 text-right font-semibold tabular-nums">${trip.km.toFixed(1)}</td>
-          <td class="py-2.5 px-3 text-right tabular-nums">${fee}</td>
-          <td class="py-2.5 px-3"><img src="${trip.image}" alt="截圖" class="w-20 h-11 object-cover rounded border border-[var(--border)]" /></td>
-        `;
-        tbody.appendChild(tr);
-      });
+      let totalKm = 0, totalFee = 0;
+      if (scoped.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-[var(--muted-foreground,var(--fallback-muted))]">本區間尚無可預覽之行程紀錄</td></tr>';
+      } else {
+        scoped.forEach((trip, idx) => {
+          const fee = Math.round(trip.km * getTripRate(trip));
+          totalKm += trip.km; totalFee += fee;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-2.5 px-3 tabular-nums text-[var(--muted-foreground,var(--fallback-muted))]">${idx + 1}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap tabular-nums">${trip.date}<br/><span class="text-[var(--muted-foreground,var(--fallback-muted))]">${trip.startTime}–${trip.endTime}</span></td>
+            <td class="py-2.5 px-3"><div>${trip.origin}</div><div class="text-[var(--muted-foreground,var(--fallback-muted))]">→ ${trip.dest}</div></td>
+            <td class="py-2.5 px-3"><div>${trip.client}</div><div class="text-[var(--muted-foreground,var(--fallback-muted))]">${trip.purpose}</div></td>
+            <td class="py-2.5 px-3 text-right font-semibold tabular-nums">${trip.km.toFixed(1)}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums">${fee.toLocaleString()}</td>
+            <td class="py-2.5 px-3"><img src="${trip.image}" alt="截圖" class="w-20 h-11 object-cover rounded border border-[var(--border,var(--fallback-border))]" /></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
 
       tfoot.innerHTML = `
         <tr>
-          <td colspan="4" class="py-2.5 px-3 text-right">${localApp.profile.name} 本月累積總計（共 ${localApp.trips.length} 筆）</td>
+          <td colspan="4" class="py-2.5 px-3 text-right">${localApp.profile.name} 累積總計（共 ${scoped.length} 筆）</td>
           <td class="py-2.5 px-3 text-right tabular-nums">${totalKm.toFixed(1)} km</td>
           <td class="py-2.5 px-3 text-right tabular-nums">NT$ ${totalFee.toLocaleString()}</td>
-          <td class="py-2.5 px-3 text-[var(--muted-foreground)] font-normal">含 ${localApp.trips.length} 張地圖憑證</td>
+          <td class="py-2.5 px-3 text-[var(--muted-foreground,var(--fallback-muted))] font-normal">含 ${scoped.length} 張截圖</td>
         </tr>
       `;
 
       const wordBody = document.getElementById('wordPreviewBody');
       wordBody.innerHTML = `
         <div class="grid grid-cols-3 gap-2.5 text-center">
-          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-            <div class="text-xs text-[var(--muted-foreground)]">總外出次數</div>
-            <div class="text-base font-bold tabular-nums mt-0.5">${localApp.trips.length} 趟</div>
+          <div class="p-2.5 rounded-lg bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))]">
+            <div class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">總外出次數</div>
+            <div class="text-base font-bold tabular-nums mt-0.5">${scoped.length} 趟</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-            <div class="text-xs text-[var(--muted-foreground)]">總行駛里程</div>
+          <div class="p-2.5 rounded-lg bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))]">
+            <div class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">總行駛里程</div>
             <div class="text-base font-bold tabular-nums mt-0.5">${totalKm.toFixed(1)} km</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-            <div class="text-xs text-[var(--muted-foreground)]">申報交通津貼</div>
+          <div class="p-2.5 rounded-lg bg-[var(--card,var(--fallback-card))] border border-[var(--border,var(--fallback-border))]">
+            <div class="text-xs text-[var(--muted-foreground,var(--fallback-muted))]">申報交通津貼</div>
             <div class="text-base font-bold tabular-nums mt-0.5">NT$ ${totalFee.toLocaleString()}</div>
           </div>
         </div>
       `;
-
-      localApp.trips.forEach((trip, idx) => {
+      scoped.forEach((trip, idx) => {
         const fee = Math.round(trip.km * getTripRate(trip));
         const block = document.createElement('div');
-        block.className = 'rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2.5';
+        block.className = 'rounded-xl border border-[var(--border,var(--fallback-border))] bg-[var(--card,var(--fallback-card))] p-3.5 space-y-2.5';
         block.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border,var(--fallback-border))] pb-2">
             <div class="text-xs font-semibold">紀錄 #${idx + 1} · ${trip.date}（${trip.startTime} – ${trip.endTime}）</div>
-            <div class="text-xs font-bold tabular-nums">${trip.km.toFixed(1)} km · NT$ ${fee}</div>
+            <div class="text-xs font-bold tabular-nums">${trip.km.toFixed(1)} km · NT$ ${fee.toLocaleString()}</div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
             <div class="md:col-span-6 space-y-1 text-xs">
-              <div><span class="text-[var(--muted-foreground)]">出發地點：</span>${trip.origin}</div>
-              <div><span class="text-[var(--muted-foreground)]">結束地點：</span>${trip.dest}</div>
-              <div><span class="text-[var(--muted-foreground)]">拜訪客戶：</span>${trip.client}</div>
-              <div><span class="text-[var(--muted-foreground)]">事由備註：</span>${trip.purpose}</div>
-              <div><span class="text-[var(--muted-foreground)]">行駛路線：</span>${trip.routeName}（${getTripVehicleLabel(trip)}）</div>
+              <div><span class="text-[var(--muted-foreground,var(--fallback-muted))]">出發地點：</span>${trip.origin}</div>
+              <div><span class="text-[var(--muted-foreground,var(--fallback-muted))]">結束地點：</span>${trip.dest}</div>
+              <div><span class="text-[var(--muted-foreground,var(--fallback-muted))]">拜訪客戶：</span>${trip.client}</div>
+              <div><span class="text-[var(--muted-foreground,var(--fallback-muted))]">事由備註：</span>${trip.purpose}</div>
+              <div><span class="text-[var(--muted-foreground,var(--fallback-muted))]">行駛路線：</span>${trip.routeName}（${getTripVehicleLabel(trip)}）</div>
             </div>
             <div class="md:col-span-6">
-              <img src="${trip.image}" alt="Word 內嵌路線截圖" class="w-full h-36 object-cover rounded-lg border border-[var(--border)]" />
+              <img src="${trip.image}" alt="Word 內嵌路線截圖" class="w-full h-36 object-cover rounded-lg border border-[var(--border,var(--fallback-border))]" />
             </div>
           </div>
         `;
         wordBody.appendChild(block);
       });
 
-      const logList = document.getElementById('exportLogList');
-      logList.innerHTML = localApp.exportLogs.slice(0, 5).map(l => `
+      document.getElementById('exportLogList').innerHTML = localApp.exportLogs.slice(0, 5).map(l => `
         <li class="flex items-start gap-2">
-          <span class="text-[var(--muted-foreground)] font-mono shrink-0 tabular-nums">${l.time}</span>
+          <span class="text-[var(--muted-foreground,var(--fallback-muted))] font-mono shrink-0 tabular-nums">${l.time}</span>
           <span>${l.text}</span>
         </li>
       `).join('');
     }
 
+    function enterEditMode(trip) {
+      localApp.editingTripId = trip.id;
+      document.getElementById('recordTabLabel').textContent = '編輯行程';
+      document.getElementById('formHeading').textContent = '編輯外出行程紀錄';
+      document.getElementById('saveTripBtn').textContent = '✅ 更新此筆本機行程紀錄';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+      document.getElementById('inputDate').value = trip.date;
+      document.getElementById('inputStartTime').value = trip.startTime;
+      document.getElementById('inputEndTime').value = trip.endTime;
+      syncTimeTriggerDisplay('start');
+      syncTimeTriggerDisplay('end');
+      document.getElementById('inputOrigin').value = trip.origin;
+      document.getElementById('inputDest').value = trip.dest;
+      document.getElementById('inputClient').value = trip.client;
+      document.getElementById('inputPurpose').value = trip.purpose;
+      document.getElementById('inputVehicle').value = trip.vehicleType;
+      document.getElementById('inputKm').value = trip.km;
+      document.getElementById('inputRouteName').value = trip.routeName;
+      if (trip.image) showScreenshotPreview(trip.image, '既有截圖');
+      renderCurrentMap();
+      switchToTab('record');
+    }
+
+    function exitEditMode() {
+      localApp.editingTripId = null;
+      document.getElementById('recordTabLabel').textContent = '新增行程與路線截圖';
+      document.getElementById('formHeading').textContent = '登記外出行程';
+      document.getElementById('saveTripBtn').textContent = '✅ 儲存此筆行程至本機紀錄';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
     function openTripModal(trip) {
       document.getElementById('modalTitle').textContent = `${trip.date} · ${trip.client}`;
       document.getElementById('modalContent').innerHTML = `
-        <img src="${trip.image}" alt="完整路線截圖" class="w-full rounded-xl border border-[var(--border)]" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[var(--content)] p-3 rounded-xl border border-[var(--border)]">
-          <div><span class="text-[var(--muted-foreground)]">出發時間：</span>${trip.startTime}</div>
-          <div><span class="text-[var(--muted-foreground)]">結束時間：</span>${trip.endTime}</div>
-          <div class="sm:col-span-2"><span class="text-[var(--muted-foreground)]">起點：</span>${trip.origin}</div>
-          <div class="sm:col-span-2"><span class="text-[var(--muted-foreground)]">終點：</span>${trip.dest}</div>
-          <div><span class="text-[var(--muted-foreground)]">路線里程：</span><strong>${trip.km.toFixed(1)} km</strong>（${trip.routeName}）</div>
-          <div><span class="text-[var(--muted-foreground)]">交通補助：</span><strong>NT$ ${Math.round(trip.km * getTripRate(trip))}</strong></div>
-          <div class="sm:col-span-2"><span class="text-[var(--muted-foreground)]">拜訪事由：</span>${trip.purpose}</div>
+        <img src="${trip.image}" alt="完整路線截圖" class="w-full rounded-xl border border-[var(--border,var(--fallback-border))]" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[var(--content,var(--fallback-content))] p-3 rounded-xl border border-[var(--border,var(--fallback-border))]">
+          <div><span class="text-[var(--muted-foreground,var(--fallback-muted))]">出發時間：</span>${trip.startTime}</div>
+          <div><span class="text-[var(--muted-foreground,var(--fallback-muted))]">結束時間：</span>${trip.endTime}</div>
+          <div class="sm:col-span-2"><span class="text-[var(--muted-foreground,var(--fallback-muted))]">起點：</span>${trip.origin}</div>
+          <div class="sm:col-span-2"><span class="text-[var(--muted-foreground,var(--fallback-muted))]">終點：</span>${trip.dest}</div>
+          <div><span class="text-[var(--muted-foreground,var(--fallback-muted))]">路線里程：</span><strong>${trip.km.toFixed(1)} km</strong>（${trip.routeName}）</div>
+          <div><span class="text-[var(--muted-foreground,var(--fallback-muted))]">交通補助：</span><strong>NT$ ${Math.round(trip.km * getTripRate(trip)).toLocaleString()}</strong>（${getTripVehicleLabel(trip)}）</div>
+          <div class="sm:col-span-2"><span class="text-[var(--muted-foreground,var(--fallback-muted))]">拜訪事由：</span>${trip.purpose}</div>
         </div>
         <div class="flex justify-end gap-2 pt-1">
-          <button id="deleteTripModalBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--error)] hover:bg-[var(--secondary)]">刪除此筆本機紀錄</button>
+          <button id="editTripModalBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary,var(--fallback-primary))] text-[var(--primary-foreground,var(--fallback-primary-fg))] hover:opacity-90">✏️ 編輯此筆行程</button>
+          <button id="deleteTripModalBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border,var(--fallback-border))] text-[var(--error,var(--fallback-error))] hover:bg-[var(--secondary,var(--fallback-secondary))]">刪除此筆紀錄</button>
         </div>
       `;
       document.getElementById('detailModal').classList.remove('hidden');
+      document.getElementById('editTripModalBtn').addEventListener('click', () => {
+        document.getElementById('detailModal').classList.add('hidden');
+        enterEditMode(trip);
+      });
       document.getElementById('deleteTripModalBtn').addEventListener('click', () => {
         localApp.trips = localApp.trips.filter(t => t.id !== trip.id);
         localApp.unexportedChanges += 1;
         document.getElementById('detailModal').classList.add('hidden');
         refreshAll();
-        showToast('已從本機資料庫刪除該筆紀錄，請重新匯出報表更新檔案');
+        showToast('已從本機空間刪除該筆紀錄');
       });
     }
 
     function showToast(msg) {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
-      el.className = 'toast-enter text-xs px-3.5 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] shadow-lg';
+      el.className = 'toast-enter text-xs px-3.5 py-2.5 rounded-xl bg-slate-900 text-white border border-slate-700 shadow-lg';
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => { el.remove(); }, 3400);
+      setTimeout(() => { el.remove(); }, 3200);
     }
 
     function recordLocalExport(label) {
+      const scoped = getScopedTrips();
       const now = new Date();
       const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
       localApp.unexportedChanges = 0;
-      const totalKm = localApp.trips.reduce((acc, t) => acc + t.km, 0).toFixed(1);
+      const totalKm = scoped.reduce((acc, t) => acc + t.km, 0).toFixed(1);
       localApp.exportLogs.unshift({
         time: stamp,
-        text: `已輸出本機累積檔 ${label}（共 ${localApp.trips.length} 筆，${totalKm} km）`
+        text: `[本機下載] ${label}（共 ${scoped.length} 筆，${totalKm} km）`
       });
       refreshAll();
-      showToast(`💾 已將最新累積報表儲存至本機：${label}`);
+      showToast(`💾 已匯出本機報表：${label}`);
     }
 
     function refreshAll() {
-      renderSavedPlacesUI();
+      renderFavoritesUI();
       renderCurrentMap();
       renderKPIs();
       renderHistory();
@@ -1162,13 +1552,8 @@
     // ==================== EVENT WIRING ====================
     function switchToTab(target) {
       document.querySelectorAll('.nav-tab').forEach(b => {
-        if (b.dataset.tab === target) {
-          b.classList.add('tab-active');
-          b.classList.remove('tab-inactive');
-        } else {
-          b.classList.remove('tab-active');
-          b.classList.add('tab-inactive');
-        }
+        b.classList.toggle('tab-active', b.dataset.tab === target);
+        b.classList.toggle('tab-inactive', b.dataset.tab !== target);
       });
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`panel-${target}`).classList.remove('hidden');
@@ -1176,12 +1561,78 @@
       if (target === 'profile') syncProfileFormFromState();
     }
 
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => switchToTab(btn.dataset.tab));
+    document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchToTab(btn.dataset.tab)));
+    document.getElementById('openProfileBtn').addEventListener('click', () => switchToTab('profile'));
+    document.getElementById('cancelEditBtn').addEventListener('click', exitEditMode);
+
+    // Clock picker events
+    document.getElementById('startTimeTrigger').addEventListener('click', () => openClockPicker('start'));
+    document.getElementById('endTimeTrigger').addEventListener('click', () => openClockPicker('end'));
+    document.getElementById('clockHourTile').addEventListener('click', () => { clockState.dialMode = 'hour'; renderClockPicker(); });
+    document.getElementById('clockMinTile').addEventListener('click', () => { clockState.dialMode = 'minute'; renderClockPicker(); });
+    ['clockAmBtn', 'clockKbAmBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => { clockState.period = 'AM'; renderClockPicker(); }));
+    ['clockPmBtn', 'clockKbPmBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => { clockState.period = 'PM'; renderClockPicker(); }));
+    document.getElementById('clockToggleKbBtn').addEventListener('click', () => {
+      clockState.inputMode = clockState.inputMode === 'clock' ? 'keyboard' : 'clock';
+      renderClockPicker();
+    });
+    document.getElementById('clockMinMinusBtn').addEventListener('click', () => {
+      clockState.minute = (clockState.minute + 59) % 60; renderClockPicker();
+    });
+    document.getElementById('clockMinPlusBtn').addEventListener('click', () => {
+      clockState.minute = (clockState.minute + 1) % 60; renderClockPicker();
+    });
+    document.getElementById('clockNowBtn').addEventListener('click', () => {
+      const now = new Date();
+      const parsed = parseTime24(`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
+      clockState.hour12 = parsed.hour12; clockState.minute = parsed.minute; clockState.period = parsed.period;
+      renderClockPicker();
+    });
+    document.getElementById('clockKbHour').addEventListener('input', (e) => {
+      const digits = e.target.value.replace(/\D/g, '').slice(0, 2);
+      e.target.value = digits;
+      if (!digits) return;
+      const n = Number(digits);
+      if (n >= 13 && n <= 23) { clockState.hour12 = n - 12; clockState.period = 'PM'; }
+      else if (n === 0) { clockState.hour12 = 12; clockState.period = 'AM'; }
+      else if (n >= 1 && n <= 12) { clockState.hour12 = n; }
+      document.getElementById('clockPicker24Preview').textContent = `24H · ${formatTime24(clockState.hour12, clockState.minute, clockState.period)}`;
+    });
+    document.getElementById('clockKbMin').addEventListener('input', (e) => {
+      const digits = e.target.value.replace(/\D/g, '').slice(0, 2);
+      e.target.value = digits;
+      if (!digits) return;
+      clockState.minute = Math.min(59, Math.max(0, Number(digits)));
+      document.getElementById('clockPicker24Preview').textContent = `24H · ${formatTime24(clockState.hour12, clockState.minute, clockState.period)}`;
+    });
+    document.getElementById('clockCancelBtn').addEventListener('click', () => document.getElementById('clockPickerModal').classList.add('hidden'));
+    document.getElementById('clockPickerModal').addEventListener('click', (e) => {
+      if (e.target.id === 'clockPickerModal') document.getElementById('clockPickerModal').classList.add('hidden');
+    });
+    document.getElementById('clockOkBtn').addEventListener('click', () => {
+      const val = formatTime24(clockState.hour12, clockState.minute, clockState.period);
+      document.getElementById(clockState.target === 'start' ? 'inputStartTime' : 'inputEndTime').value = val;
+      syncTimeTriggerDisplay(clockState.target);
+      document.getElementById('clockPickerModal').classList.add('hidden');
     });
 
-    document.getElementById('openProfileBtn').addEventListener('click', () => switchToTab('profile'));
+    const dialFace = document.getElementById('clockDialFace');
+    dialFace.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      clockState.dragging = true;
+      updateDialFromPointer(e.clientX, e.clientY);
+    });
+    dialFace.addEventListener('pointermove', (e) => {
+      if (!clockState.dragging) return;
+      updateDialFromPointer(e.clientX, e.clientY);
+    });
+    dialFace.addEventListener('pointerup', () => {
+      if (!clockState.dragging) return;
+      clockState.dragging = false;
+      if (clockState.dialMode === 'hour') { clockState.dialMode = 'minute'; renderClockPicker(); }
+    });
 
+    // Profile live preview & save
     function syncProfileFormFromState() {
       const p = localApp.profile;
       document.getElementById('profName').value = p.name;
@@ -1198,7 +1649,7 @@
     }
 
     function updateProfileLivePreview() {
-      const name = document.getElementById('profName').value.trim() || '未命名';
+      const name = document.getElementById('profName').value.trim() || '業務人員';
       const empId = document.getElementById('profEmpId').value.trim();
       const dept = document.getElementById('profDept').value.trim() || '—';
       const title = document.getElementById('profTitle').value.trim() || '—';
@@ -1206,11 +1657,10 @@
       const plate = document.getElementById('profPlate').value.trim() || '—';
       const carRate = Number(document.getElementById('profCarRate').value) || 0;
       const scooterRate = Number(document.getElementById('profScooterRate').value) || 0;
-      const month = document.getElementById('monthSelect').value;
-      const idPart = empId ? `_${empId}` : '';
+      const base = getExportBaseName({ name, empId });
 
-      document.getElementById('previewExcelName').textContent = `${month}_${name}${idPart}_交通里程紀錄.xlsx`;
-      document.getElementById('previewWordName').textContent = `${month}_${name}${idPart}_交通里程紀錄.docx`;
+      document.getElementById('previewExcelName').textContent = `${base}.xlsx`;
+      document.getElementById('previewWordName').textContent = `${base}.docx`;
       document.getElementById('prevHeadName').textContent = empId ? `${name}（${empId}）` : name;
       document.getElementById('prevHeadDept').textContent = `${dept} · ${title}`;
       document.getElementById('prevHeadEmail').textContent = email;
@@ -1226,7 +1676,7 @@
     document.getElementById('saveProfileBtn').addEventListener('click', () => {
       localApp.profile.name = document.getElementById('profName').value.trim() || '業務人員';
       localApp.profile.empId = document.getElementById('profEmpId').value.trim();
-      localApp.profile.dept = document.getElementById('profDept').value.trim() || '業務部';
+      localApp.profile.dept = document.getElementById('profDept').value.trim();
       localApp.profile.title = document.getElementById('profTitle').value.trim();
       localApp.profile.email = document.getElementById('profEmail').value.trim();
       localApp.profile.plate = document.getElementById('profPlate').value.trim();
@@ -1234,307 +1684,272 @@
       localApp.profile.defaultVehicle = document.getElementById('profDefaultVehicle').value;
       localApp.profile.carRate = Math.max(0, Number(document.getElementById('profCarRate').value) || 0);
       localApp.profile.scooterRate = Math.max(0, Number(document.getElementById('profScooterRate').value) || 0);
-
       document.getElementById('inputOrigin').value = localApp.profile.defaultOrigin;
       document.getElementById('inputVehicle').value = localApp.profile.defaultVehicle;
       refreshAll();
-      showToast('💾 已儲存使用者資料至本機，報表表頭、檔名與預設起點已同步更新！');
+      showToast('已儲存使用者資料至本機，報表檔名與抬頭已同步更新');
     });
 
-    // Swap Origin & Destination (outbound <-> return)
+    // Quick favorites
     document.getElementById('swapLocationsBtn').addEventListener('click', () => {
-      const oEl = document.getElementById('inputOrigin');
-      const dEl = document.getElementById('inputDest');
-      const tmp = oEl.value;
-      oEl.value = dEl.value;
-      dEl.value = tmp;
-      localApp.selectedRouteIdx = 0;
+      const oEl = document.getElementById('inputOrigin'), dEl = document.getElementById('inputDest');
+      [oEl.value, dEl.value] = [dEl.value, oEl.value];
       renderCurrentMap();
-      showToast('⇅ 已互換起點與終點（可快速建立回程紀錄）');
+      showToast('已互換起點與終點（可快速登記回程）');
     });
 
-    function addFavoriteFromText(rawText) {
+    function addFavoritePlaceFromText(rawText) {
       const text = (rawText || '').trim();
-      if (!text) {
-        showToast('請先輸入地點地址再存為常用地點');
-        return;
-      }
+      if (!text) return showToast('請先輸入地點地址再存為常用地點');
       const match = text.match(/^(.*?)（(.*?)）$/);
       const address = match ? match[1].trim() : text;
-      const label = match ? match[2].trim() : (text.length > 8 ? text.slice(0, 8) : text);
-      if (localApp.savedPlaces.some(p => p.address === address)) {
-        showToast('此地點已在常用地點清單中');
-        return;
-      }
+      const label = match ? match[2].trim() : text.slice(0, 10);
+      if (localApp.savedPlaces.some(p => p.address.toLowerCase() === address.toLowerCase())) return showToast('此地點已在常用地點清單中');
       const h = hashString(address);
-      localApp.savedPlaces.push({
-        id: 'p' + Date.now(),
-        label,
-        address,
-        x: 0.16 + ((h % 68) / 100),
-        y: 0.22 + (((h >> 7) % 58) / 100)
-      });
-      renderSavedPlacesUI();
-      showToast(`⭐ 已將「${label}」加入個人常用地點`);
+      localApp.savedPlaces.push({ id: 'p' + Date.now(), label, address, x: 0.16 + ((h % 68) / 100), y: 0.22 + (((h >> 7) % 58) / 100) });
+      renderFavoritesUI();
+      showToast(`已加入常用地點「${label}」`);
     }
+    document.getElementById('saveOriginFavBtn').addEventListener('click', () => addFavoritePlaceFromText(document.getElementById('inputOrigin').value));
+    document.getElementById('saveDestFavBtn').addEventListener('click', () => addFavoritePlaceFromText(document.getElementById('inputDest').value));
 
-    document.getElementById('saveOriginFavBtn').addEventListener('click', () => {
-      addFavoriteFromText(document.getElementById('inputOrigin').value);
+    function addFavoriteClient(raw) {
+      const clean = (raw || '').trim();
+      if (!clean) return showToast('請先輸入客戶名稱再存為常用');
+      if (localApp.profile.savedClients.some(c => c.toLowerCase() === clean.toLowerCase())) return showToast('此客戶已在常用清單中');
+      localApp.profile.savedClients.push(clean);
+      renderFavoritesUI();
+      showToast(`已加入常用客戶「${clean}」`);
+    }
+    document.getElementById('saveClientFavBtn').addEventListener('click', () => addFavoriteClient(document.getElementById('inputClient').value));
+    document.getElementById('addSavedClientBtn').addEventListener('click', () => {
+      addFavoriteClient(document.getElementById('newClientInput').value);
+      document.getElementById('newClientInput').value = '';
     });
-    document.getElementById('saveDestFavBtn').addEventListener('click', () => {
-      addFavoriteFromText(document.getElementById('inputDest').value);
+
+    function addFavoritePurpose(raw) {
+      const clean = (raw || '').trim();
+      if (!clean) return showToast('請先輸入拜訪事由再存為常用');
+      if (localApp.profile.savedPurposes.some(p => p.toLowerCase() === clean.toLowerCase())) return showToast('此事由已在常用清單中');
+      localApp.profile.savedPurposes.push(clean);
+      renderFavoritesUI();
+      showToast(`已加入常用事由「${clean}」`);
+    }
+    document.getElementById('savePurposeFavBtn').addEventListener('click', () => addFavoritePurpose(document.getElementById('inputPurpose').value));
+    document.getElementById('addSavedPurposeBtn').addEventListener('click', () => {
+      addFavoritePurpose(document.getElementById('newPurposeInput').value);
+      document.getElementById('newPurposeInput').value = '';
     });
 
     document.getElementById('addSavedPlaceBtn').addEventListener('click', () => {
       const label = document.getElementById('newPlaceLabel').value.trim();
       const address = document.getElementById('newPlaceAddress').value.trim();
-      if (!label || !address) {
-        showToast('請同時輸入地點簡稱與完整地址');
-        return;
-      }
+      if (!label || !address) return showToast('請同時輸入簡稱與完整地址');
       const h = hashString(address);
-      localApp.savedPlaces.push({
-        id: 'p' + Date.now(),
-        label,
-        address,
-        x: 0.16 + ((h % 68) / 100),
-        y: 0.22 + (((h >> 7) % 58) / 100)
-      });
+      localApp.savedPlaces.push({ id: 'p' + Date.now(), label, address, x: 0.16 + ((h % 68) / 100), y: 0.22 + (((h >> 7) % 58) / 100) });
       document.getElementById('newPlaceLabel').value = '';
       document.getElementById('newPlaceAddress').value = '';
-      renderSavedPlacesUI();
-      showToast(`✅ 已新增常用地點「${label}」`);
+      renderFavoritesUI();
+      showToast(`已新增常用地點「${label}」`);
     });
 
+    // History filter & sort events
+    ['historySearch', 'historyVehicleFilter', 'historySortBy', 'filterOrigin', 'filterDest', 'filterMinKm', 'filterMaxKm', 'filterTimeFrom', 'filterTimeTo'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderHistory);
+      document.getElementById(id).addEventListener('change', renderHistory);
+    });
+    document.getElementById('historySortDirBtn').addEventListener('click', () => {
+      localApp.historySortDir = localApp.historySortDir === 'desc' ? 'asc' : 'desc';
+      document.getElementById('historySortDirBtn').textContent = localApp.historySortDir === 'desc' ? '↓ 降冪' : '↑ 升冪';
+      renderHistory();
+    });
+    document.getElementById('toggleAdvFilterBtn').addEventListener('click', () => {
+      document.getElementById('advFilterPanel').classList.toggle('hidden');
+    });
+    document.getElementById('resetFilterBtn').addEventListener('click', () => {
+      ['historySearch', 'filterOrigin', 'filterDest', 'filterMinKm', 'filterMaxKm', 'filterTimeFrom', 'filterTimeTo'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('historyVehicleFilter').value = 'all';
+      document.getElementById('historySortBy').value = 'departureTime';
+      localApp.historySortDir = 'desc';
+      document.getElementById('historySortDirBtn').textContent = '↓ 降冪';
+      renderHistory();
+    });
+
+    // Form & Period listeners
     ['inputOrigin', 'inputDest', 'inputKm', 'inputVehicle'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderCurrentMap);
       document.getElementById(id).addEventListener('change', renderCurrentMap);
     });
+    document.getElementById('monthSelect').addEventListener('change', refreshAll);
 
-    ['inputDate', 'monthSelect'].forEach(id => {
-      document.getElementById(id).addEventListener('change', () => {
-        refreshAll();
-      });
-    });
-
+    // Screenshot paste/drag/upload
     function showScreenshotPreview(dataUrl, sourceLabel) {
       localApp.capturedImage = dataUrl;
       document.getElementById('screenshotImg').src = dataUrl;
       const now = new Date();
-      document.getElementById('screenshotTime').textContent = `${sourceLabel} · ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+      document.getElementById('screenshotTime').textContent = `${sourceLabel} · ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
       document.getElementById('screenshotBox').classList.remove('hidden');
     }
 
     function generateSampleMapForForm() {
-      const originText = document.getElementById('inputOrigin').value.trim();
-      const destText = document.getElementById('inputDest').value.trim();
-      const km = Math.max(0, Number(document.getElementById('inputKm').value) || 12.5);
-      const routeName = document.getElementById('inputRouteName').value.trim() || 'Google 導航路線';
-      const dateVal = document.getElementById('inputDate').value || '2026-12-19';
       const off = document.createElement('canvas');
-      off.width = 640;
-      off.height = 300;
-      drawMapOnCanvas(off, originText, destText, [{ id: 0, name: routeName, km, mins: Math.round(km * 2 + 4), curve: -0.14 }], 0, `Google Maps · ${dateVal}`);
+      off.width = 640; off.height = 300;
+      const km = Math.max(0, Number(document.getElementById('inputKm').value) || 12.5);
+      drawMapOnCanvas(off, document.getElementById('inputOrigin').value, document.getElementById('inputDest').value, [{ id: 0, name: document.getElementById('inputRouteName').value || 'Google 導航路線', km, mins: Math.round(km * 2 + 4), curve: -0.14 }], 0, `Google Maps · ${document.getElementById('inputDate').value}`);
       return off.toDataURL('image/png');
     }
 
     document.getElementById('loadSampleMapBtn').addEventListener('click', () => {
       showScreenshotPreview(generateSampleMapForForm(), '範例路線截圖');
-      showToast('✨ 已載入範例 Google 路線截圖供測試儲存與匯出預覽');
+      showToast('✨ 已載入範例 Google 路線截圖');
     });
-
     document.getElementById('clearScreenshotBtn').addEventListener('click', () => {
       localApp.capturedImage = null;
       document.getElementById('screenshotBox').classList.add('hidden');
     });
 
-    // Drag & drop screenshot support
     const dropzone = document.getElementById('pasteDropzone');
-    dropzone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropzone.classList.add('border-[var(--primary)]');
-    });
-    dropzone.addEventListener('dragleave', () => {
-      dropzone.classList.remove('border-[var(--primary)]');
-    });
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-blue-500'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('border-blue-500'));
     dropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropzone.classList.remove('border-[var(--primary)]');
+      e.preventDefault(); dropzone.classList.remove('border-blue-500');
       const file = e.dataTransfer.files && e.dataTransfer.files[0];
       if (file && file.type.startsWith('image/')) {
         const reader = new FileReader();
-        reader.onload = () => {
-          showScreenshotPreview(reader.result, '拖曳上傳截圖');
-          showToast('🖼️ 已載入拖曳的 Google 地圖截圖！');
-        };
+        reader.onload = () => { showScreenshotPreview(reader.result, '拖曳上傳'); showToast('已載入拖曳的 Google 地圖截圖'); };
         reader.readAsDataURL(file);
       }
     });
-
-    // Real file upload for custom Google Maps screenshot
     document.getElementById('uploadScreenshotInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        showScreenshotPreview(reader.result, '相簿／檔案上傳');
-        showToast('🖼️ 已載入您選取的 Google 地圖截圖憑證');
-      };
+      reader.onload = () => { showScreenshotPreview(reader.result, '相簿選取'); showToast('已載入選取的 Google 地圖截圖'); };
       reader.readAsDataURL(file);
     });
-
-    // Real Ctrl+V clipboard image paste support
     window.addEventListener('paste', (e) => {
       const items = e.clipboardData && e.clipboardData.items;
       if (!items) return;
       for (const item of items) {
         if (item.type.startsWith('image/')) {
-          const blob = item.getAsFile();
           const reader = new FileReader();
-          reader.onload = () => {
-            showScreenshotPreview(reader.result, 'Ctrl+V 貼上截圖');
-            showToast('📋 已從剪貼簿貼上原版 Google 地圖截圖！');
-          };
-          reader.readAsDataURL(blob);
+          reader.onload = () => { showScreenshotPreview(reader.result, 'Ctrl+V 貼上'); showToast('已貼上原版 Google 地圖截圖'); };
+          reader.readAsDataURL(item.getAsFile());
           break;
         }
       }
     });
 
+    // Save or Update Trip
     document.getElementById('saveTripBtn').addEventListener('click', () => {
       const originText = document.getElementById('inputOrigin').value.trim();
       const destText = document.getElementById('inputDest').value.trim();
       const km = Number(document.getElementById('inputKm').value);
-      if (!originText || !destText) {
-        showToast('請輸入出發地點與抵達地點');
-        return;
-      }
-      if (isNaN(km) || km <= 0) {
-        showToast('請輸入 Google 地圖顯示的里程數（大於 0 km）');
-        return;
-      }
-      const routeName = document.getElementById('inputRouteName').value.trim() || 'Google 導航路線';
-      const imgData = localApp.capturedImage || generateSampleMapForForm();
-
-      const newTrip = {
-        id: 't' + Date.now(),
+      if (!originText || !destText) return showToast('請輸入起點與終點');
+      if (isNaN(km) || km <= 0) return showToast('請輸入大於 0 的里程數');
+      const tripData = {
+        id: localApp.editingTripId || ('t' + Date.now()),
         date: document.getElementById('inputDate').value || '2026-12-19',
         startTime: document.getElementById('inputStartTime').value || '09:00',
         endTime: document.getElementById('inputEndTime').value || '09:30',
         origin: originText,
         dest: destText,
-        routeName,
+        routeName: document.getElementById('inputRouteName').value.trim() || 'Google 導航路線',
         curve: -0.14,
         km,
         client: document.getElementById('inputClient').value.trim() || '未命名客戶',
         purpose: document.getElementById('inputPurpose').value.trim() || '業務外出拜訪',
         vehicleType: document.getElementById('inputVehicle').value,
-        image: imgData
+        image: localApp.capturedImage || generateSampleMapForForm()
       };
-
-      localApp.trips.unshift(newTrip);
+      if (localApp.editingTripId) {
+        localApp.trips = localApp.trips.map(t => t.id === localApp.editingTripId ? tripData : t);
+        exitEditMode();
+        showToast(`已更新行程：${tripData.client}`);
+      } else {
+        localApp.trips.unshift(tripData);
+        showToast(`已儲存行程：${tripData.client} (${tripData.km.toFixed(1)} km)`);
+      }
       localApp.unexportedChanges += 1;
       localApp.capturedImage = null;
       document.getElementById('screenshotBox').classList.add('hidden');
       refreshAll();
-      showToast(`✅ 已保存至本機紀錄：${newTrip.client} (${newTrip.km} km)`);
     });
 
-    document.getElementById('historySearch').addEventListener('input', renderHistory);
-
-    // Export preview toggle
+    // Export preview & actions
     const previewExcelBtn = document.getElementById('previewExcelBtn');
     const previewWordBtn = document.getElementById('previewWordBtn');
-    const excelPreviewContainer = document.getElementById('excelPreviewContainer');
-    const wordPreviewContainer = document.getElementById('wordPreviewContainer');
-
     previewExcelBtn.addEventListener('click', () => {
-      previewExcelBtn.className = 'px-3 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium';
-      previewWordBtn.className = 'px-3 py-1 rounded-md text-[var(--muted-foreground)] font-medium';
-      excelPreviewContainer.classList.remove('hidden');
-      wordPreviewContainer.classList.add('hidden');
+      previewExcelBtn.className = 'px-3 py-1 rounded-md bg-[var(--primary,var(--fallback-primary))] text-[var(--primary-foreground,var(--fallback-primary-fg))] font-medium';
+      previewWordBtn.className = 'px-3 py-1 rounded-md text-[var(--muted-foreground,var(--fallback-muted))] font-medium';
+      document.getElementById('excelPreviewContainer').classList.remove('hidden');
+      document.getElementById('wordPreviewContainer').classList.add('hidden');
     });
-
     previewWordBtn.addEventListener('click', () => {
-      previewWordBtn.className = 'px-3 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium';
-      previewExcelBtn.className = 'px-3 py-1 rounded-md text-[var(--muted-foreground)] font-medium';
-      wordPreviewContainer.classList.remove('hidden');
-      excelPreviewContainer.classList.add('hidden');
+      previewWordBtn.className = 'px-3 py-1 rounded-md bg-[var(--primary,var(--fallback-primary))] text-[var(--primary-foreground,var(--fallback-primary-fg))] font-medium';
+      previewExcelBtn.className = 'px-3 py-1 rounded-md text-[var(--muted-foreground,var(--fallback-muted))] font-medium';
+      document.getElementById('wordPreviewContainer').classList.remove('hidden');
+      document.getElementById('excelPreviewContainer').classList.add('hidden');
     });
 
-    // Local Export actions
-    document.getElementById('exportBothBtn').addEventListener('click', () => {
-      recordLocalExport(`${getExportBaseName()} (.xlsx + .docx)`);
-    });
-    document.getElementById('saveExcelBtn').addEventListener('click', () => {
-      recordLocalExport(`${getExportBaseName()}.xlsx`);
-    });
-    document.getElementById('saveWordBtn').addEventListener('click', () => {
-      recordLocalExport(`${getExportBaseName()}.docx`);
-    });
-    document.getElementById('bindExcelBtn').addEventListener('click', () => {
-      localApp.boundExcel = true;
-      refreshAll();
-      showToast('📎 已模擬綁定本機 Excel 檔（正式版將呼叫瀏覽器 File System Access API 原地覆寫）');
-    });
-    document.getElementById('bindWordBtn').addEventListener('click', () => {
-      localApp.boundWord = true;
-      refreshAll();
-      showToast('📎 已模擬綁定本機 Word 檔（正式版將呼叫瀏覽器 File System Access API 原地覆寫）');
-    });
+    document.getElementById('exportBothBtn').addEventListener('click', () => recordLocalExport(`${getExportBaseName()} (.xlsx + .docx)`));
+    document.getElementById('saveExcelBtn').addEventListener('click', () => recordLocalExport(`${getExportBaseName()}.xlsx`));
+    document.getElementById('saveWordBtn').addEventListener('click', () => recordLocalExport(`${getExportBaseName()}.docx`));
+    document.getElementById('bindExcelBtn').addEventListener('click', () => { localApp.boundExcel = true; refreshAll(); showToast('已綁定本機 Excel 覆寫（正式版使用 File System Access API）'); });
+    document.getElementById('bindWordBtn').addEventListener('click', () => { localApp.boundWord = true; refreshAll(); showToast('已綁定本機 Word 覆寫（正式版使用 File System Access API）'); });
 
-    // Real JSON Backup Export & Import
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const payload = {
-        schemaVersion: '1.0',
-        exportedAt: new Date().toISOString(),
-        profile: localApp.profile,
-        trips: localApp.trips
-      };
+      const payload = { schemaVersion: '1.0', exportedAt: new Date().toISOString(), profile: localApp.profile, savedPlaces: localApp.savedPlaces, trips: localApp.trips };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `MileLog_${localApp.profile.name}_本機備份.json`;
-      a.click();
+      a.href = url; a.download = `備份_${localApp.profile.name}_交通里程紀錄.json`; a.click();
       URL.revokeObjectURL(url);
-      showToast('📦 已下載個人本機 JSON 備份檔');
+      showToast('已下載本機 JSON 備份檔');
     });
 
     document.getElementById('importJsonInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      const mode = document.getElementById('jsonRestoreMode').value;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
           if (!Array.isArray(data.trips)) throw new Error('invalid');
           if (data.profile) localApp.profile = { ...localApp.profile, ...data.profile };
-          localApp.trips = data.trips;
+          if (mode === 'overwrite') {
+            localApp.trips = data.trips;
+          } else {
+            const existingIds = new Set(localApp.trips.map(t => t.id));
+            data.trips.forEach(t => { if (!existingIds.has(t.id)) localApp.trips.push(t); });
+          }
           localApp.trips.forEach(t => { if (!t.image) t.image = generateTripSnapshot(t); });
           refreshAll();
-          showToast(`📂 已成功還原 ${data.trips.length} 筆本機行程紀錄！`);
-        } catch (err) {
-          showToast('❌ 備份檔格式不正確，未變更現有資料');
+          showToast(`已成功${mode === 'overwrite' ? '覆蓋還原' : '合併匯入'}（目前共 ${localApp.trips.length} 筆）`);
+        } catch {
+          showToast('備份檔格式不正確，未變更資料');
         }
       };
       reader.readAsText(file);
     });
 
-    // Modal closes
-    document.getElementById('closeModalBtn').addEventListener('click', () => {
-      document.getElementById('detailModal').classList.add('hidden');
+    document.getElementById('clearAllLocalBtn').addEventListener('click', () => {
+      localApp.trips = [];
+      localApp.unexportedChanges = 0;
+      refreshAll();
+      showToast('已清空本機模擬紀錄（重新整理頁面可恢復範例資料）');
     });
-    document.getElementById('detailModal').addEventListener('click', (e) => {
-      if (e.target.id === 'detailModal') document.getElementById('detailModal').classList.add('hidden');
-    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('detailModal').classList.add('hidden'));
+    document.getElementById('detailModal').addEventListener('click', (e) => { if (e.target.id === 'detailModal') document.getElementById('detailModal').classList.add('hidden'); });
 
     function regenerateAllThumbnails() {
-      localApp.trips.forEach(t => {
-        t.image = generateTripSnapshot(t);
-      });
+      localApp.trips.forEach(t => { t.image = generateTripSnapshot(t); });
     }
 
+    syncTimeTriggerDisplay('start');
+    syncTimeTriggerDisplay('end');
     regenerateAllThumbnails();
     syncProfileFormFromState();
     refreshAll();
