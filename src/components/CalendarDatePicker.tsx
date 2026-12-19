@@ -154,7 +154,7 @@ export const CalendarDatePicker: React.FC<CalendarDatePickerProps> = ({
         onClick={openPicker}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="notion-input w-full text-xs px-2.5 py-2 flex items-center justify-between gap-1 text-left"
+        className="notion-input w-full text-xs px-2 py-2 flex items-center justify-between gap-1 text-left"
       >
         <span className="flex items-center gap-1 min-w-0">
           <span className="font-medium text-[#37352F] tabular-nums truncate">

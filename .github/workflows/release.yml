@@ -43,7 +43,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Build single-file static HTML and ZIP package
+      - name: Build single-file static HTML, illustrated user manual, and ZIP package
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.event.inputs.tag || github.ref_name }}
         run: npm run build:zip
 
       - name: Run unit and integration tests with coverage

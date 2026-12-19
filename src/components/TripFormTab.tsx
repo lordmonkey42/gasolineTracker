@@ -243,7 +243,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
           </div>
 
           <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-[1.35fr_1fr_1fr] gap-2">
               <CalendarDatePicker
                 id="trip-date"
                 label="日期 *"

@@ -52,11 +52,22 @@ describe('Static Single-File Build & ZIP Package Integration Test (IT-09)', () =
 
     const indexFile = zip.file('GasolineTracker_MVP/index.html');
     const readmeFile = zip.file('GasolineTracker_MVP/使用說明.txt');
+    const manualFile = zip.file('GasolineTracker_MVP/操作手冊.html');
     expect(indexFile).not.toBeNull();
     expect(readmeFile).not.toBeNull();
+    expect(manualFile).not.toBeNull();
 
     const readmeText = await readmeFile!.async('string');
     expect(readmeText).toContain('index.html');
     expect(readmeText).toContain('Ctrl + V');
+    expect(readmeText).toContain('操作手冊.html');
+
+    const manualText = await manualFile!.async('string');
+    expect(manualText).toContain('MileLog 業務外出交通里程紀錄工具 — 操作手冊');
+    expect(manualText).toContain('支援版本');
+    expect(manualText).toContain('Change Note');
+    expect(manualText).toContain('data:image/png;base64,');
+    expect(manualText).not.toMatch(/<script[^>]+src=["']https?:\/\//i);
+    expect(manualText).not.toMatch(/<link[^>]+href=["']https?:\/\//i);
   });
 });

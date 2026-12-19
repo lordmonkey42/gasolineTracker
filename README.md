@@ -1,44 +1,36 @@
-# MileLog — 業務外出交通里程紀錄工具（MVP 靜態本機版）
+# MileLog — 業務外出交通里程紀錄工具
 
-一套跨平台、零伺服器、完全免 API Key 的純靜態網頁工具（方案 B MVP / PoC），讓業務同事各自下載 ZIP 解壓縮至個人電腦雙擊 `index.html` 即可使用。
+> 跨平台、免安裝、免伺服器、免 Google API Key 的個人本機靜態網頁工具。解壓縮後雙擊 `index.html` 即可在電腦或手機瀏覽器離線保存紀錄與匯出報表。
 
-## 核心特色
+## 快速開始
 
-- **跨平台純靜態單檔**：透過 Vite + `vite-plugin-singlefile` 打包為單一離線 `index.html`，Windows / macOS / Linux 雙擊即可開啟（無 `file://` CORS 限制），並完整支援手機／平板 RWD 響應式介面。
-- **完全免 API Key（方案 B）**：一鍵以官方免費連結開啟原版 Google 地圖導航路線，確認公里數後直接 `Ctrl+V` 貼上、拖曳或從手機相簿上傳原版地圖截圖（自動縮放壓縮）。
-- **天然多人資料隔離**：每位同事於個人電腦填寫「使用者資料」頁（姓名、員編、部門、職稱、車牌、油資費率與常用地點），所有紀錄自動保存於個人瀏覽器內建儲存空間（IndexedDB / Dexie.js），免安裝外部資料庫、彼此互不影響。
-- **本機持續累積匯出 Word / Excel**：純前端透過 `exceljs` 與 `docx` 產出含個人抬頭、明細、總計與嵌入式原版地圖截圖的 `.xlsx` 與 `.docx` 報表（Chrome / Edge 支援 File System Access API 原地覆寫）。
-- **本機 JSON 備份與換機還原**：一鍵匯出完整個人設定、常用地點與所有行程截圖，跨裝置輕鬆還原。
+1. 前往 GitHub **[Releases](../../releases)** 下載最新 **`GasolineTracker_<版本>.zip`**（請勿下載 `Source code (zip)`）。
+2. 解壓縮至個人資料夾，雙擊 **`index.html`** 即可開始使用。
+3. 壓縮檔內隨附完整圖文 **`操作手冊.html`**，雙擊即可離線查閱操作步驟與當版更新說明。
 
-## 規劃與設計文件
+## 核心功能
 
-- [專案規劃書 (MVP)](docs/project_plan.html)
-- [未來進階擴充藍圖 (Future Enhancements)](docs/future_enhancements.html)
-- [測試計畫書 (Test Plan)](docs/test_plan.html)
-- [互動式網頁 Mockup](docs/mockup.html)
+- **零設定導航與截圖**：一鍵開啟原版 Google 地圖導航路線，確認公里數後按 `Ctrl + V`（或手機相簿選取）即可貼上路線截圖。
+- **直覺日期與時間選擇器**：內建月曆日期選擇器（支援快速跳年）與類手機圓形時鐘選擇器（支援拖曳指針與鍵盤輸入）。
+- **常用清單與快捷帶入**：起終點、拜訪客戶、拜訪事由皆支援自由輸入、下拉選單與一鍵常用標籤；提供「互換起終點」快速登記回程。
+- **月份／整年統計與進階篩選**：右上角可切換單月、整年或全部累計；紀錄列表支援 6 種排序與起終點、里程、時間、交通方式多條件篩選。
+- **雙主題即時切換**：右上角一鍵切換 **Notion（極簡純白文件風）** 與 **動森（奶油氣泡薄荷綠風）**，偏好自動記住。
+- **本機報表與換機備份**：直接匯出含個人抬頭與內嵌截圖的 **Excel (`.xlsx`)** 與 **Word (`.docx`)**（Chrome/Edge 支援原地覆寫），並支援 **JSON 完整備份／還原**。
 
-## 開發與測試指令
+## 文件導覽
+
+- [更新紀錄 (CHANGELOG.md)](CHANGELOG.md)
+- [圖文操作手冊 (docs/manual.html)](docs/manual.html)
+- [互動式原型 (docs/mockup.html)](docs/mockup.html)
+- [專案規劃書 (docs/project_plan.html)](docs/project_plan.html) · [測試計畫 (docs/test_plan.html)](docs/test_plan.html) · [未來擴充藍圖 (docs/future_enhancements.html)](docs/future_enhancements.html)
+
+## 開發與發佈
 
 ```bash
 npm install             # 安裝相依套件
 npm run dev             # 啟動本機開發伺服器
-npm run typecheck       # TypeScript 靜態型別檢查
-npm run test            # 執行全部 Unit Tests + Integration Tests
-npm run test:unit       # 僅執行 Unit Tests
-npm run test:int        # 僅執行 Integration Tests
-npm run test:coverage   # 產出測試覆蓋率報告（核心邏輯門檻 >= 85%）
-npm run build:zip       # 建置單檔靜態頁並打包 release/GasolineTracker_MVP.zip
+npm run test:coverage   # 執行全部測試與覆蓋率檢查（>= 85%）
+npm run build:zip       # 建置離線單檔並打包含操作手冊的 ZIP
 ```
 
-## GitHub Actions 自動打包與發佈（Tag & Release）
-
-本專案已內建 GitHub Actions 工作流程（`.github/workflows/release.yml`），支援以下兩種發佈方式：
-
-1. **在 GitHub 網頁建立 Release**：前往專案頁 `Releases` → `Draft a new release` → 輸入 `v1.0.0` 類型的 Tag 並發佈，Action 會自動執行型別檢查、建置單檔靜態頁、跑完所有測試，並將 `GasolineTracker_v1.0.0.zip` 自動附加到該 Release 供下載。
-2. **從本機推 Tag 自動建立 Release**：
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
-   推送 `v*` 開頭的 Tag 後，Action 會自動建立對應的 GitHub Release 並上傳 `GasolineTracker_v1.0.0.zip`。
-
+推送版本 Tag（如 `0.0.3` 或 `v0.0.3`）或於 GitHub 建立 Release，GitHub Actions 會自動執行測試並上傳對應版本 `GasolineTracker_<Tag>.zip`。

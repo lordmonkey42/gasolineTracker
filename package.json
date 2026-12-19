@@ -1,6 +1,6 @@
 {
   "name": "gasoline-tracker-mvp",
-  "version": "1.0.0",
+  "version": "0.0.3",
   "private": true,
   "type": "module",
   "description": "業務外出交通里程紀錄工具 — 跨平台純靜態本機版 MVP（方案 B：免 API Key）",
