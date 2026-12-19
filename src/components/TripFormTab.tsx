@@ -475,11 +475,11 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
 
         {/* Vertical 3-Step Visual Stepper */}
         <div className="space-y-3.5">
-          {/* Step 1 Card */}
-          <div className="step-card p-4 space-y-3">
+          {/* Step 1 Card (Sky Blue) */}
+          <div className="step-card step-card-1 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="step-badge w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center shrink-0">
+                <span className="step-badge-1 w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center shrink-0">
                   1
                 </span>
                 <span className="text-sm font-semibold text-[#37352F]">
@@ -507,12 +507,12 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
             </p>
           </div>
 
-          {/* Step 2 Card */}
-          <div className="step-card p-4 space-y-3">
+          {/* Step 2 Card (Warm Amber) */}
+          <div className="step-card step-card-2 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <span
-                  className={`${safeKm > 0 ? 'step-badge-done' : 'step-badge'} w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center shrink-0 transition`}
+                  className={`${safeKm > 0 ? 'step-badge-done' : 'step-badge-2'} w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center shrink-0 transition`}
                 >
                   {safeKm > 0 ? '✓' : '2'}
                 </span>
@@ -589,12 +589,12 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
             </div>
           </div>
 
-          {/* Step 3 Card */}
-          <div className="step-card p-4 space-y-3">
+          {/* Step 3 Card (Mint Emerald) */}
+          <div className="step-card step-card-3 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <span
-                  className={`${screenshotDataUrl ? 'step-badge-done' : 'step-badge'} w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center shrink-0 transition`}
+                  className={`${screenshotDataUrl ? 'step-badge-done' : 'step-badge-3'} w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center shrink-0 transition`}
                 >
                   {screenshotDataUrl ? '✓' : '3'}
                 </span>

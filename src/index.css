@@ -66,15 +66,43 @@
   color: #ffffff;
 }
 
+.step-badge-1 {
+  background-color: #2383e2;
+  color: #ffffff;
+}
+
+.step-badge-2 {
+  background-color: #d97706;
+  color: #ffffff;
+}
+
+.step-badge-3 {
+  background-color: #1f8a5b;
+  color: #ffffff;
+}
+
 .step-badge-done {
-  background-color: #2f6f4e;
+  background-color: #15803d;
   color: #ffffff;
 }
 
 .step-card {
-  background-color: #f7f7f5;
-  border: 1px solid #e9e9e7;
   border-radius: 10px;
+}
+
+.step-card-1 {
+  background-color: #f0f7ff;
+  border: 1px solid #d0e4fb;
+}
+
+.step-card-2 {
+  background-color: #fffbf0;
+  border: 1px solid #f2e0b6;
+}
+
+.step-card-3 {
+  background-color: #f2faf6;
+  border: 1px solid #cbead9;
 }
 
 /* ==================== ANIMAL CROSSING: NEW HORIZONS (動森) THEME ==================== */
@@ -276,7 +304,19 @@
   box-shadow: 0 6px 18px rgba(90, 70, 54, 0.22);
 }
 
-[data-theme="acnh"] .step-badge {
+[data-theme="acnh"] .step-badge-1 {
+  background-color: #38a3d1;
+  color: #ffffff;
+  box-shadow: 0 2px 0 #267da3;
+}
+
+[data-theme="acnh"] .step-badge-2 {
+  background-color: #e59a24;
+  color: #ffffff;
+  box-shadow: 0 2px 0 #b87712;
+}
+
+[data-theme="acnh"] .step-badge-3 {
   background-color: #4ab89e;
   color: #ffffff;
   box-shadow: 0 2px 0 #31917a;
@@ -289,9 +329,22 @@
 }
 
 [data-theme="acnh"] .step-card {
-  background-color: #f3faf1;
-  border: 2px solid #d6ead4;
   border-radius: 22px;
+}
+
+[data-theme="acnh"] .step-card-1 {
+  background-color: #eef8fe;
+  border: 2px solid #c5e6f8;
+}
+
+[data-theme="acnh"] .step-card-2 {
+  background-color: #fff9e8;
+  border: 2px solid #f5dfa8;
+}
+
+[data-theme="acnh"] .step-card-3 {
+  background-color: #eef9f1;
+  border: 2px solid #c3e8ce;
 }
 
 /* ==================== ARC BROWSER GLASSMORPHISM THEME ==================== */
@@ -514,19 +567,44 @@
   box-shadow: 0 10px 28px rgba(30, 27, 75, 0.24);
 }
 
-[data-theme="arc"] .step-badge {
-  background-image: linear-gradient(135deg, #ec4899 0%, #8b5cf6 55%, #6366f1 100%);
+[data-theme="arc"] .step-badge-1 {
+  background-image: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
   color: #ffffff;
-  box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);
+  box-shadow: 0 3px 10px rgba(99, 102, 241, 0.28);
+}
+
+[data-theme="arc"] .step-badge-2 {
+  background-image: linear-gradient(135deg, #f59e0b 0%, #ec4899 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(236, 72, 153, 0.26);
+}
+
+[data-theme="arc"] .step-badge-3 {
+  background-image: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.26);
 }
 
 [data-theme="arc"] .step-badge-done {
-  background-image: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
+  background-image: linear-gradient(135deg, #10b981 0%, #059669 100%);
   color: #ffffff;
 }
 
 [data-theme="arc"] .step-card {
-  background-color: rgba(255, 255, 255, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: 18px;
+}
+
+[data-theme="arc"] .step-card-1 {
+  background-color: rgba(224, 242, 254, 0.52);
+  border: 1px solid rgba(186, 230, 253, 0.78);
+}
+
+[data-theme="arc"] .step-card-2 {
+  background-color: rgba(254, 243, 199, 0.46);
+  border: 1px solid rgba(253, 230, 138, 0.72);
+}
+
+[data-theme="arc"] .step-card-3 {
+  background-color: rgba(209, 250, 229, 0.46);
+  border: 1px solid rgba(167, 243, 208, 0.72);
 }
