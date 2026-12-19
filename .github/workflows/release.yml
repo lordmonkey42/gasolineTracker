@@ -51,29 +51,33 @@ jobs:
       - name: Run unit and integration tests with coverage
         run: npm run test:coverage
 
-      - name: Prepare versioned ZIP asset
+      - name: Prepare versioned and latest ZIP assets
         id: asset
         env:
           EVENT_TAG: ${{ github.event.release.tag_name || github.event.inputs.tag || github.ref_name }}
         run: |
           TAG="${EVENT_TAG}"
           ASSET_PATH="release/GasolineTracker_${TAG}.zip"
+          LATEST_PATH="release/GasolineTracker_latest.zip"
           cp release/GasolineTracker_MVP.zip "${ASSET_PATH}"
+          cp release/GasolineTracker_MVP.zip "${LATEST_PATH}"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "asset_path=${ASSET_PATH}" >> "$GITHUB_OUTPUT"
+          echo "latest_path=${LATEST_PATH}" >> "$GITHUB_OUTPUT"
 
-      - name: Upload ZIP to GitHub Release
+      - name: Upload ZIPs to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.asset.outputs.tag }}
           ASSET_PATH: ${{ steps.asset.outputs.asset_path }}
+          LATEST_PATH: ${{ steps.asset.outputs.latest_path }}
         run: |
           if gh release view "${TAG}" >/dev/null 2>&1; then
-            echo "Release ${TAG} already exists; uploading asset..."
-            gh release upload "${TAG}" "${ASSET_PATH}" --clobber
+            echo "Release ${TAG} already exists; uploading assets..."
+            gh release upload "${TAG}" "${ASSET_PATH}" "${LATEST_PATH}" --clobber
           else
-            echo "Creating release ${TAG} with asset..."
-            gh release create "${TAG}" "${ASSET_PATH}" \
+            echo "Creating release ${TAG} with assets..."
+            gh release create "${TAG}" "${ASSET_PATH}" "${LATEST_PATH}" \
               --title "MileLog ${TAG}" \
               --generate-notes
           fi

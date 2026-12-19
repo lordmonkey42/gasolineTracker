@@ -4,9 +4,11 @@
 
 ## 快速開始
 
-1. 前往 GitHub **[Releases](../../releases)** 下載最新 **`GasolineTracker_<版本>.zip`**（請勿下載 `Source code (zip)`）。
-2. 解壓縮至個人資料夾，雙擊 **`index.html`** 即可開始使用。
-3. 壓縮檔內隨附完整圖文 **`操作手冊.html`**，雙擊即可離線查閱操作步驟與當版更新說明。
+- **一鍵下載最新版**：[**⬇️ 下載最新版 MileLog (GasolineTracker_latest.zip)**](https://github.com/lordmonkey42/gasolineTracker/releases/latest/download/GasolineTracker_latest.zip)（自動指向最新發佈版本）
+- **查看歷史版本**：[GitHub Releases 頁面](https://github.com/lordmonkey42/gasolineTracker/releases)（請下載 `GasolineTracker_*.zip`，勿下載 `Source code`）
+
+1. 解壓縮下載的 ZIP 至個人資料夾，雙擊 **`index.html`** 即可開始使用。
+2. 壓縮檔內隨附完整圖文 **`操作手冊.html`**，雙擊即可離線查閱操作步驟與當版更新說明。
 
 ## 核心功能
 
