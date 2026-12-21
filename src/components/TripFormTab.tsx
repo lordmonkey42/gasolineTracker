@@ -643,7 +643,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
           <div>
             <h2 className="text-sm font-semibold text-[#37352F]">Google 地圖導航查詢與路線截圖（免 API Key）</h2>
             <p className="text-xs text-[#787774] mt-0.5">
-              開啟原版 Google 地圖確認公里數，截圖後直接 Ctrl+V 貼上或從相簿選圖
+              開啟原版 Google 地圖截圖後先按 Ctrl+V 貼上，再對照截圖填入公里數與主要路線
             </p>
           </div>
           <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-[#F7F7F5] text-[#37352F] border border-[#E9E9E7] tabular-nums">
@@ -707,99 +707,17 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
             </p>
           </div>
 
-          {/* Step 2 Card (Warm Amber) */}
+          {/* Step 2 Card (Warm Amber) — Paste / Upload Screenshot first */}
           <div className="step-card step-card-2 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <span
-                  className={`${safeKm > 0 ? 'step-badge-done' : 'step-badge-2'} w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center shrink-0 transition`}
+                  className={`${screenshotDataUrl ? 'step-badge-done' : 'step-badge-2'} w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center shrink-0 transition`}
                 >
-                  {safeKm > 0 ? '✓' : '2'}
+                  {screenshotDataUrl ? '✓' : '2'}
                 </span>
                 <span className="text-sm font-semibold text-[#37352F]">
-                  步驟 2 · 填入導航里程與主要路線
-                </span>
-              </div>
-              {safeKm > 0 && (
-                <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium tabular-nums">
-                  已填 {safeKm.toFixed(1)} km
-                </span>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div>
-                <label htmlFor="trip-km" className="block font-medium text-[#787774] mb-1">
-                  Google 地圖導航里程（km）*
-                </label>
-                <input
-                  id="trip-km"
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={form.distanceKm}
-                  onChange={(e) => setForm({ ...form, distanceKm: e.target.value })}
-                  placeholder="例如：12.5"
-                  className="notion-input w-full px-3 py-2 font-semibold tabular-nums"
-                />
-                {errors.distanceKm && <p className="text-xs text-[#EB5757] mt-1">{errors.distanceKm}</p>}
-              </div>
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <label htmlFor="trip-route" className="font-medium text-[#787774]">
-                    主要行駛路線（自由輸入或選常用）
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => void onAddFavoriteRoute(form.routeSummary)}
-                    className="text-xs text-[#787774] hover:text-[#37352F] hover:bg-[#EFEFED] px-1.5 py-0.5 rounded inline-flex items-center gap-0.5 transition"
-                  >
-                    <Plus className="w-3 h-3" /> 存為常用路線
-                  </button>
-                </div>
-                <input
-                  id="trip-route"
-                  type="text"
-                  list="saved-routes-datalist"
-                  value={form.routeSummary}
-                  onChange={(e) => setForm({ ...form, routeSummary: e.target.value })}
-                  placeholder="例：市民大道高架、國道一號"
-                  className="notion-input w-full px-3 py-2"
-                />
-                {profile.savedRoutes.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5" aria-label="常用路線快捷">
-                    {profile.savedRoutes.map((r) => (
-                      <button
-                        key={`route_${r}`}
-                        type="button"
-                        onClick={() => setForm({ ...form, routeSummary: r })}
-                        className="text-[11px] px-2 py-0.5 rounded bg-[#F1F1EF] text-[#37352F] hover:bg-[#E5E4E0] transition"
-                      >
-                        {r}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <datalist id="saved-routes-datalist">
-                  {profile.savedRoutes.map((r) => (
-                    <option key={r} value={r} />
-                  ))}
-                </datalist>
-              </div>
-            </div>
-          </div>
-
-          {/* Step 3 Card (Mint Emerald) */}
-          <div className="step-card step-card-3 p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={`${screenshotDataUrl ? 'step-badge-done' : 'step-badge-3'} w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center shrink-0 transition`}
-                >
-                  {screenshotDataUrl ? '✓' : '3'}
-                </span>
-                <span className="text-sm font-semibold text-[#37352F]">
-                  步驟 3 · 貼上或上傳原版 Google 地圖截圖
+                  步驟 2 · 貼上或上傳原版 Google 地圖截圖
                 </span>
               </div>
               {screenshotDataUrl ? (
@@ -884,6 +802,88 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
                 />
               </div>
             )}
+          </div>
+
+          {/* Step 3 Card (Mint Emerald) — Enter Mileage & Route referencing screenshot */}
+          <div className="step-card step-card-3 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={`${safeKm > 0 ? 'step-badge-done' : 'step-badge-3'} w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center shrink-0 transition`}
+                >
+                  {safeKm > 0 ? '✓' : '3'}
+                </span>
+                <span className="text-sm font-semibold text-[#37352F]">
+                  步驟 3 · 填入導航里程與主要路線
+                </span>
+              </div>
+              {safeKm > 0 && (
+                <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium tabular-nums">
+                  已填 {safeKm.toFixed(1)} km
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label htmlFor="trip-km" className="block font-medium text-[#787774] mb-1">
+                  Google 地圖導航里程（km）*
+                </label>
+                <input
+                  id="trip-km"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  value={form.distanceKm}
+                  onChange={(e) => setForm({ ...form, distanceKm: e.target.value })}
+                  placeholder="例如：12.5"
+                  className="notion-input w-full px-3 py-2 font-semibold tabular-nums"
+                />
+                {errors.distanceKm && <p className="text-xs text-[#EB5757] mt-1">{errors.distanceKm}</p>}
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="trip-route" className="font-medium text-[#787774]">
+                    主要行駛路線（自由輸入或選常用）
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => void onAddFavoriteRoute(form.routeSummary)}
+                    className="text-xs text-[#787774] hover:text-[#37352F] hover:bg-[#EFEFED] px-1.5 py-0.5 rounded inline-flex items-center gap-0.5 transition"
+                  >
+                    <Plus className="w-3 h-3" /> 存為常用路線
+                  </button>
+                </div>
+                <input
+                  id="trip-route"
+                  type="text"
+                  list="saved-routes-datalist"
+                  value={form.routeSummary}
+                  onChange={(e) => setForm({ ...form, routeSummary: e.target.value })}
+                  placeholder="例：市民大道高架、國道一號"
+                  className="notion-input w-full px-3 py-2"
+                />
+                {profile.savedRoutes.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5" aria-label="常用路線快捷">
+                    {profile.savedRoutes.map((r) => (
+                      <button
+                        key={`route_${r}`}
+                        type="button"
+                        onClick={() => setForm({ ...form, routeSummary: r })}
+                        className="text-[11px] px-2 py-0.5 rounded bg-[#F1F1EF] text-[#37352F] hover:bg-[#E5E4E0] transition"
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <datalist id="saved-routes-datalist">
+                  {profile.savedRoutes.map((r) => (
+                    <option key={r} value={r} />
+                  ))}
+                </datalist>
+              </div>
+            </div>
           </div>
         </div>
 
