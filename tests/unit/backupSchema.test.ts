@@ -13,7 +13,8 @@ describe('backupSchema (UT-12, UT-13, UT-14)', () => {
           tripId: 't1',
           date: '2026-12-19',
           origin: '台北總公司',
-          destination: '板橋車站',
+          waypoints: ['內湖園區', '  ', '南港園區'],
+          destination: '台北總公司',
           distanceKm: 12.5
         }
       ]
@@ -25,7 +26,9 @@ describe('backupSchema (UT-12, UT-13, UT-14)', () => {
     expect(result.payload?.profile.carRatePerKm).toBe(8);
     expect(result.payload?.profile.scooterRatePerKm).toBe(3); // default filled
     expect(result.payload?.trips[0].monthKey).toBe('2026-12');
+    expect(result.payload?.trips[0].waypoints).toEqual(['內湖園區', '南港園區']);
     expect(result.payload?.trips[0].googleMapsUrl).toContain('google.com/maps/dir');
+    expect(new URL(result.payload!.trips[0].googleMapsUrl).searchParams.get('waypoints')).toBe('內湖園區|南港園區');
   });
 
   it('UT-13: rejects invalid JSON, non-object inputs, and missing trips array safely', () => {

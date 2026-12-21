@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { SortDirection, TripFilterOptions, TripRecord, TripSortField, UserProfile, VehicleType } from '../types/models';
 import { calculateTripAllowance, getRateForVehicle } from '../domain/mileageCalc';
+import { formatTripStops, normalizeWaypoints } from '../domain/mapsUrl';
 
 interface HistoryTabProps {
   profile: UserProfile;
@@ -248,6 +249,8 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
             {trips.map((trip) => {
               const rate = getRateForVehicle(profile, trip.vehicleType);
               const fee = calculateTripAllowance(trip.distanceKm, rate);
+              const waypoints = normalizeWaypoints(trip.waypoints);
+              const isRoundTrip = Boolean(trip.origin.trim() && trip.origin.trim() === trip.destination.trim());
               return (
                 <div
                   key={trip.tripId}
@@ -288,9 +291,14 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                             {trip.clientName}
                           </span>
                         )}
+                        {waypoints.length > 0 && (
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-sky-50 border border-sky-200/70 text-sky-700 font-medium">
+                            含 {waypoints.length} 中途點{isRoundTrip ? ' · 返原點' : ''}
+                          </span>
+                        )}
                       </div>
                       <div className="text-xs font-medium text-[#37352F] truncate">
-                        {trip.origin} → {trip.destination}
+                        {formatTripStops(trip.origin, trip.destination, waypoints)}
                       </div>
                       <div className="text-xs text-[#787774] truncate">
                         {[trip.purpose, trip.routeSummary ? `路線：${trip.routeSummary}` : ''].filter(Boolean).join(' · ') || '—'}
@@ -360,6 +368,16 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                 <span className="text-[#787774]">出發地點：</span>
                 <span className="font-medium text-[#37352F]">{selectedTrip.origin}</span>
               </div>
+              {normalizeWaypoints(selectedTrip.waypoints).length > 0 && (
+                <div className="sm:col-span-2">
+                  <span className="text-[#787774]">中途停靠點：</span>
+                  <ol className="mt-1 ml-4 list-decimal space-y-0.5 text-[#37352F] font-medium">
+                    {normalizeWaypoints(selectedTrip.waypoints).map((wp, idx) => (
+                      <li key={`detail_wp_${idx}`}>{wp}</li>
+                    ))}
+                  </ol>
+                </div>
+              )}
               <div className="sm:col-span-2">
                 <span className="text-[#787774]">結束地點：</span>
                 <span className="font-medium text-[#37352F]">{selectedTrip.destination}</span>

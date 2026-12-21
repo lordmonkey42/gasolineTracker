@@ -35,7 +35,15 @@ describe('Exporters & Backup Integration Tests (IT-05 ~ IT-08)', () => {
       carRatePerKm: 6
     });
     const trips = [
-      makeTestTrip({ tripId: 'x1', date: '2026-12-10', distanceKm: 12.5, clientName: '宏遠科技', screenshotDataUrl: SAMPLE_PNG_DATA_URL }),
+      makeTestTrip({
+        tripId: 'x1',
+        date: '2026-12-10',
+        distanceKm: 12.5,
+        clientName: '宏遠科技',
+        waypoints: ['內湖園區', '南港園區'],
+        destination: '台北市信義區市府路1號（台北總公司）',
+        screenshotDataUrl: SAMPLE_PNG_DATA_URL
+      }),
       makeTestTrip({ tripId: 'x2', date: '2026-12-18', distanceKm: 20.0, clientName: '智聯系統', screenshotDataUrl: SAMPLE_PNG_DATA_URL })
     ];
 
@@ -54,6 +62,7 @@ describe('Exporters & Backup Integration Tests (IT-05 ~ IT-08)', () => {
     expect(String(sheet!.getCell('I2').value)).toBe('ABC-1234');
 
     // Data rows start at row 6
+    expect(String(sheet!.getCell('E6').value)).toContain('途經：內湖園區 → 南港園區');
     expect(sheet!.getCell('F6').value).toBe('宏遠科技');
     expect(sheet!.getCell('I6').value).toBe(12.5);
     expect(sheet!.getCell('J6').value).toBe(75);
@@ -78,7 +87,14 @@ describe('Exporters & Backup Integration Tests (IT-05 ~ IT-08)', () => {
       licensePlate: 'KLM-8899'
     });
     const trips = [
-      makeTestTrip({ tripId: 'w1', date: '2026-12-15', clientName: '新創雲端資訊', distanceKm: 18.4, screenshotDataUrl: SAMPLE_PNG_DATA_URL }),
+      makeTestTrip({
+        tripId: 'w1',
+        date: '2026-12-15',
+        clientName: '新創雲端資訊',
+        waypoints: ['板橋站', '林口物流'],
+        distanceKm: 18.4,
+        screenshotDataUrl: SAMPLE_PNG_DATA_URL
+      }),
       makeTestTrip({ tripId: 'w2', date: '2026-12-19', clientName: '無圖測試客戶', distanceKm: 6.0, screenshotDataUrl: null })
     ];
 
@@ -94,6 +110,8 @@ describe('Exporters & Backup Integration Tests (IT-05 ~ IT-08)', () => {
     expect(xml).toContain('王大明（EMP-5566）');
     expect(xml).toContain('KLM-8899');
     expect(xml).toContain('新創雲端資訊');
+    expect(xml).toContain('中途停靠點');
+    expect(xml).toContain('板橋站 → 林口物流');
     expect(xml).toContain('18.4 km');
     expect(xml).toContain('無圖測試客戶');
 

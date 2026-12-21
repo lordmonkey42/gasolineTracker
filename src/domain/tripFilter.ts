@@ -87,6 +87,7 @@ export function queryTrips(
       const haystack = [
         trip.date,
         trip.origin,
+        ...(trip.waypoints ?? []),
         trip.destination,
         trip.clientName,
         trip.purpose,

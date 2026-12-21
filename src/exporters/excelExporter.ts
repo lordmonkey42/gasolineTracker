@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs';
 import type { TripRecord, UserProfile } from '../types/models';
 import { calculateTripAllowance, getRateForVehicle, roundKm, summarizeTrips } from '../domain/mileageCalc';
 import { parseDataUrl } from '../domain/imageUtils';
+import { normalizeWaypoints } from '../domain/mapsUrl';
 import { sortTripsAsc } from '../domain/tripFilter';
 
 export interface ExportReportOptions {
@@ -95,7 +96,7 @@ export async function generateExcelBuffer(options: ExportReportOptions): Promise
     '日期',
     '起迄時間',
     '出發地點',
-    '結束地點',
+    '中途／結束地點',
     '拜訪客戶',
     '拜訪事由／路線',
     '交通工具',
@@ -126,6 +127,11 @@ export async function generateExcelBuffer(options: ExportReportOptions): Promise
     const rate = getRateForVehicle(profile, trip.vehicleType);
     const fee = calculateTripAllowance(km, rate);
     const vehicleLabel = trip.vehicleType === 'scooter' ? '機車' : '汽車';
+    const waypoints = normalizeWaypoints(trip.waypoints);
+    const destDisplay =
+      waypoints.length > 0
+        ? `途經：${waypoints.join(' → ')}\n終點：${trip.destination}`
+        : trip.destination;
     const purposeAndRoute = [trip.purpose, trip.routeSummary ? `路線：${trip.routeSummary}` : '']
       .filter(Boolean)
       .join('\n');
@@ -136,7 +142,7 @@ export async function generateExcelBuffer(options: ExportReportOptions): Promise
       trip.date,
       `${trip.departureTime} – ${trip.arrivalTime}`,
       trip.origin,
-      trip.destination,
+      destDisplay,
       trip.clientName || '—',
       purposeAndRoute || '—',
       vehicleLabel,
@@ -146,7 +152,7 @@ export async function generateExcelBuffer(options: ExportReportOptions): Promise
     ];
 
     const parsedImg = trip.screenshotDataUrl ? parseDataUrl(trip.screenshotDataUrl) : null;
-    row.height = parsedImg ? 98 : 28;
+    row.height = parsedImg ? 98 : waypoints.length > 0 ? Math.max(42, 24 + waypoints.length * 14) : 28;
 
     row.eachCell((cell, colNumber) => {
       cell.font = { name: 'Microsoft JhengHei', size: 10 };

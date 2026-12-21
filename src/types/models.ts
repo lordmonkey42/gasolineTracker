@@ -56,6 +56,7 @@ export interface TripRecord {
   departureTime: string; // HH:mm
   arrivalTime: string; // HH:mm
   origin: string;
+  waypoints?: string[];
   destination: string;
   googleMapsUrl: string;
   distanceKm: number;
@@ -92,6 +93,7 @@ export interface TripFormInput {
   departureTime: string;
   arrivalTime: string;
   origin: string;
+  waypoints?: string[];
   destination: string;
   distanceKm: number | string;
   routeSummary: string;

@@ -1,5 +1,5 @@
 import type { BackupPayload, SavedPlace, TripRecord, UserProfile } from '../types/models';
-import { buildGoogleMapsDirectionsUrl } from './mapsUrl';
+import { buildGoogleMapsDirectionsUrl, normalizeWaypoints } from './mapsUrl';
 import { roundKm } from './mileageCalc';
 
 export interface BackupValidationResult {
@@ -118,6 +118,7 @@ export function validateAndNormalizeBackup(rawInput: unknown): BackupValidationR
     const r = raw as Record<string, unknown>;
     const date = typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : '';
     const origin = typeof r.origin === 'string' ? r.origin.trim() : '';
+    const waypoints = normalizeWaypoints(Array.isArray(r.waypoints) ? (r.waypoints as string[]) : []);
     const destination = typeof r.destination === 'string' ? r.destination.trim() : '';
     const distanceKm = roundKm(Number(r.distanceKm));
 
@@ -140,11 +141,12 @@ export function validateAndNormalizeBackup(rawInput: unknown): BackupValidationR
       departureTime: typeof r.departureTime === 'string' ? r.departureTime : '09:00',
       arrivalTime: typeof r.arrivalTime === 'string' ? r.arrivalTime : '09:30',
       origin,
+      waypoints,
       destination,
       googleMapsUrl:
         typeof r.googleMapsUrl === 'string' && r.googleMapsUrl
           ? r.googleMapsUrl
-          : buildGoogleMapsDirectionsUrl(origin, destination, vehicleType),
+          : buildGoogleMapsDirectionsUrl(origin, destination, vehicleType, waypoints),
       distanceKm,
       routeSummary: typeof r.routeSummary === 'string' ? r.routeSummary : '',
       screenshotDataUrl: typeof r.screenshotDataUrl === 'string' ? r.screenshotDataUrl : null,

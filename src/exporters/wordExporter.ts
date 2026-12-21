@@ -16,6 +16,7 @@ import {
 import type { TripRecord, UserProfile } from '../types/models';
 import { calculateTripAllowance, getRateForVehicle, roundKm, summarizeTrips } from '../domain/mileageCalc';
 import { parseDataUrl } from '../domain/imageUtils';
+import { normalizeWaypoints } from '../domain/mapsUrl';
 import { sortTripsAsc } from '../domain/tripFilter';
 
 export interface WordReportOptions {
@@ -71,6 +72,25 @@ function makeKeyValueRow(label1: string, val1: string, label2: string, val2: str
         width: { size: 32, type: WidthType.PERCENTAGE },
         borders: TABLE_BORDER,
         children: [cellText(val2 || '—')]
+      })
+    ]
+  });
+}
+
+function makeSpanRow(label: string, val: string): TableRow {
+  return new TableRow({
+    children: [
+      new TableCell({
+        width: { size: 18, type: WidthType.PERCENTAGE },
+        shading: { type: ShadingType.CLEAR, fill: 'F1F5F9' },
+        borders: TABLE_BORDER,
+        children: [cellText(label, { bold: true, color: '334155' })]
+      }),
+      new TableCell({
+        columnSpan: 3,
+        width: { size: 82, type: WidthType.PERCENTAGE },
+        borders: TABLE_BORDER,
+        children: [cellText(val || '—')]
       })
     ]
   });
@@ -152,14 +172,24 @@ export async function generateWordBuffer(options: WordReportOptions): Promise<Ui
       })
     );
 
+    const waypoints = normalizeWaypoints(trip.waypoints);
+    const detailRows: TableRow[] = [
+      makeKeyValueRow('出發地點', trip.origin, '結束地點', trip.destination)
+    ];
+    if (waypoints.length > 0) {
+      detailRows.push(
+        makeSpanRow('中途停靠點', `${waypoints.join(' → ')}（共 ${waypoints.length} 個中途點）`)
+      );
+    }
+    detailRows.push(
+      makeKeyValueRow('拜訪客戶', trip.clientName || '—', '交通工具', vehicleLabel),
+      makeKeyValueRow('拜訪事由', trip.purpose || '—', '行駛路線', trip.routeSummary || 'Google 導航路線')
+    );
+
     children.push(
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
-        rows: [
-          makeKeyValueRow('出發地點', trip.origin, '結束地點', trip.destination),
-          makeKeyValueRow('拜訪客戶', trip.clientName || '—', '交通工具', vehicleLabel),
-          makeKeyValueRow('拜訪事由', trip.purpose || '—', '行駛路線', trip.routeSummary || 'Google 導航路線')
-        ]
+        rows: detailRows
       })
     );
 

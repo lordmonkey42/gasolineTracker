@@ -3,6 +3,7 @@ import { Download, FileSpreadsheet, FileText, FolderSync, HardDriveDownload, Upl
 import type { ExportLogEntry, TripRecord, UserProfile } from '../types/models';
 import { buildExportBaseFilename } from '../domain/filename';
 import { calculateTripAllowance, getRateForVehicle, summarizeTrips } from '../domain/mileageCalc';
+import { normalizeWaypoints } from '../domain/mapsUrl';
 import { formatPeriodLabel, sortTripsAsc } from '../domain/tripFilter';
 import { supportsFileSystemAccess } from '../exporters/fileWriter';
 
@@ -278,7 +279,7 @@ export const ExportTab: React.FC<ExportTabProps> = ({
                 <tr>
                   <th className="py-2.5 px-3 font-medium">#</th>
                   <th className="py-2.5 px-3 font-medium">日期與時間</th>
-                  <th className="py-2.5 px-3 font-medium">出發地點 → 結束地點</th>
+                  <th className="py-2.5 px-3 font-medium">起點 → 中途點 → 終點</th>
                   <th className="py-2.5 px-3 font-medium">客戶／事由</th>
                   <th className="py-2.5 px-3 font-medium text-right">里程 (km)</th>
                   <th className="py-2.5 px-3 font-medium text-right">補助 (NT$)</th>
@@ -295,6 +296,7 @@ export const ExportTab: React.FC<ExportTabProps> = ({
                 ) : (
                   sortedTrips.map((trip, idx) => {
                     const fee = calculateTripAllowance(trip.distanceKm, getRateForVehicle(profile, trip.vehicleType));
+                    const waypoints = normalizeWaypoints(trip.waypoints);
                     return (
                       <tr key={trip.tripId} className="hover:bg-[#FBFBFA]">
                         <td className="py-2.5 px-3 tabular-nums text-[#9B9A97]">{idx + 1}</td>
@@ -307,6 +309,11 @@ export const ExportTab: React.FC<ExportTabProps> = ({
                         </td>
                         <td className="py-2.5 px-3">
                           <div className="text-[#37352F]">{trip.origin}</div>
+                          {waypoints.map((wp, wIdx) => (
+                            <div key={`exp_wp_${trip.tripId}_${wIdx}`} className="text-[#2383E2]">
+                              經 {wIdx + 1} · {wp}
+                            </div>
+                          ))}
                           <div className="text-[#787774]">→ {trip.destination}</div>
                         </td>
                         <td className="py-2.5 px-3">
@@ -377,6 +384,7 @@ export const ExportTab: React.FC<ExportTabProps> = ({
               {sortedTrips.map((trip, idx) => {
                 const rate = getRateForVehicle(profile, trip.vehicleType);
                 const fee = calculateTripAllowance(trip.distanceKm, rate);
+                const waypoints = normalizeWaypoints(trip.waypoints);
                 return (
                   <div key={trip.tripId} className="rounded-lg border border-[#E9E9E7] bg-white p-4 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDEDEB] pb-2">
@@ -393,6 +401,12 @@ export const ExportTab: React.FC<ExportTabProps> = ({
                           <span className="text-[#9B9A97]">出發地點：</span>
                           {trip.origin}
                         </div>
+                        {waypoints.length > 0 && (
+                          <div>
+                            <span className="text-[#9B9A97]">中途停靠：</span>
+                            {waypoints.join(' → ')}
+                          </div>
+                        )}
                         <div>
                           <span className="text-[#9B9A97]">結束地點：</span>
                           {trip.destination}

@@ -2,15 +2,19 @@ import React, { useEffect, useState } from 'react';
 import {
   ArrowUpDown,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  CornerDownLeft,
   ExternalLink,
   ImagePlus,
   MapPin,
   Plus,
+  Route,
   Trash2,
   X
 } from 'lucide-react';
 import type { SavedPlace, TripFormInput, TripRecord, UserProfile } from '../types/models';
-import { buildGoogleMapsDirectionsUrl } from '../domain/mapsUrl';
+import { buildGoogleMapsDirectionsUrl, formatTripStops, normalizeWaypoints } from '../domain/mapsUrl';
 import { calculateTripAllowance, getRateForVehicle, roundKm } from '../domain/mileageCalc';
 import { formatPlaceText, parsePlaceText } from '../domain/placesParser';
 import { validateTripInput } from '../domain/tripValidator';
@@ -56,6 +60,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
     departureTime: '09:00',
     arrivalTime: '09:30',
     origin: profile.defaultOriginAddress || '',
+    waypoints: [],
     destination: '',
     distanceKm: '',
     routeSummary: '',
@@ -77,6 +82,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
         departureTime: editingTrip.departureTime,
         arrivalTime: editingTrip.arrivalTime,
         origin: editingTrip.origin,
+        waypoints: normalizeWaypoints(editingTrip.waypoints),
         destination: editingTrip.destination,
         distanceKm: String(editingTrip.distanceKm),
         routeSummary: editingTrip.routeSummary,
@@ -128,7 +134,12 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
     return () => window.removeEventListener('paste', onPaste);
   });
 
-  const mapsUrl = buildGoogleMapsDirectionsUrl(form.origin, form.destination, form.vehicleType);
+  const waypointsList = form.waypoints ?? [];
+  const cleanWaypoints = normalizeWaypoints(waypointsList);
+  const mapsUrl = buildGoogleMapsDirectionsUrl(form.origin, form.destination, form.vehicleType, cleanWaypoints);
+  const isRoundTrip = Boolean(
+    form.origin.trim() && form.destination.trim() && form.origin.trim() === form.destination.trim()
+  );
   const numericKm = Number(form.distanceKm);
   const safeKm = Number.isFinite(numericKm) && numericKm > 0 ? roundKm(numericKm) : 0;
   const activeRate = getRateForVehicle(profile, form.vehicleType);
@@ -138,9 +149,58 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
     setForm((prev) => ({
       ...prev,
       origin: prev.destination,
+      waypoints: [...(prev.waypoints ?? [])].reverse(),
       destination: prev.origin
     }));
-    onNotify('已互換起點與終點（可快速登記回程）');
+    onNotify(
+      waypointsList.length > 0
+        ? '已反轉整段行程順序（含中途停靠點）'
+        : '已互換起點與終點（可快速登記回程）'
+    );
+  };
+
+  const handleAddWaypoint = () => {
+    setForm((prev) => ({
+      ...prev,
+      waypoints: [...(prev.waypoints ?? []), '']
+    }));
+  };
+
+  const handleUpdateWaypoint = (index: number, value: string) => {
+    setForm((prev) => {
+      const next = [...(prev.waypoints ?? [])];
+      next[index] = value;
+      return { ...prev, waypoints: next };
+    });
+  };
+
+  const handleRemoveWaypoint = (index: number) => {
+    setForm((prev) => ({
+      ...prev,
+      waypoints: (prev.waypoints ?? []).filter((_, i) => i !== index)
+    }));
+  };
+
+  const handleMoveWaypoint = (index: number, delta: -1 | 1) => {
+    setForm((prev) => {
+      const next = [...(prev.waypoints ?? [])];
+      const target = index + delta;
+      if (target < 0 || target >= next.length) return prev;
+      [next[index], next[target]] = [next[target], next[index]];
+      return { ...prev, waypoints: next };
+    });
+  };
+
+  const handleSetDestSameAsOrigin = () => {
+    if (!form.origin.trim()) {
+      onNotify('請先輸入出發起點地址');
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      destination: prev.origin
+    }));
+    onNotify('已將終點設為與起點相同（適合 A→B→C→A 往返原點）');
   };
 
   const handleQuickSavePlace = async (rawText: string) => {
@@ -172,6 +232,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
         departureTime: form.departureTime,
         arrivalTime: form.arrivalTime,
         origin: form.origin.trim(),
+        waypoints: cleanWaypoints,
         destination: form.destination.trim(),
         googleMapsUrl: mapsUrl,
         distanceKm: km,
@@ -193,6 +254,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
           departureTime: form.arrivalTime,
           arrivalTime: form.arrivalTime,
           origin: profile.defaultOriginAddress || form.origin,
+          waypoints: [],
           destination: '',
           distanceKm: '',
           routeSummary: '',
@@ -309,19 +371,135 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
               )}
             </div>
 
+            {/* Intermediate Waypoints (A -> B -> C -> D -> A) */}
+            <div className="space-y-2 pl-2.5 border-l-2 border-dashed border-[#DFDFDC]">
+              {waypointsList.map((wp, idx) => (
+                <div
+                  key={`waypoint_row_${idx}`}
+                  className="rounded-lg border border-[#E9E9E7] bg-[#FBFBFA] p-2.5 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                    <label
+                      htmlFor={`trip-waypoint-${idx}`}
+                      className="text-xs font-medium text-[#5A5955] flex items-center gap-1.5"
+                    >
+                      <span className="w-4 h-4 rounded-full bg-[#EFEFED] text-[#37352F] text-[10px] font-semibold inline-flex items-center justify-center">
+                        {idx + 1}
+                      </span>
+                      中途停靠點 {idx + 1}
+                    </label>
+                    <div className="flex items-center gap-1">
+                      {waypointsList.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => handleMoveWaypoint(idx, -1)}
+                            aria-label={`上移中途點 ${idx + 1}`}
+                            title="上移此停靠點"
+                            className="p-0.5 rounded text-[#787774] hover:text-[#37352F] hover:bg-[#EFEFED] disabled:opacity-30 transition"
+                          >
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === waypointsList.length - 1}
+                            onClick={() => handleMoveWaypoint(idx, 1)}
+                            aria-label={`下移中途點 ${idx + 1}`}
+                            title="下移此停靠點"
+                            className="p-0.5 rounded text-[#787774] hover:text-[#37352F] hover:bg-[#EFEFED] disabled:opacity-30 transition"
+                          >
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => void handleQuickSavePlace(wp)}
+                        className="text-[11px] text-[#787774] hover:text-[#37352F] hover:bg-[#EFEFED] px-1.5 py-0.5 rounded inline-flex items-center gap-0.5 transition"
+                      >
+                        <Plus className="w-3 h-3" /> 存為常用
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveWaypoint(idx)}
+                        aria-label={`移除中途點 ${idx + 1}`}
+                        title="移除此中途點"
+                        className="p-0.5 rounded text-[#9B9A97] hover:text-[#EB5757] hover:bg-[#EB5757]/10 transition"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  <input
+                    id={`trip-waypoint-${idx}`}
+                    type="text"
+                    list="saved-places-datalist"
+                    value={wp}
+                    onChange={(e) => handleUpdateWaypoint(idx, e.target.value)}
+                    placeholder={`輸入第 ${idx + 1} 個中途停靠地址、客戶公司或地標...`}
+                    className="notion-input w-full text-xs px-3 py-1.5"
+                  />
+                  {savedPlaces.length > 0 && (
+                    <div className="flex flex-wrap gap-1" aria-label={`中途點 ${idx + 1} 常用地點快捷`}>
+                      {savedPlaces.map((p) => (
+                        <button
+                          key={`wp_${idx}_${p.id}`}
+                          type="button"
+                          onClick={() => handleUpdateWaypoint(idx, formatPlaceText(p))}
+                          className="text-[11px] px-2 py-0.5 rounded bg-[#F1F1EF] text-[#37352F] hover:bg-[#E5E4E0] transition"
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={handleAddWaypoint}
+                  className="text-xs text-[#2383E2] hover:bg-[#2383E2]/8 px-2.5 py-1 rounded-md border border-dashed border-[#2383E2]/40 inline-flex items-center gap-1 font-medium transition"
+                >
+                  <Plus className="w-3.5 h-3.5" /> 新增中途停靠點
+                </button>
+                {waypointsList.length > 0 ? (
+                  <span className="text-[11px] text-[#787774]">
+                    已加入 {waypointsList.length} 個中途點（支援 A→B→C→D→A 多點與原點往返）
+                  </span>
+                ) : (
+                  <span className="text-[11px] text-[#9B9A97]">
+                    多點拜訪或繞回原點（A→B→C→A）可點此新增
+                  </span>
+                )}
+              </div>
+            </div>
+
             {/* Destination */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <label htmlFor="trip-dest" className="text-xs font-medium text-[#787774] flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-[#787774]" strokeWidth={1.6} /> 終點（抵達地點）*
                 </label>
-                <button
-                  type="button"
-                  onClick={() => void handleQuickSavePlace(form.destination)}
-                  className="text-xs text-[#787774] hover:text-[#37352F] hover:bg-[#EFEFED] px-1.5 py-0.5 rounded inline-flex items-center gap-0.5 transition"
-                >
-                  <Plus className="w-3 h-3" /> 存為常用地點
-                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={handleSetDestSameAsOrigin}
+                    title="將終點設為與起點相同（適合 A→B→C→A 往返行程）"
+                    className="text-xs text-[#2383E2] hover:bg-[#2383E2]/8 px-1.5 py-0.5 rounded inline-flex items-center gap-0.5 transition"
+                  >
+                    <CornerDownLeft className="w-3 h-3" /> 同起點
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleQuickSavePlace(form.destination)}
+                    className="text-xs text-[#787774] hover:text-[#37352F] hover:bg-[#EFEFED] px-1.5 py-0.5 rounded inline-flex items-center gap-0.5 transition"
+                  >
+                    <Plus className="w-3 h-3" /> 存為常用地點
+                  </button>
+                </div>
               </div>
               <input
                 id="trip-dest"
@@ -490,6 +668,28 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
                 免費官方連結 · 免設定
               </span>
             </div>
+            {cleanWaypoints.length > 0 && (
+              <div
+                className="rounded-md bg-white/80 border border-[#DFDFDC] px-3 py-2 text-xs text-[#37352F] space-y-1"
+                data-testid="multistop-preview"
+              >
+                <div className="flex items-center gap-1.5 font-medium text-[#2383E2]">
+                  <Route className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    多點路線（共 {cleanWaypoints.length + 2} 站 · 含 {cleanWaypoints.length} 個中途點
+                    {isRoundTrip ? ' · 往返原點' : ''}）
+                  </span>
+                </div>
+                <div className="text-[#5A5955] break-words leading-relaxed">
+                  {formatTripStops(form.origin || '起點', form.destination || '終點', cleanWaypoints)}
+                </div>
+                {cleanWaypoints.length > 9 && (
+                  <p className="text-[11px] text-amber-700">
+                    提醒：Google 地圖連結單次最多帶入 9 個中途點，超過站點可於開啟後直接在地圖中補加。
+                  </p>
+                )}
+              </div>
+            )}
             <a
               href={mapsUrl}
               target="_blank"
@@ -499,7 +699,7 @@ export const TripFormTab: React.FC<TripFormTabProps> = ({
               在原版 Google 地圖開啟導航路線 <ExternalLink className="w-3.5 h-3.5 text-[#787774]" />
             </a>
             <p className="text-xs text-[#787774] leading-relaxed">
-              點擊後直接帶入起終點與交通方式；選好實際路線後，於電腦按{' '}
+              點擊後直接帶入起點、所有中途停靠點、終點與交通方式；選好實際路線後，於電腦按{' '}
               <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#DFDFDC] font-mono text-[#37352F]">Win+Shift+S</kbd>
               （Mac 按{' '}
               <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#DFDFDC] font-mono text-[#37352F]">Cmd+Shift+4</kbd>

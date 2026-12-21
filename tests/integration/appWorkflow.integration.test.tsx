@@ -170,6 +170,72 @@ describe('App UI + IndexedDB Integration Tests (IT-01 ~ IT-04)', () => {
     await testDb.delete();
   });
 
+  it('IT-03b: creates multi-stop round-trip (A -> B -> C -> D -> A), builds waypoints URL, searches by waypoint, and reloads on edit', async () => {
+    const testDb = createFreshTestDb('it03b');
+    const user = userEvent.setup();
+    render(<App database={testDb} />);
+
+    await screen.findByText('MileLog 業務里程紀錄');
+
+    const originInput = screen.getByLabelText(/起點（出發地點）/);
+    await user.clear(originInput);
+    await user.type(originInput, '台北總公司A');
+
+    // Add 3 intermediate waypoints B, C, D
+    const addWpBtn = screen.getByRole('button', { name: /新增中途停靠點/ });
+    await user.click(addWpBtn);
+    await user.click(addWpBtn);
+    await user.click(addWpBtn);
+
+    await user.type(screen.getByLabelText(/中途停靠點 1/), '客戶B');
+    await user.type(screen.getByLabelText(/中途停靠點 2/), '客戶D');
+    await user.type(screen.getByLabelText(/中途停靠點 3/), '客戶C');
+
+    // Reorder waypoint 3 ("客戶C") up to position 2 -> A -> B -> C -> D -> A
+    await user.click(screen.getByLabelText('上移中途點 3'));
+
+    // Click "同起點" to set destination = origin (A)
+    await user.click(screen.getByRole('button', { name: /同起點/ }));
+    expect((screen.getByLabelText(/終點（抵達地點）/) as HTMLInputElement).value).toBe('台北總公司A');
+
+    // Verify multi-stop preview and Google Maps link with waypoints=B|C|D and origin=destination=A
+    expect(screen.getByTestId('multistop-preview').textContent).toContain(
+      '台北總公司A → 客戶B → 客戶C → 客戶D → 台北總公司A'
+    );
+    const mapsLink = screen.getByRole('link', { name: /在原版 Google 地圖開啟導航路線/ });
+    const mapsUrl = new URL(mapsLink.getAttribute('href')!);
+    expect(mapsUrl.searchParams.get('origin')).toBe('台北總公司A');
+    expect(mapsUrl.searchParams.get('destination')).toBe('台北總公司A');
+    expect(mapsUrl.searchParams.get('waypoints')).toBe('客戶B|客戶C|客戶D');
+
+    await user.type(screen.getByLabelText(/導航里程/), '38.5');
+    await user.click(screen.getByRole('button', { name: /儲存此筆行程至本機紀錄/ }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('kpi-distance').textContent).toBe('38.5');
+    });
+
+    // Verify in History tab & keyword search by intermediate waypoint "客戶C"
+    await user.click(screen.getByRole('tab', { name: /本機行程紀錄/ }));
+    await user.type(screen.getByLabelText('搜尋行程紀錄'), '客戶C');
+    const routeRow = screen.getByText('台北總公司A → 客戶B → 客戶C → 客戶D → 台北總公司A');
+    expect(routeRow).toBeInTheDocument();
+    expect(screen.getByText(/含 3 中途點 · 返原點/)).toBeInTheDocument();
+
+    // Open detail modal, verify waypoints list, and click Edit to reload waypoints into form
+    await user.click(routeRow);
+    await screen.findByRole('dialog');
+    expect(screen.getByText('中途停靠點：')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /編輯紀錄/ }));
+
+    expect((screen.getByLabelText(/中途停靠點 1/) as HTMLInputElement).value).toBe('客戶B');
+    expect((screen.getByLabelText(/中途停靠點 2/) as HTMLInputElement).value).toBe('客戶C');
+    expect((screen.getByLabelText(/中途停靠點 3/) as HTMLInputElement).value).toBe('客戶D');
+    expect((screen.getByLabelText(/終點（抵達地點）/) as HTMLInputElement).value).toBe('台北總公司A');
+
+    await testDb.delete();
+  });
+
   it('IT-04: filters history by month & keyword, deletes a trip, and updates KPI totals immediately', async () => {
     const testDb = createFreshTestDb('it04');
     await upsertTrip(
