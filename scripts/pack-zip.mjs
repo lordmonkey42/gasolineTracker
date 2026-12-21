@@ -20,7 +20,7 @@ if (!fs.existsSync(docsManualPath)) {
 }
 
 const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf-8'));
-const releaseVersion = (process.env.RELEASE_TAG || pkg.version || '0.0.3').trim();
+const releaseVersion = (process.env.RELEASE_TAG || pkg.version || '0.0.5').trim();
 const displayVersion = /^v/i.test(releaseVersion) ? releaseVersion : `v${releaseVersion}`;
 
 /**
@@ -65,16 +65,16 @@ const readmeContent = `MileLog — 業務外出交通里程紀錄工具（${disp
 【快速開始（免安裝軟體、免申請 API Key、跨平台通用）】
 1. 將整個壓縮檔解壓縮到個人電腦資料夾（Windows / macOS / Linux 皆可）。
 2. 直接雙擊開啟「index.html」，即可在 Chrome / Edge / Safari / Firefox 中使用。
-3. 首次使用請點左側「使用者資料」填寫姓名、員編、車牌、補助費率與常用地點／客戶／事由。
+3. 首次使用請點左側「使用者資料」填寫姓名、員編、車牌、補助費率與常用地點／客戶／事由／行駛路線。
 
-【日常登記（3 步驟）】
-1. 選擇日期（月曆選擇器）與起迄時間（圓形時鐘選擇器），輸入或快選起終點、客戶與事由。
-2. 點擊「在原版 Google 地圖開啟導航路線」確認公里數，並截圖（Win+Shift+S / Cmd+Shift+4）。
-3. 切回網頁填入里程數，按 Ctrl + V（Mac 按 Cmd + V）貼上截圖並按「儲存」。
+【日常登記（3 步驟，支援多點停靠 A→B→C→D→A）】
+1. 選擇日期與起迄時間，輸入或快選起終點（可按「＋ 新增中途停靠點」加入多站，並可按「↩ 同起點」設定原點往返）。
+2. 點擊步驟 1「在原版 Google 地圖開啟導航路線」確認總公里數，並截圖（Win+Shift+S / Cmd+Shift+4）。
+3. 切回網頁於步驟 2 填入里程與常用路線，步驟 3 按 Ctrl + V（Mac 按 Cmd + V）貼上截圖並按「儲存」。
 
 【匯出報表與備份】
-- 右上角可切換「依月份」、「依整年」或「全部累計」，以及「Notion／動森」雙主題風格。
-- 至「本機匯出 Word / Excel 與備份」可匯出含嵌入式截圖的 .xlsx / .docx，或下載 .json 備份檔。
+- 右上角可切換「依月份」、「依整年」或「全部累計」，以及「Notion／動森／Arc」三主題風格。
+- 至「本機匯出 Word / Excel 與備份」可匯出含嵌入式截圖與中途點明細的 .xlsx / .docx，或下載 .json 備份檔。
 `;
 
 const htmlContent = fs.readFileSync(distHtmlPath);

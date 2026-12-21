@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MileLog 操作手冊（適用版本 v0.0.3）</title>
+  <title>MileLog 操作手冊（適用版本 v0.0.5）</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -23,7 +23,7 @@
     .lead { margin: 0; color: #787774; font-size: 14px; }
     .toc { background: #f7f7f5; border: 1px solid #ededeb; border-radius: 10px; padding: 16px 20px; margin-bottom: 32px; }
     .toc-title { font-size: 12px; font-weight: 600; color: #9b9a97; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 8px; }
-    .toc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 16px; font-size: 13px; }
+    .toc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 16px; font-size: 13px; }
     .toc a { color: #37352f; text-decoration: none; padding: 2px 4px; border-radius: 4px; }
     .toc a:hover { background: #efefed; color: #2383e2; }
     section { margin-bottom: 42px; padding-bottom: 28px; border-bottom: 1px solid #f1f1ef; }
@@ -37,6 +37,12 @@
     code, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; background: #f1f1ef; border: 1px solid #e3e2df; border-radius: 4px; padding: 1px 6px; color: #37352f; }
     .callout { background: #f7f7f5; border-left: 3px solid #2383e2; border-radius: 6px; padding: 12px 16px; margin: 14px 0; font-size: 13.5px; }
     .callout-acnh { background: #f0f8ea; border-left: 3px solid #4ab89e; }
+    .callout-arc { background: #f5f1ff; border-left: 3px solid #7c3aed; }
+    .step-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 14px 0; }
+    .step-pill { border-radius: 8px; padding: 10px 14px; font-size: 13px; border: 1px solid #e5e7eb; }
+    .step-pill-1 { background: #f0f7ff; border-color: #c5dffa; }
+    .step-pill-2 { background: #fffbf0; border-color: #f3dfb0; }
+    .step-pill-3 { background: #f2faf6; border-color: #bfe8d2; }
     .shot { margin: 18px 0; background: #fbfbfa; border: 1px solid #e9e9e7; border-radius: 10px; overflow: hidden; }
     .shot img { display: block; width: 100%; height: auto; }
     .shot figcaption { font-size: 12px; color: #787774; padding: 10px 14px; border-top: 1px solid #ededeb; background: #f7f7f5; }
@@ -44,6 +50,7 @@
     .shot-grid .shot { margin: 0; }
     .changelog-box { background: #f7f7f5; border: 1px solid #e9e9e7; border-radius: 10px; padding: 18px 22px; }
     .changelog-meta { font-size: 12px; color: #787774; margin-bottom: 10px; }
+    .changelog-divider { border: 0; border-top: 1px dashed #dfdfd9; margin: 16px 0; }
     .footer { text-align: center; font-size: 12px; color: #9b9a97; margin-top: 32px; padding-top: 20px; border-top: 1px solid #ededeb; }
     @media print { .page { max-width: 100%; padding: 16px; } section { page-break-inside: avoid; } }
   </style>
@@ -52,23 +59,23 @@
   <div class="page">
     <header class="hero">
       <div class="badge-row">
-        <span class="badge badge-primary">支援版本：v0.0.3</span>
-        <span class="badge">更新日期：2026-12-19</span>
+        <span class="badge badge-primary">支援版本：v0.0.5</span>
+        <span class="badge">更新日期：2026-12-21</span>
         <span class="badge">跨平台純靜態離線版（免安裝 · 免 API Key）</span>
       </div>
       <h1>MileLog 業務外出交通里程紀錄工具 — 操作手冊</h1>
-      <p class="lead">本手冊隨附於發行壓縮檔內，免連網即可離線瀏覽。完整說明日常登記、地圖截圖、排序篩選、報表匯出、主題切換與當版更新重點。</p>
+      <p class="lead">本手冊隨附於發行壓縮檔內，免連網即可離線瀏覽。完整說明日常多點登記（含原點往返）、三色步驟引導、地圖截圖、排序篩選、報表匯出、三主題切換、備份還原與本版更新重點。</p>
     </header>
 
     <nav class="toc" aria-label="手冊目錄">
       <div class="toc-title">快速目錄</div>
       <div class="toc-grid">
         <a href="#sec-start">1. 啟動與首次個人資料設定</a>
-        <a href="#sec-record">2. 登記外出行程與地圖截圖</a>
+        <a href="#sec-record">2. 登記外出行程、多點停靠與地圖截圖</a>
         <a href="#sec-pickers">3. 使用月曆日期與圓形時鐘選擇器</a>
         <a href="#sec-history">4. 查詢、排序與進階篩選紀錄</a>
-        <a href="#sec-export">5. 整年／月份切換與匯出 Word / Excel</a>
-        <a href="#sec-theme">6. 即時切換主題風格（Notion／動森）</a>
+        <a href="#sec-export">5. 整年／月份切換、匯出報表與備份還原</a>
+        <a href="#sec-theme">6. 即時切換三種主題（Notion／動森／Arc）</a>
         <a href="#sec-changelog">7. 支援版本與本版更新說明 (Change Note)</a>
         <a href="#sec-faq">8. 常見問題 FAQ</a>
       </div>
@@ -79,24 +86,36 @@
       <ol>
         <li>將下載的壓縮檔解壓縮到個人電腦資料夾，直接雙擊開啟 <code>index.html</code>（支援 Windows / macOS / Linux 及手機瀏覽器）。</li>
         <li>點擊左側（或右上角）<strong>「使用者資料」</strong>，填入<strong>填報人姓名、員工編號、部門、職稱、車牌號碼</strong>與<strong>汽車／機車每公里補助費率</strong>，按<strong>「儲存使用者資料至本機」</strong>。</li>
-        <li>在同一頁下方可預先建立<strong>常用地點</strong>（如公司總部、常拜訪客戶）、<strong>常用客戶</strong>與<strong>常用事由</strong>，日後登記行程時可一鍵帶入。</li>
+        <li>在同一頁下方可統一管理四類常用清單：<strong>常用地點</strong>、<strong>常用客戶</strong>、<strong>常用事由</strong>與<strong>常用行駛路線</strong>（內建國道一號、國道三號、市民大道高架等），日後登記行程時皆可一鍵帶入。</li>
       </ol>
       <div class="callout">
-        <strong>資料隱私與隔離：</strong>所有資料皆儲存在您個人瀏覽器的本機空間，不需登入帳號、不會上傳至伺服器，每位同事各自下載使用完全互不影響。
+        <strong>資料隱私與隔離：</strong>所有資料皆儲存在您個人瀏覽器的本機空間（IndexedDB，不需安裝任何資料庫軟體），免登入、不上傳雲端伺服器，每位同事各自下載使用完全互不影響。
       </div>
     </section>
 
     <section id="sec-record">
-      <h2><span class="step-num">2</span> 登記外出行程與 Google 地圖截圖</h2>
+      <h2><span class="step-num">2</span> 登記外出行程、多點停靠與 Google 地圖截圖</h2>
       <ol>
-        <li>於<strong>「新增行程與路線截圖」</strong>頁填寫日期、出發／結束時間，以及起終點、客戶與事由（可自由輸入、從下拉選單選取，或直接點欄位下方的常用標籤；按<strong>「互換起終點」</strong>可快速登記回程）。</li>
-        <li>點擊右側步驟 1 的<strong>「在原版 Google 地圖開啟導航路線」</strong>，系統會自動帶入起終點與交通方式（汽車／機車）。</li>
-        <li>在 Google 地圖確認實際行駛路線與公里數後，以系統截圖：Windows 按 <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>、Mac 按 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd>。</li>
-        <li>切回 MileLog 填入導航公里數，直接按 <kbd>Ctrl</kbd>+<kbd>V</kbd>（Mac 按 <kbd>Cmd</kbd>+<kbd>V</kbd>）貼上截圖，或拖曳／從手機相簿選取圖片，最後按<strong>「儲存此筆行程至本機紀錄」</strong>即可。</li>
+        <li>於<strong>「新增行程與路線截圖」</strong>頁左欄填寫日期、出發／結束時間，以及起終點、客戶與事由（皆可自由輸入、從下拉選單選取，或直接點選下方常用快捷標籤）。</li>
+        <li><strong>支援多點停靠與原點往返（如 <code>A → B → C → D → A</code>）</strong>：
+          <ul>
+            <li>點擊起終點之間的<strong>「＋ 新增中途停靠點」</strong>，可加入任意數量的中途拜訪地點；每一點皆支援常用地點快捷帶入、一鍵存為常用，並可用 <code>↑</code> / <code>↓</code> 調整停靠順序。</li>
+            <li>若最後需返回出發原點，直接點擊終點旁的<strong>「↩ 同起點」</strong>即可一鍵帶入起點地址。</li>
+            <li>點擊上方<strong>「互換起終點」</strong>可快速將整段行程反向（包含反轉所有中途停靠點順序）。</li>
+          </ul>
+        </li>
+        <li>依右欄<strong>三色步驟卡片</strong>依序完成里程確認與截圖憑證：
+          <div class="step-legend">
+            <div class="step-pill step-pill-1"><strong>步驟 1（天藍）· 開啟 Google 地圖</strong><br/>自動帶入起點、全部中途點、終點與交通方式；選好路線後按 <kbd>Win+Shift+S</kbd>（Mac <kbd>Cmd+Shift+4</kbd>）截圖。</div>
+            <div class="step-pill step-pill-2"><strong>步驟 2（暖琥珀）· 填里程與路線</strong><br/>填入 Google 地圖顯示的總公里數，並點選或輸入主要行駛路線；填妥後徽章自動轉為綠色打勾 <code>✓</code>。</div>
+            <div class="step-pill step-pill-3"><strong>步驟 3（薄荷綠）· 貼上路線截圖</strong><br/>按 <kbd>Ctrl+V</kbd>（Mac <kbd>Cmd+V</kbd>）、拖曳圖片或從手機相簿選圖，附圖後同樣顯示完成打勾 <code>✓</code>。</div>
+          </div>
+        </li>
+        <li>確認預估補助金額無誤後，點擊底部<strong>「儲存此筆行程至本機紀錄」</strong>即完成登記。</li>
       </ol>
       <figure class="shot">
-        <img src="manual-assets/01_record_notion.png" alt="新增行程與路線截圖主畫面" />
-        <figcaption>圖 1：新增行程與路線截圖主畫面（Notion 風格），左欄填寫行程屬性與常用標籤，右欄一鍵開啟原版 Google 地圖並貼上截圖。</figcaption>
+        <img src="manual-assets/01_record_notion.png" alt="新增多點行程與三色步驟卡片主畫面" />
+        <figcaption>圖 1：新增行程主畫面（Notion 風格），展示多點原點往返（起點 → 中途點 1 → 中途點 2 → 同起點）、步驟 1 多點順序預覽、步驟 2 完成打勾與常用行駛路線快捷標籤。</figcaption>
       </figure>
     </section>
 
@@ -121,60 +140,78 @@
     <section id="sec-history">
       <h2><span class="step-num">4</span> 查詢、排序與進階篩選本機行程紀錄</h2>
       <ol>
-        <li>切換至<strong>「本機行程紀錄」</strong>頁，上方提供全文關鍵字搜尋、交通方式篩選（全部／汽車／機車），以及 6 種排序依據（出發時間、抵達時間、里程數、起點、終點、交通方式）與升冪／降冪切換。</li>
-        <li>點擊<strong>「進階篩選」</strong>可進一步依起點包含、終點包含、最小／最大里程區間、出發／抵達時間區間精準過濾，按<strong>「重設篩選」</strong>即可恢復全部顯示。</li>
-        <li>點擊任一筆行程卡片可展開詳情視窗，檢視大張路線截圖，並可進行<strong>編輯紀錄</strong>或<strong>刪除此筆紀錄</strong>。</li>
+        <li>切換至<strong>「本機行程紀錄」</strong>頁，上方提供全文關鍵字搜尋（可同步搜尋起點、<strong>所有中途點</strong>、終點、客戶、事由與路線）、交通方式篩選（全部／汽車／機車），以及 6 種排序依據與升冪／降冪切換。</li>
+        <li>多點行程會在列表上完整顯示站點順序與<strong>「含 N 中途點 · 返原點」</strong>標籤；點擊<strong>「進階篩選」</strong>可依起點包含、終點包含、里程區間與時間區間精準過濾。</li>
+        <li>點擊任一筆行程卡片可展開詳情視窗，檢視完整編號中途停靠點、大張路線截圖與 Google 地圖原路線連結，並可直接<strong>編輯紀錄</strong>（自動帶回全部中途點）或<strong>刪除此筆紀錄</strong>。</li>
       </ol>
       <figure class="shot">
         <img src="manual-assets/04_history_filter.png" alt="本機行程紀錄與進階篩選畫面" />
-        <figcaption>圖 4：本機行程紀錄頁，展示多條件排序、展開後的進階篩選列與紀錄卡片列表。</figcaption>
+        <figcaption>圖 4：本機行程紀錄頁，展示多條件排序、展開後的進階篩選列，以及含多點停靠與返原點標籤的行程清單。</figcaption>
       </figure>
     </section>
 
     <section id="sec-export">
-      <h2><span class="step-num">5</span> 切換統計區間與本機匯出 Word / Excel / 備份</h2>
+      <h2><span class="step-num">5</span> 切換統計區間、本機匯出報表與備份還原</h2>
       <ul>
         <li><strong>切換單月／整年統計</strong>：透過右上角區間下拉選單，可自由切換<strong>依月份統計</strong>（例：<code>2026 年 12 月</code>）、<strong>依整年統計</strong>（例：<code>2026 年整年</code>）或<strong>全部紀錄累計</strong>，上方 KPI、紀錄列表與報表檔名會即時連動。</li>
-        <li><strong>匯出 Word 與 Excel</strong>：進入<strong>「本機匯出 Word / Excel 與備份」</strong>，可即時預覽表格與文件內容，一鍵下載含個人抬頭、明細、總計與嵌入式路線截圖的 <code>.xlsx</code> 與 <code>.docx</code>。使用 Chrome / Edge 時可先按<strong>「指定本機檔覆寫」</strong>，後續新增紀錄直接原地更新同一份檔案。</li>
-        <li><strong>JSON 備份與換機還原</strong>：定期點擊<strong>「匯出本機備份 (.json)」</strong>保存於硬碟或隨身碟；更換電腦或瀏覽器時，點<strong>「匯入還原 (.json)」</strong>（支援覆蓋還原或合併匯入）即可無痛轉移所有紀錄與截圖。</li>
+        <li><strong>匯出 Word 與 Excel</strong>：進入<strong>「本機匯出 Word / Excel 與備份」</strong>，可切換即時預覽 Excel 表格與 Word 文件內容（完整呈現起點、中途停靠點與終點），一鍵下載含個人抬頭、明細、公式總計與嵌入式路線截圖的 <code>.xlsx</code> 與 <code>.docx</code>。使用 Chrome / Edge 時可先按<strong>「指定本機檔覆寫」</strong>，後續新增紀錄直接原地更新同一份檔案。</li>
+        <li><strong>JSON 備份與換機還原</strong>：
+          <ol>
+            <li><strong>匯出備份</strong>：點擊<strong>「匯出本機備份 (.json)」</strong>，將使用者資料、常用清單（含地點／客戶／事由／路線）、所有歷史行程（含中途停靠點）與地圖截圖完整打包存於硬碟或隨身碟。</li>
+            <li><strong>匯入還原</strong>：更換電腦、改用其他瀏覽器，或欲合併多台裝置紀錄時，先選擇<strong>「覆蓋還原」</strong>（完全還原為備份檔內容）或<strong>「合併匯入」</strong>（保留本機既有紀錄並補進較新或缺少的紀錄），再點<strong>「匯入還原 (.json)」</strong>選取備份檔即可。</li>
+          </ol>
+        </li>
       </ul>
       <figure class="shot">
-        <img src="manual-assets/05_export_preview.png" alt="本機匯出 Word Excel 與預覽畫面" />
-        <figcaption>圖 5：本機匯出中心，可一鍵匯出 Excel / Word、下載 JSON 備份，並於下方即時預覽報表內容。</figcaption>
+        <img src="manual-assets/05_export_preview.png" alt="本機匯出 Word Excel 與多點預覽畫面" />
+        <figcaption>圖 5：本機匯出中心，顯示 Excel / Word 匯出、JSON 備份還原列，以及下方清楚條列中途停靠點的 Excel 即時預覽。</figcaption>
       </figure>
     </section>
 
     <section id="sec-theme">
-      <h2><span class="step-num">6</span> 即時切換介面風格（Notion ／ 動森）</h2>
-      <p>點擊右上角的風格切換鈕，即可在不影響資料的前提下即時切換兩套介面風格，並自動記住您的偏好：</p>
+      <h2><span class="step-num">6</span> 即時切換三種介面風格（Notion ／ 動森 ／ Arc）</h2>
+      <p>點擊右上角的風格切換鈕，即可在不影響任何本機資料的前提下即時切換三套介面風格，並自動記住您的偏好：</p>
       <ul>
-        <li><strong>Notion 風格</strong>：純白極簡文件畫布、暖淺灰工作區側欄與淺灰懸停回饋，適合專注辦公與整理報表。</li>
+        <li><strong>Notion 風格</strong>：純白極簡文件畫布、暖淺灰工作區側欄與淺灰懸停回饋，適合專注辦公與報帳整理。</li>
         <li><strong>動森風格</strong>：奶油米白點點底紋、大圓角白色氣泡卡片、薄荷葉綠按鈕與圓潤友善字體，輕鬆療癒。</li>
+        <li><strong>Arc 風格</strong>：柔和玫瑰粉至靛藍漸層背景搭配半透明毛玻璃容器（Glassmorphism）與懸浮卡片，現代流暢。</li>
       </ul>
-      <div class="callout callout-acnh">
-        切換主題後，月曆日期選擇器、圓形時鐘指針與氣泡彈窗皆會同步套用對應配色。
+      <div class="callout callout-arc">
+        三套主題皆會同步套用於步驟 1～3 分色卡片、月曆日期選擇器、圓形時鐘指針與詳情彈窗。
       </div>
-      <figure class="shot">
-        <img src="manual-assets/06_theme_acnh.png" alt="動森風格介面畫面" />
-        <figcaption>圖 6：切換為「動森」風格後的奶油色氣泡卡片與柔和薄荷綠介面。</figcaption>
-      </figure>
+      <div class="shot-grid">
+        <figure class="shot">
+          <img src="manual-assets/06_theme_acnh.png" alt="動森風格介面畫面" />
+          <figcaption>圖 6：「動森」風格 — 奶油色氣泡卡片與柔和薄荷綠按鈕。</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="manual-assets/07_theme_arc.png" alt="Arc 玻璃擬態風格介面畫面" />
+          <figcaption>圖 7：「Arc」風格 — 玫瑰紫靛漸層搭配半透明毛玻璃介面與分色步驟卡片。</figcaption>
+        </figure>
+      </div>
     </section>
 
     <section id="sec-changelog">
       <h2><span class="step-num">7</span> 支援版本與本版更新說明（Change Note）</h2>
       <div class="changelog-box">
-        <div class="changelog-meta">本手冊適用版本：<strong>v0.0.3</strong> · 發佈日期：2026-12-19</div>
-        <h4>外觀與體驗</h4>
+        <div class="changelog-meta">本手冊適用版本：<strong>v0.0.5</strong> · 更新日期：2026-12-21</div>
+
+        <h4>v0.0.5 本版重點更新</h4>
         <ul>
-          <li><strong>雙主題即時切換（Notion／動森）</strong>：右上角一鍵切換「Notion 極簡純白文件風」與「動森奶油氣泡薄荷綠風」，並自動記住偏好。</li>
-          <li><strong>月曆日期與圓形時鐘選擇器</strong>：取代原生輸入框，支援快速跳年、圓盤拖曳選時選分、AM/PM 與鍵盤輸入切換。</li>
+          <li><strong>多點中途停靠與原點往返（<code>A → B → C → D → A</code>）</strong>：起終點間可自由新增多個中途點、上下調整順序並快選常用地點；終點旁新增「↩ 同起點」一鍵設為返程原點；「互換起終點」會同步反轉所有中途點。</li>
+          <li><strong>Google 地圖多點導航連動</strong>：導航連結自動帶入全部中途停靠點（<code>waypoints</code>），步驟 1 卡片即時預覽完整站點順序。</li>
+          <li><strong>清單、搜尋、報表與備份全面支援多點</strong>：紀錄清單顯示完整多點路徑與「含 N 中途點 · 返原點」標籤、關鍵字可搜尋中途點，Excel / Word 匯出與 JSON 備份還原皆完整保留中途點資訊。</li>
+          <li><strong>操作手冊全面更新</strong>：補充多點停靠、步驟分色、常用路線、Arc 主題與備份還原之最新實機截圖與教學。</li>
         </ul>
-        <h4>功能新增</h4>
+
+        <hr class="changelog-divider" />
+
+        <h4>近期版本累積亮點（v0.0.3 ～ v0.0.4）</h4>
         <ul>
-          <li><strong>整年份統計與匯出</strong>：右上角區間新增「依整年統計（如 <code>2026 年整年</code>）」，同步更新 KPI、清單與報表檔名／表頭。</li>
-          <li><strong>常用客戶與常用事由</strong>：行程表單支援下拉選單、快捷標籤與一鍵存為常用，並可於「使用者資料」統一管理。</li>
-          <li><strong>紀錄多條件排序與進階篩選</strong>：支援 6 種排序依據（升降冪）與起終點、里程區間、時間區間、交通方式篩選。</li>
-          <li><strong>隨附離線圖文操作手冊</strong>：發行壓縮檔內附 <code>操作手冊.html</code>，雙擊即可離線閱讀。</li>
+          <li><strong>三色步驟卡片與完成打勾回饋</strong>：步驟 1（天藍）、步驟 2（暖琥珀）、步驟 3（薄荷綠）視覺分區，填入里程與附圖後即時顯示完成打勾。</li>
+          <li><strong>常用行駛路線管理</strong>：「主要行駛路線」支援下拉選單、快捷標籤、一鍵存為常用與個人資料頁統一管理。</li>
+          <li><strong>三主題即時切換（Notion／動森／Arc）</strong>：新增 Arc 玻璃擬態風格，可於三種風格間一鍵切換。</li>
+          <li><strong>永久最新版下載連結</strong>：GitHub Release 每次發佈同步產出固定檔名 <code>GasolineTracker_latest.zip</code>。</li>
         </ul>
       </div>
     </section>
@@ -182,14 +219,15 @@
     <section id="sec-faq">
       <h2><span class="step-num">8</span> 常見問題 FAQ</h2>
       <ul>
-        <li><strong>Q：下載 ZIP 後打開 <code>index.html</code> 變成空白頁？</strong><br/>A：請確認下載的是 GitHub Release 頁面下方的 <code>GasolineTracker_&lt;版本&gt;.zip</code>，而非 <code>Source code (zip)</code>，並請先「完整解壓縮」後再雙擊 <code>index.html</code>。</li>
-        <li><strong>Q：清除瀏覽器快取會讓紀錄不見嗎？</strong><br/>A：若清除瀏覽器網站資料（IndexedDB / LocalStorage）可能會一併清空紀錄，建議每月報帳完畢後順手點一次「匯出本機備份 (.json)」留存。</li>
-        <li><strong>Q：更新到新版 ZIP 後，原本的紀錄還在嗎？</strong><br/>A：若解壓縮於同路徑開啟，多數瀏覽器可沿用本機資料；為求保險，升級前先在舊版匯出一次 <code>.json</code> 備份，再用新版匯入即可 100% 保留所有歷史紀錄與設定。</li>
+        <li><strong>Q：下載新版 ZIP 後，為什麼不用重新匯入就看得到以前的紀錄？</strong><br/>A：MileLog 將資料儲存在瀏覽器本機的 <code>IndexedDB</code>（名稱 <code>MileLogLocalDB</code>）。同一台電腦使用同一個瀏覽器開啟本機 <code>index.html</code> 時，多數 Chromium 瀏覽器（Chrome / Edge）會沿用同一份本機儲存空間，因此升級新版後舊紀錄會直接出現。但仍建議重大升級或換機前先下載一次 <code>.json</code> 備份最保險。</li>
+        <li><strong>Q：Google 地圖多點導航有中途點數量上限嗎？</strong><br/>A：系統本身不限新增的中途點數量，所有站點都會完整保存並匯出至 Excel / Word；唯 Google 地圖官方網址單次最多帶入 <strong>9 個中途點</strong>，若超過 9 點，開啟地圖後可直接在 Google 地圖畫面中手動補加剩餘站點。</li>
+        <li><strong>Q：下載 ZIP 後打開 <code>index.html</code> 變成空白頁？</strong><br/>A：請確認下載的是 GitHub Release 頁面下方的 <code>GasolineTracker_latest.zip</code> 或 <code>GasolineTracker_&lt;版本&gt;.zip</code>，而非 <code>Source code (zip)</code>，並請先「完整解壓縮」後再雙擊 <code>index.html</code>。</li>
+        <li><strong>Q：清除瀏覽器快取會讓紀錄不見嗎？</strong><br/>A：若清除瀏覽器的「Cookie 與其他網站資料（IndexedDB / LocalStorage）」可能會清空本機紀錄，建議每月報帳完畢後順手點一次「匯出本機備份 (.json)」留存。</li>
       </ul>
     </section>
 
     <footer class="footer">
-      MileLog 業務外出交通里程紀錄工具 · 操作手冊 (v0.0.3) · 純本機離線靜態版
+      MileLog 業務外出交通里程紀錄工具 · 操作手冊 (v0.0.5) · 純本機離線靜態版
     </footer>
   </div>
 </body>
